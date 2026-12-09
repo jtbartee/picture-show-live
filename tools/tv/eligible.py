@@ -161,83 +161,281 @@ def work_title(t):
     words = [w for w in re.findall(r'[a-z0-9]+', t.lower()) if w not in STOP]
     return ''.join(words) or re.sub(r'[^a-z0-9]', '', t.lower())
 
+# =====================================================================
+# Version 2: discovery first, then eligibility for every programme.
+#
+#   python3 tools/tv/eligible.py
+#
+# 1. tools/tv/discover.py reads the WHOLE catalogue -- every item, every
+#    programme in it -- and identifies films, series, episodes, extras,
+#    duplicate encodings and duplicate episodes.
+# 2. Every programme is judged by tools/tv/rights.py evaluate(): the
+#    public-domain rule, then the documented pathways in rights-evidence.json.
+#    A programme inside a multi-programme item is judged on its own title and
+#    year, so one public-domain cartoon in a mixed collection is not lost with
+#    the rest of it.
+# 3. Every programme ends with exactly one primary outcome -- eligible, or the
+#    first reason it is not -- so the audit accounts for all of them.
+#
+# Writes data/tv-eligible.json (what may be broadcast, with series identity
+# and episode order) and data/tv-audit.json (the coverage audit: counts,
+# exclusion reasons, and every discovered series). Both are committed.
+# =====================================================================
+import discover as DS
+
+PYEAR = re.compile(r'[\(\[]\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[\)\]]|^\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[-–.:_ ]|[\s_-](18[89]\d|19\d\d|20[0-2]\d)\s*$')
+
+DERIV = re.compile(r'(?<![a-z])(?:ai|a\.i\.)(?![a-z])|artificial intelligence|deep ?fake|colou?ri[sz]ed|re-?scored|'
+                   r'new (?:score|soundtrack|narration|music)|voice ?over|machine[- ]translated', re.I)
+
+def prog_year_of(label):
+    """A year a file label states as its own: '(1936)', '1919 - Feline Follies',
+    'Little Swee Pea 1936'. A year in the middle of a title ('The Roaring 1920s')
+    is not one."""
+    t = DS.tidy(label)
+    # release labelling after the year does not hide it: 'Jungle Rhythm 1929 HD'
+    t = re.sub(r'(?:[\s_-]+(?:hd|hq|sd|4k|uhd|\d{3,4}p|remaster(?:ed)?|restored|ai[\s-]*enhanced|b98\.?tv|video dailymotion|dailymotion))+\s*$', '', t, flags=re.I)
+    m = PYEAR.search(t)
+    if not m: return None
+    return int(next(g for g in m.groups() if g))
+
+PRIMARY_ORDER = ['no playable media', 'missing essential duration', 'disc image (menus and extras, not a programme)',
+                 'compilation or off-air recording (not one programme)', 'extra, trailer, promo or clip',
+                 'duplicate episode (another copy is kept)', 'unresolved series identity',
+                 'restricted', 'requires review', 'insufficient authorization evidence', 'editorial hold',
+                 'duplicate work (another upload is kept)', 'unreliable shape (alternate prints or parts)']
+
 def main():
-    cat = json.load(open(D+'cinema-data.json'))
-    cats = [c[0] for c in cat['cats']]
-    ids = {f[0] for f in cat['films']}
-    meta = {}
-    for f in json.load(open(D+'all_films.json')):
-        if f['identifier'] in ids: meta[f['identifier']] = f
-    cands = {}
-    with open(D+'cands.jsonl') as fh:
-        for line in fh:
-            try: r = json.loads(line)
-            except ValueError: continue
-            if r.get('id') in ids: cands[r['id']] = r
+    bad = rights.validate_evidence()
+    if bad:
+        sys.exit('tools/tv/rights-evidence.json is not valid:\n  ' + '\n  '.join(bad))
+    R = DS.discover()
+    films, items, rows, P, SER = R['films'], R['items'], R['item_rows'], R['prog_rows'], R['series']
+    cats = R['cats']
     review = rights.REVIEW
     shapes = review.get('shape', {})
+    NO_BROADCAST = {k for k in review.get('no_broadcast', {}) if not k.startswith('_')}
+    uniq = set()
+    for s in SER.values(): uniq.update(s['episodes'])
+    by_item = collections.defaultdict(list)
+    for k, pr in enumerate(P): by_item[pr[0]].append(k)
 
-    out = []; why = collections.Counter(); shaped = collections.Counter()
-    for f in cat['films']:
+    C = collections.Counter
+    primary = C(); status_all = C(); pathway = C(); review_why = C(); insuff_why = C()
+    elig_prog = set(); prog_status = {}
+    out = []
+    n_catalogue = 0
+    for row in rows:
+        i = row['i']; f = films[i]
         fid, title, video, year, dl, secs, cs, creator, alts, eps = f
-        progs = programmes(cands.get(fid, {}))
-        if not progs: why['no playable encode'] += 1; continue
-        named = rights.named_years(title, [p[0]['n'] for p in progs])
-        ok, reason = rights.rights({'id': fid, 'title': title, 'year': year, 'eps': eps, 'named': named})
-        if not ok: why['rights: '+reason.split(':')[0]] += 1; continue
+        n_catalogue += eps if eps else 1
+        ks = by_item.get(i, [])
+        if not ks:
+            primary['no playable media'] += eps if eps else 1
+            continue
+        ps = items[i]
+        named = rights.named_years(title, [p[0] for p in ps])
+        ctx = {'id': fid, 'title': title, 'year': year, 'eps': len(ps) if len(ps) > 1 else 0, 'named': named,
+               'series': row.get('sid'), 'collections': row['col'], 'creator': row['creator'], 'licence': row['lic']}
+        item_ev = rights.evaluate(ctx)
+        seriesy = DS.series_key(row['sname'])
+        sers = SER.get(row.get('sid')) if row.get('sid') else None
+        modern_series = sers and sers.get('year') and sers['year'] > rights.PD_YEAR + 5
+        # A year in a file label is taken as that programme's publication year
+        # only where that is what such labels mean: cartoon, silent and serial
+        # collections, or an item whose own title dates it before 1980. In a
+        # documentary series "The Great San Francisco Earthquake (1906)" names
+        # its subject, not when it was made.
+        ty = [y for y in named if y <= rights.THIS_YEAR]
+        early_item = bool(row['cats'] & {'animation', 'silent', 'silentcomedy', 'serial', 'pioneers'}) or (bool(ty) and max(ty) < 1980)
+        if row['cats'] & {'documentary', 'history'} and not (bool(ty) and max(ty) < 1980): early_item = False
+        # a modern derivative dates from when it was made, whatever year its source names:
+        # AI voices or "enhancement", colorizing, a new score or narration
+        if DERIV.search(title): early_item = False
+        for k in ks:
+            pr = P[k]
+            name, palts, psecs, ndup, orig = ps[pr[1]]
+            ev = item_ev
+            if ev['status'] != 'eligible' and len(ps) > 1 and not modern_series and early_item:
+                lab = DS.EXT_RE.sub('', prog_stem(name.rpartition('/')[2]))
+                py = prog_year_of(lab) if not DERIV.search(lab) else None
+                if py or rights.PD_LIST.get(rights.base_title({'title': lab})):
+                    # judged on its own label and the item's title, not on the years its
+                    # neighbours name (one 2013 file does not date a 1929 cartoon)
+                    ev = rights.evaluate({**ctx, 'prog_title': lab, 'prog_year': py, 'prog_named': rights.named_years(title, [lab])})
+                    if ev['status'] != 'eligible': ev = item_ev if item_ev['status'] == 'restricted' else ev
+                    elif year and year >= 1960 and ev['pathway'] == 'public-domain-age':
+                        # a modern release of old films ("Houdini: The Movie Star", a 2008 DVD):
+                        # the films are old, but a new score, narration or restoration need not be
+                        ev = {'status': 'requires-review', 'pathway': None, 'evidence': None,
+                              'reason': 'a %d release of older films: its scores or restorations may be newer than the films' % year}
+            # a grant names what it does not cover: a series' modern bonus material
+            # ("Making a Snafu Cartoon") is not the wartime series the source is about
+            if ev.get('exclude'):
+                lab = DS.EXT_RE.sub('', prog_stem(name.rpartition('/')[2]))
+                if re.search(ev['exclude'], lab, re.I):
+                    ev = rights.evaluate({**ctx, 'prog_title': lab, 'prog_year': prog_year_of(lab)})
+                    if ev['status'] == 'eligible' and ev.get('exclude'): ev = {'status': 'insufficient-evidence', 'pathway': None, 'evidence': None,
+                        'reason': 'no authorization evidence: outside the scope of the grant for its series'}
+            prog_status[k] = ev
+            status_all[ev['status']] += 1
+            kind = pr[2]
+            if psecs <= 0: why = 'missing essential duration'
+            elif kind == 'disc-image': why = 'disc image (menus and extras, not a programme)'
+            elif kind in ('compilation', 'recording'): why = 'compilation or off-air recording (not one programme)'
+            elif kind == 'extra': why = 'extra, trailer, promo or clip'
+            elif kind == 'episode' and k not in uniq: why = 'duplicate episode (another copy is kept)'
+            elif ev['status'] == 'restricted': why = 'restricted'
+            elif ev['status'] == 'requires-review': why = 'requires review'; review_why[ev['reason'].split('(')[0].split(':')[0][:70]] += 1
+            elif ev['status'] == 'insufficient-evidence':
+                why = 'insufficient authorization evidence'; insuff_why[ev['reason'].replace('no authorization evidence: ', '')[:50]] += 1
+            elif fid in NO_BROADCAST: why = 'editorial hold'
+            else: why = None
+            if why: primary[why] += 1
+            else: elig_prog.add(k); pathway[ev['pathway']] += 1
+
+        # ---- what this item contributes to the broadcast
+        mine = [k for k in ks if k in elig_prog]
+        if not mine: continue
+        base = {'id': fid, 'title': title, 'year': year, 'dl': dl, 'cats': [cats[c] for c in cs if c < len(cats)],
+                'creator': (creator or row['creator'])[:120], 'lang': list(row['lang']),
+                'rights': prog_status[mine[0]]['reason'][:200], 'path': prog_status[mine[0]]['pathway'],
+                'evidence': prog_status[mine[0]]['evidence']}
+        if shapes.get(fid, {}).get('kind') == 'exclude':
+            for k in mine: elig_prog.discard(k); primary['unreliable shape (alternate prints or parts)'] += 1
+            continue
+        if row.get('sid') and row['form'] in ('series-run', 'episode'):
+            progs = []
+            for k in mine:
+                pr = P[k]; name, palts, psecs, ndup, orig = ps[pr[1]]
+                lab = label_of(name)
+                progs.append({'f': name, 'alts': palts, 's': psecs, 'l': lab, 'sid': pr[3], 'se': pr[4], 'ep': pr[5],
+                              'ep2': pr[6], 'ept': pr[7], 'y': prog_year_of(lab), 'pk': pr[2],
+                              'path': prog_status[k]['pathway'], 'why': prog_status[k]['reason'][:160]})
+            rec = dict(base, kind='episodes', progs=progs, s=sum(p['s'] for p in progs), work='ser|' + fid)
+            out.append(rec); continue
+        # films, shorts, anthologies, serials: the version-1 shaping, on the eligible programmes only
         ov = shapes.get(fid, {})
-        # A disc image set is a menu, the picture, and its bonus features; the
-        # picture is always on the programme in another upload.
-        if DISC_SET.search(title) and not ov: why['a disc-image set'] += 1; continue
-        if ov.get('kind') == 'exclude': why['excluded by review shape'] += 1; continue
-        kind, rows = shape(title, progs, ov)
-        if not kind: why['no reliable runtime'] += 1; continue
-        m = meta.get(fid, {})
-        lang = m.get('language') or []
-        if isinstance(lang, str): lang = [lang]
-        rec = {
-            'id': fid, 'title': title, 'year': year, 'dl': dl,
-            'cats': [cats[i] for i in cs if i < len(cats)],
-            'creator': creator, 'lang': [str(l).lower()[:12] for l in lang][:3],
-            'rights': reason, 'kind': kind, 'work': work_title(title)+'|'+str(year),
-        }
+        if ov.get('kind') == 'exclude':
+            for k in mine: elig_prog.discard(k); primary['unreliable shape (alternate prints or parts)'] += 1
+            continue
+        enc = []
+        for k in mine:
+            name, palts, psecs, ndup, orig = ps[P[k][1]]
+            enc.append([{'n': name, 'len': psecs}] + [{'n': a} for a in palts])
+        kind, srows = shape(title, enc, ov)
+        if not kind:
+            for k in mine: elig_prog.discard(k); primary['unreliable shape (alternate prints or parts)'] += 1
+            continue
+        dropped = len(mine) - (len(srows) if kind != 'single' else 1)
+        if dropped > 0: primary['unreliable shape (alternate prints or parts)'] += dropped
+        rec = dict(base, kind=kind, work=work_title(title) + '|' + str(year))
         if kind == 'single':
-            r = rows[0]
-            rec['s'] = r['s']
-            if r['f'] != video:                    # the TV keeps its own pick only when it differs
-                rec['f'] = r['f']; rec['alts'] = r['alts']
+            r = srows[0]; rec['s'] = r['s']
+            if r['f'] != video: rec['f'] = r['f']; rec['alts'] = r['alts']
         else:
-            rec['progs'] = rows
-            rec['s'] = sum(r['s'] for r in rows)
-        shaped[kind] += 1
+            rec['progs'] = srows; rec['s'] = sum(r['s'] for r in srows)
+        if len(mine) < len(ks) and kind != 'single':
+            rec['partial'] = '%d of %d programmes eligible' % (len(mine), len(ks))
         out.append(rec)
 
-    # ---- one work, one entry: keep the most-watched upload of it
+    # ---- one work, one entry (films and shorts uploaded several times)
     bywork = collections.defaultdict(list)
     for r in out: bywork[r['work']].append(r)
     keep = []; collapsed = 0
     for g in bywork.values():
+        if g[0]['kind'] == 'episodes': keep.extend(g); continue
         g.sort(key=lambda r: (-(r['kind'] != 'single'), -r['dl']))
         clusters = []
         for r in g:
             for c in clusters:
                 a, b = c[0]['s'], r['s']
-                if c[0]['kind'] == r['kind'] and abs(a-b) <= max(30, a*0.15):
-                    c.append(r); break
+                if c[0]['kind'] == r['kind'] and abs(a - b) <= max(30, a * 0.15): c.append(r); break
             else: clusters.append([r])
         for c in clusters:
             c.sort(key=lambda r: -r['dl'])
-            keep.append(c[0]); collapsed += len(c)-1
+            keep.append(c[0]); collapsed += sum(max(1, len(x.get('progs') or [])) for x in c[1:])
+    primary['duplicate work (another upload is kept)'] += collapsed
     keep.sort(key=lambda r: (r['year'], r['title'].lower()))
 
-    res = {'catalogue': cat['generated'], 'rights_cutoff': rights.PD_YEAR, 'titles': keep}
-    with open(D+'tv-eligible.json', 'w') as fh:
+    eligible_n = sum(len(r['progs']) if r.get('progs') else 1 for r in keep)
+    res = {'catalogue': R['cat']['generated'], 'rights_cutoff': rights.PD_YEAR, 'evidence_version': rights.EVIDENCE['version'],
+           'titles': keep}
+    with open(D + 'tv-eligible.json', 'w') as fh:
         json.dump(res, fh, ensure_ascii=False, separators=(',', ':'))
-    hrs = sum(r['s'] for r in keep)/3600
-    print('tv-eligible: %d titles (%d other uploads of the same work collapsed), %.0f hours' % (len(keep), collapsed, hrs))
-    print('  shapes:', dict(shaped))
-    print('  not eligible:', dict(why.most_common(12)))
-    print('  wrote %s (%.0f KB)' % (D+'tv-eligible.json', os.path.getsize(D+'tv-eligible.json')/1024))
+
+    # ---------------------------------------------------------------- the audit
+    kept_ids = {r['id'] for r in keep}
+    cnt = R['counts']
+    prog_kinds = C(pr[2] for pr in P)
+    by_decade = C(); by_lang = C(); by_genre = C(); elig_decade = C()
+    for row in rows:
+        n = len(by_item.get(row['i'], [])) or 0
+        f = films[row['i']]
+        d = DS.decade(row['syear'] or f[3])
+        by_decade[str(d) + 's' if d else 'unknown'] += n
+        by_lang[(row['lang'][0] if row['lang'] else 'unknown')[:3]] += n
+        for c in row['cats']:
+            if not re.match(r'd\d{4}$', c): by_genre[c] += n
+    for r in keep:
+        d = DS.decade(r['year'])
+        elig_decade[str(d) + 's' if d else 'unknown'] += len(r['progs']) if r.get('progs') else 1
+    def sum_kind(pred): return sum(1 for pr in P if pred(pr))
+    animated_series = sum(1 for s in SER.values() if s['kind'] in ('animated', 'anime') and len(s['episodes']) >= 1)
+    anime_series = sum(1 for s in SER.values() if s['kind'] == 'anime' and len(s['episodes']) >= 1)
+    doc_series = sum(1 for s in SER.values() if s['kind'] == 'documentary' and len(s['episodes']) >= 1)
+    cat_of = lambda pr: rows[pr[0]]['cats']
+    audit = {
+        'generated': R['cat']['generated'], 'rights_cutoff': rights.PD_YEAR, 'evidence_version': rights.EVIDENCE['version'],
+        'catalogue_titles': len(films), 'catalogue_programmes': n_catalogue, 'programmes_read': len(P),
+        'duplicate_encodings': cnt['dup_encodings'],
+        'item_forms': dict(cnt['by_form']), 'programme_kinds': dict(prog_kinds),
+        'films': prog_kinds['film'], 'episodes_identified': prog_kinds['episode'] + prog_kinds['special'],
+        'unique_episodes': len(uniq), 'duplicate_episodes': sum(s['dup_episodes'] for s in SER.values()),
+        'series_discovered': len(SER), 'series_3plus': sum(1 for s in SER.values() if len(s['episodes']) >= 3),
+        'animated_series': animated_series, 'anime_series': anime_series, 'documentary_series': doc_series,
+        'cartoons': sum_kind(lambda pr: pr[2] in ('short', 'segment', 'episode') and 'animation' in cat_of(pr) and 0 < pr[8] < 15 * 60),
+        'documentary_programmes': sum_kind(lambda pr: 'documentary' in cat_of(pr)),
+        'kids_programmes': sum_kind(lambda pr: 'family' in cat_of(pr) or bool(set(rows[pr[0]]['col']) & DS.KIDS_COLLECTIONS)),
+        'educational_programmes': sum_kind(lambda pr: bool(DS.EDU.search(rows[pr[0]]['title']))),
+        'music_programmes': sum_kind(lambda pr: 'musical' in cat_of(pr) or bool(set(rows[pr[0]]['col']) & DS.MUSIC_COLLECTIONS)),
+        'by_decade': dict(by_decade), 'by_language': dict(by_lang.most_common(25)), 'by_genre': dict(by_genre.most_common()),
+        'durations': dict(cnt['duration']), 'playable': len(P),
+        'with_licence_metadata': sum(1 for r in rows if r['lic']) ,
+        'programmes_with_licence_metadata': sum(len(by_item.get(r['i'], [])) for r in rows if r['lic']),
+        'rights_status_all': dict(status_all), 'primary_outcome': dict(primary), 'eligible_programmes_before_dedupe': len(elig_prog),
+        'eligible_programmes': eligible_n, 'eligible_titles': len(keep), 'eligible_hours': round(sum(r['s'] for r in keep) / 3600, 1),
+        'eligible_by_pathway': dict(pathway), 'eligible_by_decade': dict(elig_decade),
+        'requires_review_reasons': dict(review_why.most_common(12)), 'insufficient_reasons': dict(insuff_why.most_common(12)),
+    }
+    # every discovered series, with what can and cannot go on the air and why
+    ser_rows = []
+    for sid, s in SER.items():
+        eps = s['episodes']
+        el = [k for k in eps if k in elig_prog]
+        st = C(prog_status[k]['status'] for k in eps if k in prog_status)
+        rs = C(prog_status[k]['reason'][:120] for k in eps if k in prog_status and prog_status[k]['status'] != 'eligible')
+        seasons = ', '.join('S%d: %d' % (a, len(b)) for a, b in s['seasons'].items())
+        ser_rows.append({'id': sid, 'name': s['name'], 'kind': s['kind'], 'audience': s['audience'], 'year': s['year'],
+                         'items': [rows[i]['id'] for i in s['items']][:6], 'n_items': len(s['items']),
+                         'episodes': len(eps), 'dup_episodes': s['dup_episodes'], 'segments': s['segments'], 'extras': s['extras'],
+                         'specials': len(s['specials']), 'seasons': seasons, 'runtime_h': round(s['runtime'] / 3600, 1),
+                         'completeness': s['completeness'], 'eligible': len(el), 'eligible_h': round(sum(P[k][8] for k in el) / 3600, 1),
+                         'status': st.most_common(1)[0][0] if st else 'no-episodes', 'reason': rs.most_common(1)[0][0] if rs else '',
+                         'tv': s['tv']})
+    ser_rows.sort(key=lambda r: (-r['episodes'], r['name'].lower()))
+    audit['series'] = ser_rows
+    with open(D + 'tv-audit.json', 'w') as fh:
+        json.dump(audit, fh, ensure_ascii=False, separators=(',', ':'))
+    print('tv-eligible: %d titles, %d programmes (%d before collapsing other uploads of the same work), %.0f hours' % (
+        len(keep), eligible_n, len(elig_prog), audit['eligible_hours']))
+    print('  rights (every programme):', dict(status_all))
+    print('  eligible by pathway:', dict(pathway))
+    print('  primary outcome of the rest:', dict(primary.most_common()))
+    print('  series: %d discovered, %d with 3+ episodes, %d with eligible episodes' % (
+        len(SER), audit['series_3plus'], sum(1 for r in ser_rows if r['eligible'])))
+    print('  wrote data/tv-eligible.json (%.0f KB) and data/tv-audit.json (%.0f KB)' % (
+        os.path.getsize(D + 'tv-eligible.json') / 1024, os.path.getsize(D + 'tv-audit.json') / 1024))
 
 if __name__ == '__main__':
     main()

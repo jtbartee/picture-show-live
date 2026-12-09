@@ -1,0 +1,80 @@
+{
+ "version": 2,
+ "_comment": "Versioned evidence of streaming permission for Picture Show Television (see docs/ELIGIBILITY.md). Adding a permission is an edit to this file followed by `python3 tools/tv/eligible.py && node tools/tv/build-tv.mjs` -- the scheduling engine never changes. Every grant names its pathway, its scope, a source anyone can check, what that source says, and when it was recorded. There is no blanket override: a grant covers only what its scope matches, less what its optional 'exclude' pattern names (a series' modern bonus features, say). Restrictions always win over grants.",
+ "history": [
+  {
+   "version": 1,
+   "recorded": "2026-12-09",
+   "change": "first manifest: Private Snafu, The Big Picture, Why We Fight, Sintel, Pioneer One; Sita Sings the Blues for review"
+  },
+  {
+   "version": 2,
+   "recorded": "2026-12-09",
+   "change": "Private Snafu grant excludes the Blu-ray's modern bonus features"
+  }
+ ],
+ "pathways": {
+  "public-domain-age": "Published 95 or more years ago, so out of copyright in the United States. Applied automatically from the year the title or file itself states.",
+  "public-domain-listed": "On Wikipedia's sourced lists of US public-domain films and animated films (tools/tv/pd_list.json), matched on title and year. Applied automatically, to whole items and to individual programmes inside multi-programme items.",
+  "us-government-work": "A work of the United States government, which is not eligible for copyright (17 U.S.C. 105). Applied automatically when every credited creator is a federal agency, or by a grant here with a source.",
+  "public-domain-verified": "Public-domain status established by a cited source for a specific work or series.",
+  "open-licence-verified": "An open licence (Creative Commons or similar) that the rights holder is documented as having applied. The uploader's licence field alone never counts.",
+  "rights-holder-authorization": "The rights holder has authorized this distribution; the source documents it.",
+  "official-collection": "The item is part of a collection published by the rights holder or an institution with the right to distribute it.",
+  "explicit-permission": "Written permission given to Picture Show; the source is a reference to that permission on record."
+ },
+ "grants": [
+  {
+   "scope": "series",
+   "match": "private snafu",
+   "pathway": "public-domain-verified",
+   "evidence": "Wikipedia, Private Snafu: \"As now-declassified work of the United States government, all Private Snafu shorts are in the public domain\" -- made by Warner Bros. Cartoons for the U.S. War Department.",
+   "source": "https://en.wikipedia.org/wiki/Private_Snafu",
+   "recorded": "2026-12-09",
+   "exclude": "jerry beck|making (?:a|of)\\b|alternat(?:e|ive) soundtrack|screen magazine titles|storyboards?|commentary|interview",
+   "exclude_why": "the 2010s Blu-ray's bonus features (a making-of, a featurette with Jerry Beck, alternative soundtracks, title cards) are modern, not the wartime shorts"
+  },
+  {
+   "scope": "series",
+   "match": "big picture",
+   "pathway": "us-government-work",
+   "evidence": "Wikipedia, The Big Picture (American TV series): documentary films produced by the United States Army Signal Corps, Army Pictorial Service; \"As an official work of the United States government\" it \"has always been in the public domain\".",
+   "source": "https://en.wikipedia.org/wiki/The_Big_Picture_(American_TV_series)",
+   "recorded": "2026-12-09"
+  },
+  {
+   "scope": "title",
+   "match": "^why we fight\\b|^(?:the )?(?:prelude to war|the nazis? strikes?|divide and conquer|the battle of britain|the battle of russia|the battle of china|war comes to america)$",
+   "pathway": "us-government-work",
+   "evidence": "Wikipedia, Why We Fight: produced by the US Department of War, 1942-1945; \"Created by the US Army Pictorial Services, the films are in the public domain\".",
+   "source": "https://en.wikipedia.org/wiki/Why_We_Fight",
+   "recorded": "2026-12-09"
+  },
+  {
+   "scope": "title",
+   "match": "^sintel\\b",
+   "pathway": "open-licence-verified",
+   "evidence": "Wikipedia, Sintel: the Blender Foundation's open movie, \"released under the Creative Commons Attribution License\". Attribution: Sintel (c) Blender Foundation, durian.blender.org.",
+   "source": "https://en.wikipedia.org/wiki/Sintel",
+   "recorded": "2026-12-09"
+  },
+  {
+   "scope": "series",
+   "match": "pioneer one",
+   "pathway": "open-licence-verified",
+   "evidence": "Wikipedia, Pioneer One: the six-episode series was \"released under an Attribution-NonCommercial-ShareAlike Creative Commons license\" by its producers. Picture Show is non-commercial and plays the episodes unaltered from the Internet Archive.",
+   "source": "https://en.wikipedia.org/wiki/Pioneer_One",
+   "recorded": "2026-12-09"
+  }
+ ],
+ "review": [
+  {
+   "scope": "title",
+   "match": "^sita sings the blues\\b",
+   "reason": "Nina Paley released the film CC0 in 2013 (Wikipedia, Sita Sings the Blues), but its 1920s Annette Hanshaw recordings are licensed separately; needs a check that the CC0 release covers broadcast of the soundtrack.",
+   "source": "https://en.wikipedia.org/wiki/Sita_Sings_the_Blues",
+   "recorded": "2026-12-09"
+  }
+ ],
+ "restrictions": []
+}

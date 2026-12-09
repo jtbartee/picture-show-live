@@ -1,0 +1,200 @@
+{
+ "_comment": "Series identity hints for tools/tv/discover.py. Discovery is automatic; this file only (1) merges known variant names of one series that normalisation alone cannot join, (2) names people, so a performer's or director's films are never mistaken for a television series, (3) lists words that look like a series name but are not one, and (4) holds back, with a reason, a discovered 'series' that is really a mixed collection, so it never gets a channel of its own. Every alias states why. Keys are compared after normalisation ('&' = 'and', punctuation and a leading 'The' ignored).",
+ "aliases": {
+  "Pete and Pete": {
+   "to": "The Adventures of Pete & Pete",
+   "display": "The Adventures of Pete & Pete",
+   "why": "the series' common short name, used by uploads of Nickelodeon's original shorts and marathons"
+  },
+  "Adventures of Pete and Pete": {
+   "to": "The Adventures of Pete & Pete",
+   "display": "The Adventures of Pete & Pete",
+   "why": "same series; 'The' and '&' vary between uploads"
+  },
+  "MST3K": {
+   "to": "Mystery Science Theater 3000",
+   "display": "Mystery Science Theater 3000",
+   "why": "the series' standard abbreviation"
+  },
+  "Mystery Science Theatre 3000": {
+   "to": "Mystery Science Theater 3000",
+   "why": "British spelling of the same series"
+  },
+  "Dangermouse": {
+   "to": "Danger Mouse",
+   "display": "Danger Mouse",
+   "why": "spelled as one word on some uploads"
+  },
+  "Hal Roachs Little Rascals": {
+   "to": "Our Gang",
+   "why": "the Our Gang shorts were syndicated as The Little Rascals"
+  },
+  "Little Rascals": {
+   "to": "Our Gang",
+   "why": "the Our Gang shorts were syndicated as The Little Rascals"
+  },
+  "Our Gang Silent": {
+   "to": "Our Gang",
+   "why": "an upload's description of the same series"
+  },
+  "Popeye the Sailor Man": {
+   "to": "Popeye the Sailor",
+   "why": "the theatrical series' two billings"
+  },
+  "Star Trek The Original Series": {
+   "to": "Star Trek",
+   "why": "the 1966 series, retitled for later releases"
+  },
+  "Star Trek TOS": {
+   "to": "Star Trek",
+   "why": "abbreviation of The Original Series"
+  },
+  "Star Trek TNG": {
+   "to": "Star Trek The Next Generation",
+   "why": "the series' standard abbreviation"
+  },
+  "Twilight Zone": {
+   "to": "The Twilight Zone",
+   "why": "same series with and without 'The'"
+  },
+  "Looney Tunes Classics": {
+   "to": "Looney Tunes",
+   "why": "an upload's billing of the same theatrical series"
+  },
+  "Mickey Mouse and Friends": {
+   "to": "Mickey Mouse",
+   "why": "an upload's title for the Mickey Mouse cartoon series"
+  },
+  "Looney Tunes Bosko": {
+   "to": "Bosko",
+   "why": "Bosko is the Looney Tunes series' first star; uploads bill his cartoons both ways"
+  }
+ },
+ "people": [
+  "^(?:charlie |charles )?chaplin\\b",
+  "^buster keaton\\b",
+  "^harold lloyd\\b",
+  "^(?:alfred )?hitchcock\\b",
+  "^stan laurel\\b",
+  "^oliver hardy\\b",
+  "^laurel (?:and|&) hardy\\b",
+  "^d\\.? ?w\\.? griffith\\b",
+  "^lon chaney\\b",
+  "^douglas fairbanks\\b",
+  "^mary pickford\\b",
+  "^georges m[ée]li[èe]s\\b",
+  "^william s\\.? hart\\b",
+  "^john wayne\\b",
+  "^fritz lang\\b",
+  "^f\\.? ?w\\.? murnau\\b",
+  "^ernst lubitsch\\b",
+  "^erich von stroheim\\b",
+  "^mack sennett\\b",
+  "^mabel normand\\b",
+  "^(?:roscoe|fatty) arbuckle\\b",
+  "^the three stooges\\b",
+  "^three stooges\\b",
+  "^abbott (?:and|&) costello\\b",
+  "^marx brothers\\b",
+  "^the marx brothers\\b",
+  "^bela lugosi\\b",
+  "^boris karloff\\b",
+  "^vincent price\\b",
+  "^ed wood\\b",
+  "^roger corman\\b",
+  "^orson welles\\b",
+  "^w\\.? ?c\\.? fields\\b",
+  "^shirley temple\\b",
+  "^bruce lee\\b",
+  "^jackie chan\\b",
+  "^elvis\\b",
+  "^lumi[eè]re\\b",
+  "^thomas edison\\b",
+  "^edison\\b",
+  "^harry langdon\\b",
+  "^larry semon\\b",
+  "^charley chase\\b",
+  "^ben turpin\\b",
+  "^snub pollard\\b",
+  "^max linder\\b",
+  "^pearl white\\b",
+  "^harry houdini\\b",
+  "^tom mix\\b",
+  "^hoot gibson\\b",
+  "^gene autry\\b",
+  "^roy rogers\\b",
+  "^hopalong cassidy\\b"
+ ],
+ "not_series": [
+  "",
+  "episode",
+  "episodes",
+  "untitled",
+  "unknown",
+  "misc",
+  "miscellaneous",
+  "various",
+  "tv",
+  "video",
+  "videos",
+  "film",
+  "films",
+  "movie",
+  "movies",
+  "cartoon",
+  "cartoons",
+  "vhs",
+  "dvd",
+  "home video",
+  "the",
+  "a",
+  "part",
+  "full movie",
+  "classic",
+  "classics",
+  "trailer",
+  "trailers",
+  "commercials",
+  "commercial",
+  "promo",
+  "promos",
+  "bumpers",
+  "news",
+  "newsreel",
+  "music video",
+  "music videos",
+  "vlog",
+  "short",
+  "shorts",
+  "short film",
+  "documentary",
+  "interview",
+  "disc",
+  "intro",
+  "opening",
+  "test",
+  "manga",
+  "silent",
+  "silent films",
+  "silent film",
+  "silent photoplays",
+  "silent cinema",
+  "public domain",
+  "feature films",
+  "classic films",
+  "classic movies",
+  "old movies",
+  "b movies",
+  "cartoon collection",
+  "cartoons collection",
+  "animated shorts",
+  "world war ii animated shorts"
+ ],
+ "hold": {
+  "can you not scrub the damn horses": "the joke title of a mixed cartoon collection (the Tee-Hee Collection), not a series",
+  "adolf hitler ai english speeches": "modern AI-generated English versions of speeches, not a series or a historical recording",
+  "adolf hitler ai english speeches v2 0": "modern AI-generated English versions of speeches, not a series or a historical recording",
+  "holiday looney tunes and merrie melodies": "a mixed holiday collection from several studios, not a series",
+  "wizard of oz": "a collection of separate Oz films by different companies, not a series"
+ }
+}
