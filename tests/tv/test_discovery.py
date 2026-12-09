@@ -204,5 +204,19 @@ class Eligibility(unittest.TestCase):
         self.assertEqual((r['status'], r['pathway']), ('eligible', 'public-domain-age'))
 
 
+class ProgrammeYears(unittest.TestCase):
+    """A year in a file label dates that programme only where it is set apart as a date."""
+    def test_a_documentarys_trailing_year_names_its_subject(self):
+        import eligible as EL
+        for lab, plain, strict in [('s03e06 - The Crash of 1929', 1929, None),
+                                   ('s02e01 - The Great Air Race 1924', 1924, None),
+                                   ('03-4 Powder Keg - Europe 1900 to 1914', 1914, None),
+                                   ('1922. Nanook of the North', 1922, 1922),
+                                   ('The Pottery Maker (1925)', 1925, 1925),
+                                   ('Jungle Rhythm 1929 HD', 1929, None)]:
+            self.assertEqual(EL.prog_year_of(lab), plain, lab)
+            self.assertEqual(EL.prog_year_of(lab, strict=True), strict, lab + ' (documentary)')
+
+
 if __name__ == '__main__':
     unittest.main()

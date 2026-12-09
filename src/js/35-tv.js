@@ -21,7 +21,11 @@ var TV=(function(){
      performer and director channels moved from the 200s to the 900s when
      series channels arrived); favourites, links and typed numbers follow it. */
   var ALIAS=M.aliases||{};
-  function canon(n){ n=+n; for(var i=0;i<5&&ALIAS[n];i++) n=+ALIAS[n]; return n; }
+  /* An alias is followed only while the old number is not itself on the air:
+     before a new edition takes over, the old line-up (and its numbers) is
+     still the broadcast. Stored preferences, read before the clock exists,
+     always move to the new numbers. */
+  function canon(n){ n=+n; for(var i=0;i<5&&ALIAS[n]&&!(clock&&net.channel(n,clock.now()));i++) n=+ALIAS[n]; return n; }
   var PK='pictureshow.tv.v1';
   var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all'};
   (function(){

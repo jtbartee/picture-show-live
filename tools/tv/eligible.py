@@ -184,11 +184,12 @@ def work_title(t):
 import discover as DS
 
 PYEAR = re.compile(r'[\(\[]\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[\)\]]|^\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[-–.:_ ]|[\s_-](18[89]\d|19\d\d|20[0-2]\d)\s*$')
+PYEAR_SET = re.compile(r'[\(\[]\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[\)\]]|^\s*(18[89]\d|19\d\d|20[0-2]\d)\s*[-–.:_ ]')
 
 DERIV = re.compile(r'(?<![a-z])(?:ai|a\.i\.)(?![a-z])|artificial intelligence|deep ?fake|colou?ri[sz]ed|re-?scored|'
                    r'new (?:score|soundtrack|narration|music)|voice ?over|machine[- ]translated', re.I)
 
-def prog_year_of(label):
+def prog_year_of(label, strict=False):
     """A year a file label states as its own: '(1936)', '1919 - Feline Follies',
     'Little Swee Pea 1936'. A year in the middle of a title ('The Roaring 1920s')
     is not one."""
@@ -197,6 +198,12 @@ def prog_year_of(label):
     t = re.sub(r'(?:[\s_-]+(?:hd|hq|sd|4k|uhd|\d{3,4}p|remaster(?:ed)?|restored|ai[\s-]*enhanced|b98\.?tv|video dailymotion|dailymotion))+\s*$', '', t, flags=re.I)
     m = PYEAR.search(t)
     if not m: return None
+    # strict (documentaries): only a year set apart as a date, '(1906)' or
+    # '1922. Nanook of the North'; a trailing one names the subject ('The Crash
+    # of 1929', 'Influenza 1918', 'Europe 1900 to 1914')
+    if strict and not (m.group(1) or m.group(2)):
+        m = PYEAR_SET.search(t)
+        if not m: return None
     return int(next(g for g in m.groups() if g))
 
 PRIMARY_ORDER = ['no playable media', 'missing essential duration', 'disc image (menus and extras, not a programme)',
@@ -246,6 +253,8 @@ def main():
         ty = [y for y in named if y <= rights.THIS_YEAR]
         early_item = bool(row['cats'] & {'animation', 'silent', 'silentcomedy', 'serial', 'pioneers'}) or (bool(ty) and max(ty) < 1980)
         if row['cats'] & {'documentary', 'history'} and not (bool(ty) and max(ty) < 1980): early_item = False
+        own = [y for y in rights.named_years(title, []) if y <= rights.THIS_YEAR]
+        strict = bool(row['cats'] & {'documentary', 'history'}) and not (own and max(own) <= rights.PD_YEAR)
         # a modern derivative dates from when it was made, whatever year its source names:
         # AI voices or "enhancement", colorizing, a new score or narration
         if DERIV.search(title): early_item = False
@@ -255,7 +264,7 @@ def main():
             ev = item_ev
             if ev['status'] != 'eligible' and len(ps) > 1 and not modern_series and early_item:
                 lab = DS.EXT_RE.sub('', prog_stem(name.rpartition('/')[2]))
-                py = prog_year_of(lab) if not DERIV.search(lab) else None
+                py = prog_year_of(lab, strict) if not DERIV.search(lab) else None
                 if py or rights.PD_LIST.get(rights.base_title({'title': lab})):
                     # judged on its own label and the item's title, not on the years its
                     # neighbours name (one 2013 file does not date a 1929 cartoon)

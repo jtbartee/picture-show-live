@@ -8,8 +8,9 @@ Picture Show has two modes, switched from the top of every page:
 
 - **On Demand** — the original repertory cinema: 107,118 titles from the Internet Archive,
   filed by genre, chosen by you, played from the beginning behind velvet curtains.
-- **TV Guide** — Picture Show Television: 48 channels broadcasting around the clock from
-  the public-domain part of that collection, with an interactive programme guide. Tune in
+- **TV Guide** — Picture Show Television: 102 channels broadcasting around the clock
+  from the part of that collection with evidence it may be broadcast, including 15
+  dedicated television-series channels, with an interactive programme guide. Tune in
   and you join whatever is on, already under way, exactly where everyone else is.
 
 This repository extends [jtbartee/picture-show](https://github.com/jtbartee/picture-show)
@@ -25,13 +26,20 @@ site with a mode switch added; everything below the TV section describes it as i
   lands at the live position: if a film began twenty minutes ago, you join twenty minutes in.
   Refreshing, surfing away and back, or waking a sleeping laptop never restarts a
   programme.
-- **48 channels in eight bands.** These are Cinema (100s), Series & Stars (200s: Chaplin,
-  Keaton, Lloyd, Laurel & Hardy, Fairbanks, Pickford, Méliès, Hitchcock's British silents,
-  Lang, Murnau, Lubitsch, the chapter serials and more), Animation (300s), Kids & Family
-  (400s), Nostalgia (500s, one decade per channel), Documentary (600s), Music & Arts (700s)
-  and Specialty (800s). Five more are configured and held back until they have a week of
-  material. [docs/CHANNEL-AUDIT.md](docs/CHANNEL-AUDIT.md) gives every channel's measured
-  contents and repeat rates.
+- **102 channels in ten bands.** Movies (100s), Mixed Television (200s), Animation
+  (300s), Kids & Family (400s), Nostalgia (500s), Documentary (600s), Music & Arts (700s),
+  Specialty (800s), Retrospectives (900s: Chaplin, Keaton, Lloyd, Laurel & Hardy,
+  Fairbanks, Pickford, Méliès, Hitchcock's British silents, Lang, Murnau, Lubitsch and
+  more), and Television Series (1000s).
+- **A channel for every series that qualifies.** Version 2 reads every programme in the
+  catalogue and finds 14,444 series, 9,194 of them with three or more episodes. Every
+  series with three or more episodes that have evidence they may be broadcast gets its own
+  channel, with no cap, playing the episodes in order and looping. Examples are Looney
+  Tunes, Mickey Mouse, Oswald the Lucky Rabbit, Popeye, Private Snafu, The Big Picture,
+  Why We Fight, Les Vampires, Judex and The Perils of Pauline. Channel numbers are stable:
+  old numbers keep working, and a new series never renumbers another.
+  [docs/CHANNEL-AUDIT.md](docs/CHANNEL-AUDIT.md) gives every channel's contents and repeat
+  rates, and [docs/SERIES-DISCOVERY.md](docs/SERIES-DISCOVERY.md) every series.
 - **Programmed like television.** Dayparts (morning, daytime, afternoon, prime time, late
   night) shape the schedule, and horror waits for the 9 PM watershed. Special programming
   includes Saturday morning cartoons, Friday fright night, a Sunday western marathon, an
@@ -40,8 +48,10 @@ site with a mode switch added; everything below the TV section describes it as i
   Repeats are controlled so a title does not come round again the same day.
 - **The guide.** A grid with a sticky channel column and time bar, scrolling both ways,
   with cell widths proportional to runtime and a red now-line. Navigate with Earlier,
-  Now, Later or a day picker, up to a week ahead, filter by band or favourites, or switch
-  to a simple Now & Next list. Click what is on to tune to it, or click a later programme
+  Now, Later or a day picker, up to a week ahead, filter by band or favourites, search by
+  name, number or what is on, or switch to a simple Now & Next list. *All series…* opens a
+  directory of every series the catalogue holds, on the air or not, with the reason for
+  each, A–Z navigation and search. Click what is on to tune to it, or click a later programme
   for its details, its Archive description and a clearly separate *Watch from the
   beginning in On Demand* link.
 - **The set.** Pause (the broadcast carries on, and resuming rejoins it live), mute,
@@ -54,7 +64,7 @@ site with a mode switch added; everything below the TV section describes it as i
   until its slot ends; one that runs long is cut at the boundary. Drift is corrected,
   stale requests from rapid surfing are ignored, and a *Watch live* button appears when
   the browser refuses autoplay.
-- **Links and keys.** `#/tv` and `#/tv/channel/205` are shareable, and Back and Forward
+- **Links and keys.** `#/tv` and `#/tv/channel/1011` are shareable, and Back and Forward
   retrace your channels. The page remembers your last mode, last channel, favourites and
   volume, and nothing else. The keys, which work only in TV mode and never while you are
   typing, are: `↑/↓` or `PgUp/PgDn` change channel · digits tune · `P` last channel · `R`
@@ -67,10 +77,17 @@ site with a mode switch added; everything below the TV section describes it as i
   - reduced-motion and forced-colours support;
   - phone layouts that never scroll sideways.
 
-**Only reasonably verified public-domain material is broadcast.** The TV Guide schedules
-titles published 95 or more years ago (currently 1930 and earlier), or on Wikipedia's
-sourced lists of American public-domain films, matched on title and year. It does not
-trust the uploader's licence field, and anything uncertain stays off the air. A handful of
+**Only material with evidence it may be broadcast goes on the air.** The evidence can
+be:
+
+- publication 95 or more years ago (currently 1930 and earlier);
+- Wikipedia's sourced lists of American public-domain films, matched on title and year;
+- US government authorship;
+- a cited, versioned grant in `tools/tv/rights-evidence.json`.
+
+An upload to the Archive is not permission, and the uploader's licence field is not
+evidence. Anything uncertain stays off the air, and the series directory says why. See
+**[docs/ELIGIBILITY.md](docs/ELIGIBILITY.md)**. A handful of
 cleared cartoons built on racist caricature are kept out of unattended scheduling but
 remain in On Demand. The broader On Demand catalogue is unchanged.
 
@@ -250,10 +267,12 @@ node tools/duptest.mjs    # a duplicates audit of the catalogue that was actuall
 Television has its own tests:
 
 ```sh
-node --test tests/tv/*.test.mjs   # engine (injected clock), rights rule, manifest audit — no browser, no network
+node --test tests/tv/*.test.mjs   # engine (injected clock), rights, manifest audit, synthetic scale — no browser, no network
+python3 -m unittest discover -s tests/tv -p 'test_*.py'   # discovery and eligibility, on synthetic fixtures
 node tools/tv/serve.mjs 8734 &
 "$CHROME" --headless=new --remote-debugging-port=9333 --autoplay-policy=no-user-gesture-required --mute-audio &
 node tools/tvtest.mjs             # the ten live-playback scenarios + the interface, on fixture media
+node tools/tvscale.mjs            # the guide with 100-5,000 SYNTHETIC channels (in memory only)
 node tools/tvmedia.mjs            # a sample of real Archive programmes, played at the live offset
 node tools/tvshots.mjs /tmp/shots # screenshots at five viewport sizes
 ```
@@ -264,8 +283,11 @@ Only `tvmedia` touches the Archive.
 
 ## Limitations
 
-- **48 channels, not more.** Strict rights leave about 5,000 broadcastable titles, most of
-  them silent. Channels without a week of material are held back rather than padded.
+- **Authorization limits the line-up.** Almost all of the catalogue's television is still
+  in copyright and was uploaded by the public, so most of the 9,194 series stay off the
+  air until evidence is added. Examples are The Adventures of Pete & Pete, Doctor Who and
+  Star Trek. [docs/CATALOGUE-AUDIT.md](docs/CATALOGUE-AUDIT.md) accounts for every
+  programme.
 - **Some channels repeat often.** Several shuffle channels have less than a week of
   material, and the series channels loop every one to seven days. The audit gives the
   figures.

@@ -5,7 +5,7 @@
 // as the manifest says.
 //
 // It picks real slots from the coming two days of the schedule, a few of each
-// kind (feature, short, series episode, multi-part, serial chapter, alternate
+// kind (dedicated series-channel episode, feature, short, series episode, multi-part, serial chapter, alternate
 // encodings, sparse metadata, catalogue-derived print), then for each:
 //   1. probes every encoding with a two-byte Range request (status, size);
 //   2. opens the built page in its own browser context with the clock set to a
@@ -33,8 +33,10 @@ const AID = 'https://archive.org/download/';
 const enc = s => s.split('/').map(encodeURIComponent).join('/');
 
 // ------------------------------------------------------------ choose a sample
-const now = Date.now(), start = now + 30 * 60e3, end = now + 2 * 864e5;
-const want = ['feature', 'short', 'episode', 'multipart', 'serial', 'alternates', 'sparse', 'catalogue'];
+// sample the newest edition: from its start if that is still to come
+const newest = net.editions[net.editions.length - 1].from;
+const now = Date.now(), start = Math.max(now, newest) + 30 * 60e3, end = start + 2 * 864e5;
+const want = ['series', 'feature', 'short', 'episode', 'multipart', 'serial', 'alternates', 'sparse', 'catalogue'];
 const picked = Object.fromEntries(want.map(k => [k, []]));
 const seen = new Set();
 for (const ch of net.channelsAt(start)) {
@@ -44,6 +46,7 @@ for (const ch of net.channelsAt(start)) {
       const pr = net.prog(slot.start, it.p), id = pr[0];
       if (seen.has(id)) continue;
       const kinds = [];
+      if (ch.num >= 1000 && ch.type === 'series') kinds.push('series');
       if (it.part >= 0) kinds.push('multipart');
       if (pr[1] >= 3600 && !(pr[7])) kinds.push('feature');
       if (pr[1] < 15 * 60) kinds.push('short');
