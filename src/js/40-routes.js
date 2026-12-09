@@ -13,6 +13,9 @@ function route(){
   if(suppressHash) return;
   var h=location.hash.replace(/^#\/?/,'');
   var m;
+  /* #/tv is the TV Guide, #/tv/channel/<n> one channel of it */
+  if(TV.available&&(m=h.match(/^tv(?:\/channel\/(\d{1,3}))?\/?$/))){ TV.show(m[1]?+m[1]:0); return; }
+  TV.hide();
   /* #/f/<id> plays the item, #/f/<id>/e/<programme> one episode of it. An
      Archive identifier never contains a slash, so the two cannot be confused. */
   if((m=h.match(/^f\/([^\/]+)(?:\/e\/(.+))?$/))){
@@ -97,6 +100,7 @@ function seenFilms(){
 
 /* ================= keyboard ================= */
 document.addEventListener('keydown',function(ev){
+  if(TV.isOn()) return;          /* the TV Guide has its own keys (src/js/35-tv.js) */
   var t=ev.target, tag=t&&t.tagName;
   var typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable);
 
@@ -140,6 +144,9 @@ document.addEventListener('keydown',function(ev){
 if(!/^#\/s\//.test(location.hash)) qInput.value='';
 
 buildGenreBoard();
+/* A visitor who left from the TV Guide comes back to it -- but only on a bare
+   visit to the site; any address, including #/, means what it says. */
+if(TV.available&&!location.hash&&TV.lastMode()==='tv') history.replaceState(null,'','#/tv');
 route();
 
 /* A deliberate handle for the browser test harness in tools/. Harmless to ship:
@@ -153,4 +160,5 @@ window.PICTURE_SHOW={FILMS:FILMS,CATS:CATS,byId:FILM_BY_ID,playFilm:playFilm,
   eps:function(){ return currentEps; },
   ep:function(){ return currentEp; },
   prints:function(){ return curPrints; },
-  posKeyNow:function(){ return curPosKey; }};
+  posKeyNow:function(){ return curPosKey; },
+  tv:TV};

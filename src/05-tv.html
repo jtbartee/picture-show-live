@@ -1,0 +1,153 @@
+
+<!-- ===================== TELEVISION ===================== -->
+<!-- The TV Guide: a simulated linear network. Every viewer's browser computes
+     the same schedule from the same manifest; only the channel being watched
+     streams anything. Built by src/js/tv/ (engine) and src/js/35-tv.js (page). -->
+<main id="tv" hidden aria-labelledby="tvH">
+  <header id="tvHead">
+    <h1 id="tvH" class="tvLogo">PICTURE SHOW <span>Television</span></h1>
+    <nav class="modes" aria-label="Picture Show">
+      <a href="#/">On Demand</a>
+      <a href="#/tv" aria-current="page">TV Guide</a>
+    </nav>
+    <div id="tvHeadR">
+      <span id="tvClock" aria-label="Current time"></span>
+      <button class="btn" id="tvBig" aria-pressed="false" title="Larger guide text">Aa <span>Larger text</span></button>
+    </div>
+  </header>
+
+  <p id="tvNote" hidden role="status"></p>
+
+  <div id="tvTop">
+    <!-- the set: everything inside goes fullscreen with it -->
+    <div id="tvScreen" tabindex="-1" aria-label="Live television">
+      <video id="tvVid" playsinline preload="auto" aria-label="Live channel"></video>
+
+      <div id="tvCard" hidden>
+        <div class="cLogo" aria-hidden="true"></div>
+        <p class="cKick"></p>
+        <h3 class="cTitle"></h3>
+        <p class="cSub"></p>
+        <p class="cNext"></p>
+        <div class="cBtns"></div>
+      </div>
+
+      <button class="btn primary" id="tvWatch" hidden>▶ <span>Watch live</span></button>
+      <div id="tvSpin" hidden aria-hidden="true"></div>
+
+      <div id="tvBug" aria-hidden="true"></div>
+      <div id="tvOSD" aria-hidden="true">
+        <div class="oNum"></div>
+        <div class="oBody"><div class="oName"></div><div class="oNow"></div></div>
+      </div>
+      <div id="tvEntry" aria-hidden="true"></div>
+
+      <div id="tvMini" hidden role="dialog" aria-label="Channel guide" aria-modal="false">
+        <div class="mHead"><h3>Channel guide</h3><button class="btn" id="tvMiniClose">✕ <span>Close</span></button></div>
+        <ul id="tvMiniList" role="listbox" aria-label="Channels"></ul>
+      </div>
+
+      <div id="tvCtl" role="group" aria-label="Television controls">
+        <button class="ibtn" id="tvPlay" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+        <div class="vol">
+          <button class="ibtn" id="tvMute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+          <label class="sr" for="tvVol">Volume</label>
+          <input id="tvVol" type="range" min="0" max="1" step="0.02" value="1">
+        </div>
+        <span id="tvLive" class="live">LIVE</span>
+        <button class="btn" id="tvToLive" hidden aria-label="Return to live">⟲ <span>Return to live</span></button>
+        <span class="spacer"></span>
+        <button class="ibtn" id="tvDown" aria-label="Channel down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>
+        <span id="tvChNum" aria-hidden="true"></span>
+        <button class="ibtn" id="tvUp" aria-label="Channel up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5z"/></svg></button>
+        <button class="btn" id="tvPrev" title="Previous channel (P)">↩ <span>Last</span></button>
+        <button class="btn" id="tvSurprise" title="Surprise channel (R)">🎲 <span>Surprise</span></button>
+        <button class="btn" id="tvGuideBtn" title="Guide (G)">☰ <span>Guide</span></button>
+        <button class="ibtn" id="tvFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm0-4h3V8H5v5h2v-3zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+      </div>
+    </div>
+
+    <aside id="tvNow" aria-labelledby="tvNowTitle">
+      <div class="nCh">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <span class="num"></span>
+          <span class="name"></span>
+        </div>
+        <button class="fav" id="tvFav" aria-pressed="false" aria-label="Add to favorites">☆</button>
+      </div>
+      <p class="nKick"></p>
+      <h2 id="tvNowTitle"></h2>
+      <p class="nMeta"></p>
+      <div class="nProg" aria-hidden="true"><div class="fill"></div></div>
+      <ol class="nLineup" hidden aria-label="In this block"></ol>
+      <p class="nNext"></p>
+      <div class="nBtns">
+        <button class="btn" id="tvInfoBtn">ⓘ <span>Programme info</span></button>
+        <a class="btn" id="tvArchive" href="#" target="_blank" rel="noopener noreferrer">Archive page ↗</a>
+      </div>
+      <p class="nDesc"></p>
+      <p class="nKeys">Keys: <kbd>PgUp</kbd>/<kbd>PgDn</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd> change channel · digits tune directly ·
+        <kbd>P</kbd> last channel · <kbd>R</kbd> surprise · <kbd>G</kbd> guide · <kbd>L</kbd> back to live ·
+        <kbd>Space</kbd> pause or rejoin · <kbd>M</kbd> mute · <kbd>F</kbd> fullscreen</p>
+    </aside>
+  </div>
+
+  <section id="guide" aria-labelledby="guideH">
+    <div id="gBar">
+      <h2 id="guideH">TV Guide</h2>
+      <div class="gNav" role="group" aria-label="Guide time">
+        <button class="btn" id="gEarlier">← <span>Earlier</span></button>
+        <button class="btn primary" id="gNow">Now</button>
+        <button class="btn" id="gLater"><span>Later</span> →</button>
+        <label class="sr" for="gDay">Jump to day</label>
+        <select id="gDay"></select>
+      </div>
+      <div class="gView" role="group" aria-label="Guide layout">
+        <button class="btn" id="gGrid" aria-pressed="true">Grid</button>
+        <button class="btn" id="gListBtn" aria-pressed="false">Now &amp; next</button>
+      </div>
+    </div>
+    <div class="gFilters chips" role="group" aria-label="Show channels"></div>
+    <p id="gTz"></p>
+
+    <div id="epg" role="region" aria-label="Programme guide grid" aria-describedby="gHelp">
+      <div id="epgIn">
+        <div id="epgHead">
+          <div id="epgCorner" aria-hidden="true">Channel</div>
+          <div id="epgTimes" aria-hidden="true"></div>
+        </div>
+        <div id="epgBody">
+          <div id="epgChans"></div>
+          <div id="epgCells"></div>
+          <div id="epgNowLine" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <p id="gHelp" class="sr">Tab into the grid, then use the arrow keys to move between channels and programmes. Enter on a programme that is on now tunes to it; on a later one it shows its details. The Now &amp; next layout lists the same channels as a simple list.</p>
+    <ul id="gList" hidden aria-label="On now and next, by channel"></ul>
+    <p id="gEmpty" hidden>No favourite channels yet. Use the ☆ beside a channel to keep it here.</p>
+  </section>
+
+  <footer id="tvFoot">
+    <p><strong>Picture Show Television is a simulation.</strong> Nothing is broadcast: every visitor's browser works
+      out the same schedule from the same published programme, and only the channel you are watching is streamed —
+      directly from the <a href="https://archive.org" target="_blank" rel="noopener noreferrer">Internet Archive</a>,
+      which hosts every film. Picture Show stores no video.</p>
+    <p>Television carries only titles published at least 95 years ago, or on Wikipedia's sourced lists of
+      American public-domain films; anything uncertain stays off the air. Rights differ by country, and each title's
+      Archive page is the authority. The full catalogue, which is broader, stays in On Demand.</p>
+    <p id="tvStamp"></p>
+  </footer>
+
+  <dialog id="tvInfo" aria-labelledby="tvInfoH">
+    <form method="dialog" class="iClose"><button class="btn" aria-label="Close programme information">✕</button></form>
+    <p class="iKick"></p>
+    <h2 id="tvInfoH"></h2>
+    <p class="iMeta"></p>
+    <ol class="iLineup" hidden></ol>
+    <p class="iDesc"></p>
+    <p class="iCredit"></p>
+    <div class="iBtns"></div>
+  </dialog>
+</main>

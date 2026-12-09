@@ -163,7 +163,7 @@ function epsArrived(){
   if(!pEps.hidden) renderEps();
 }
 
-function closeCurtains(){
+function closeCurtains(noHash){
   body.classList.remove('open','playing','idle');
   setRoom(false);
   try{ vid.pause(); }catch(e){}
@@ -178,7 +178,9 @@ function closeCurtains(){
   if(document.fullscreenElement) document.exitFullscreen().catch(function(){});
   current=null; currentEps=null; currentEp=null; curPrints=[]; curPosKey=''; epsReq++;
   closeEps();
-  /* back to wherever we were browsing */
+  /* back to wherever we were browsing -- unless the viewer is leaving for the
+     TV Guide, whose own address is already in the location bar */
+  if(noHash===true){ if(grid.children.length) refreshProgressBars(); return; }
   /* "Recently watched" is a synthetic list, not a real category -- its key would
      not survive a reload, so send the viewer back to the lobby instead. */
   if(view.cat&&CAT_BY_KEY[view.cat.key]) setHash('#/g/'+view.cat.key,true);
