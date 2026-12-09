@@ -204,6 +204,94 @@ class Eligibility(unittest.TestCase):
         self.assertEqual((r['status'], r['pathway']), ('eligible', 'public-domain-age'))
 
 
+class AuthorizationLayer(unittest.TestCase):
+    """Version 3: established, unresolved and restricted are three classes, never interchangeable."""
+    def ctx(self, **kw):
+        c = {'id': 'x', 'title': 'Untitled', 'year': 0, 'eps': 0, 'named': []}
+        c.update(kw)
+        if c['year'] and not kw.get('named'): c['named'] = [c['year']]
+        return c
+
+    def test_in_copyright_without_authorization_is_unresolved_not_restricted(self):
+        r = rights.evaluate(self.ctx(title='The Adventures of Pete & Pete', year=1993))
+        self.assertEqual((r['auth'], r['basis']), ('unresolved', 'in-copyright-no-authorization'))
+
+    def test_undated_is_unresolved(self):
+        r = rights.evaluate(self.ctx(title='Some Show Episode 4'))
+        self.assertEqual((r['auth'], r['basis']), ('unresolved', 'undated-no-authorization'))
+
+    def test_an_uploader_licence_is_unresolved_under_review(self):
+        r = rights.evaluate(self.ctx(title='Some Upload', year=2015, licence='http://creativecommons.org/licenses/by/4.0/'))
+        self.assertEqual((r['auth'], r['status'], r['basis']), ('unresolved', 'requires-review', 'licence-unverified'))
+
+    def test_a_colorized_print_is_a_confirmed_restriction(self):
+        r = rights.evaluate(self.ctx(title='Night of the Living Dead (Colorized)', year=1968))
+        self.assertEqual((r['auth'], r['basis']), ('restricted', 'derivative-work'))
+
+    def test_established_names_its_pathway(self):
+        r = rights.evaluate(self.ctx(title='Nosferatu', year=1922))
+        self.assertEqual((r['auth'], r['basis']), ('established', 'public-domain-age'))
+
+
+class SourceIntegrations(unittest.TestCase):
+    """tools/tv/sources.json: a publisher's own statement, with each source's item rule."""
+    def test_the_registry_is_valid(self):
+        self.assertEqual(rights.validate_sources(), [])
+
+    def test_prelinger_needs_the_item_licence(self):
+        ok = rights.evaluate_source({'id': 'a', 'src': 'prelinger', 'title': 'Duck and Cover', 'year': 1951, 'lic': 'http://creativecommons.org/licenses/publicdomain/'})
+        self.assertEqual((ok['auth'], ok['pathway']), ('established', 'official-collection'))
+        no = rights.evaluate_source({'id': 'b', 'src': 'prelinger', 'title': 'Duck and Cover', 'year': 1951, 'lic': ''})
+        self.assertEqual(no['auth'], 'unresolved')
+
+    def test_fedflix_is_a_government_work_unless_the_item_says_otherwise(self):
+        ok = rights.evaluate_source({'id': 'c', 'src': 'fedflix', 'title': 'Fire Safety', 'year': 1970, 'rights': ''})
+        self.assertEqual((ok['auth'], ok['pathway']), ('established', 'us-government-work'))
+        no = rights.evaluate_source({'id': 'd', 'src': 'fedflix', 'title': 'A Film', 'year': 1990, 'rights': 'Copyright 1990 Some Company. All rights reserved.'})
+        self.assertEqual((no['auth'], no['status']), ('unresolved', 'requires-review'))
+
+    def test_guards_still_apply(self):
+        r = rights.evaluate_source({'id': 'e', 'src': 'prelinger', 'title': 'A Film (colorized)', 'year': 1950, 'lic': 'http://creativecommons.org/licenses/publicdomain/'})
+        self.assertNotEqual(r['auth'], 'established')
+        r = rights.evaluate_source({'id': 'f', 'src': 'no-such-source', 'title': 'A Film', 'year': 1950})
+        self.assertEqual(r['auth'], 'unresolved')
+
+    def test_an_embed_needs_its_recorded_licence(self):
+        ok = rights.evaluate_source({'id': 'yt:x', 'src': 'blender-open-movies', 'title': 'Sintel', 'year': 2010, 'lic': 'CC BY', 'licSource': 'https://en.wikipedia.org/wiki/Sintel'})
+        self.assertEqual((ok['auth'], ok['pathway'], ok['evidence']), ('established', 'open-licence-verified', 'https://en.wikipedia.org/wiki/Sintel'))
+        self.assertEqual(rights.evaluate_source({'id': 'yt:y', 'src': 'blender-open-movies', 'title': 'Other', 'lic': ''})['auth'], 'unresolved')
+
+
+class Compatibility(unittest.TestCase):
+    """Playback compatibility is technical only."""
+    def test_containers(self):
+        self.assertEqual(rights.compatibility('a/b.mp4'), 'browser')
+        self.assertEqual(rights.compatibility('x.webm'), 'browser')
+        self.assertEqual(rights.compatibility('x.ogv'), 'limited')
+        self.assertEqual(rights.compatibility('x.mpeg'), 'none')
+        self.assertEqual(rights.compatibility('yt:abc'), 'embed')
+
+
+class ChannelGeneration(unittest.TestCase):
+    """tools/tv/candidates.py: candidates from every programme, rights never asked."""
+    def test_candidates_ignore_authorization(self):
+        import candidates as CG
+        fx = [('s1', 'Some Show S01E01', 1995, ['television'], [('Some Show S01E01.mp4', 1400)]),
+              ('s2', 'Some Show S01E02', 1995, ['television'], [('Some Show S01E02.mp4', 1400)]),
+              ('s3', 'Some Show S01E03', 1995, ['television'], [('Some Show S01E03.mp4', 1400)])]
+        R = run(fx)
+        P, SER = R['prog_rows'], R['series']
+        uniq = set().union(*[set(s['episodes']) for s in SER.values()])
+        status = {k: rights.evaluate({'id': R['item_rows'][P[k][0]]['id'], 'title': 'Some Show', 'year': 1995, 'eps': 0, 'named': [1995]}) for k in range(len(P))}
+        out = CG.generate(R['item_rows'], P, R['items'], SER, status, uniq, set(), {'television': 'Television'},
+                          lambda n: None, rights.compatibility)
+        self.assertEqual(len(out['series']), 1)
+        c = out['series'][0]
+        self.assertEqual((c['n'], c['established'], c['unresolved'], c['compatible'], c['schedulable']), (3, 0, 3, 3, 0))
+        self.assertEqual(CG.mix_name({'g': 'comedy', 'd': 1930, 'm': None}, {'comedy': 'Comedy'}), 'Comedy, 1930s')
+        self.assertEqual(CG.mix_name({'g': None, 'd': 1950, 'm': 'short'}, {}), 'Shorts of the 1950s')
+
+
 class ProgrammeYears(unittest.TestCase):
     """A year in a file label dates that programme only where it is set apart as a date."""
     def test_a_documentarys_trailing_year_names_its_subject(self):

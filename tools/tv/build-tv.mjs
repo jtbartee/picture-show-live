@@ -28,15 +28,33 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const TVEngine = require(path.join(ROOT, 'src/js/tv/engine.js'));
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const SIM_DAYS = +(args.days || 14);
+// --home=DIR: build a personal, locally hosted network from a library scanned by
+// tools/home/scan.mjs. The same channel generation, numbering and scheduling;
+// its own inputs, registry and outputs, all inside DIR (never in this repository).
+const HOME = args.home ? path.resolve(String(args.home)) : null;
+const IN = f => HOME ? path.join(HOME, f) : path.join(ROOT, 'data', f);
 
-const eligible = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/tv-eligible.json'), 'utf8'));
+const eligible = JSON.parse(fs.readFileSync(IN('tv-eligible.json'), 'utf8'));
 const review = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/review.json'), 'utf8'));
-const NO_BROADCAST = Object.fromEntries(Object.entries(review.no_broadcast || {}).filter(([k]) => !k.startsWith('_')));
+const NO_BROADCAST = HOME ? {} : Object.fromEntries(Object.entries(review.no_broadcast || {}).filter(([k]) => !k.startsWith('_')));
 // The discovery audit (tools/tv/eligible.py): every series found in the catalogue, eligible or not.
-const AUDIT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/tv-audit.json'), 'utf8'));
+const AUDIT = JSON.parse(fs.readFileSync(IN('tv-audit.json'), 'utf8'));
 const SMETA = new Map(AUDIT.series.map(s => [s.id, s]));
-const HOLD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/series-aliases.json'), 'utf8')).hold || {};
-const REG_PATH = path.join(ROOT, 'tools/tv/channel-registry.json');
+// Channel generation (tools/tv/candidates.py): every series and mixed-media candidate from the whole catalogue.
+const CANDS = JSON.parse(fs.readFileSync(IN('tv-candidates.json'), 'utf8'));
+const SOURCES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/sources.json'), 'utf8')).sources;
+const HOLD = HOME ? {} : JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/series-aliases.json'), 'utf8')).hold || {};
+const REG_PATH = HOME ? path.join(HOME, 'channel-registry.json') : path.join(ROOT, 'tools/tv/channel-registry.json');
+// At home the configured line-up is two general channels; series and mixes are generated as for the public network.
+const HOME_CHANNELS = [
+  { num: 101, id: 'home-everything', name: 'Everything', short: 'Everything', cat: 'cinema', type: 'mixed',
+    desc: 'Your whole library on shuffle, programmed to the hour.', color: '#c9a227', logo: { mark: 'ALL', shape: 'circle' },
+    rules: { none: [] }, strategy: 'shuffle', dayparts: true, min: { count: 3 } },
+  { num: 102, id: 'home-movies', name: 'Movie Night', short: 'Movies', cat: 'cinema', type: 'mixed',
+    desc: 'The feature films in your library.', color: '#c0392b', logo: { mark: 'MOV', shape: 'rect' },
+    rules: { kinds: ['feature'] }, strategy: 'shuffle', dayparts: true, min: { count: 3 } },
+];
+const LINEUP_CONFIG = HOME ? HOME_CHANNELS : CHANNELS;
 const REGISTRY = fs.existsSync(REG_PATH) ? JSON.parse(fs.readFileSync(REG_PATH, 'utf8')) : { version: 1, channels: {}, aliases: {} };
 const TODAY = new Date().toISOString().slice(0, 10);
 // "les Vampires" -> Les Vampires; "DOCTOR WHO" -> Doctor Who
@@ -106,6 +124,7 @@ const dropped = [];
 for (const t of eligible.titles) {
   if (NO_BROADCAST[t.id]) { dropped.push({ id: t.id, title: t.title, why: NO_BROADCAST[t.id] }); continue; }
   const base = { id: t.id, creator: t.creator || '', cats: t.cats, item: t.title, year: t.year, dl: t.dl || 0, path: t.path || '' };
+  if (t.src) base.src = t.src;
   if (EXTRA_PROG.test(t.title)) { dropped.push({ id: t.id, title: t.title, why: 'a trailer, clip or extra, not a programme' }); continue; }
   if (t.kind === 'single') {
     all.push({ ...base, title: display(t.title), secs: t.s, file: t.f || '', alts: t.f ? t.alts : 0, parts: 0 });
@@ -178,6 +197,10 @@ for (const p of progs) {
   p.text = `${p.title} ${p.creator} ${p.item !== p.title ? p.item : ''}`;
   p.kind = kindOf(p.secs);
   p.family = !DARK.some(t => p.tags.has(t)) && !FAMILY_NOT.test(text);
+  // facets, as tools/tv/candidates.py gives them to every catalogue programme
+  p.genres = p.cats.filter(c => !/^d\d{4}$/.test(c));
+  p.decade = p.year >= 1880 && p.year <= 2030 ? Math.floor(p.year / 10) * 10 : 0;
+  p.media = p.sid && (p.episode || p.pk === 'special') ? 'episode' : p.secs >= 2400 ? 'feature' : 'short';
 }
 
 // ------------------------------------------------------------ channels
@@ -186,6 +209,8 @@ function matches(p, r) {
   if (r.onlySerials && !p.serial) return false;
   if (p.serial && !r.serials) return false;
   if (r.family && !p.family) return false;
+  if (r.paths && !r.paths.includes(p.path)) return false;
+  if (r.sources && !r.sources.includes(p.src)) return false;
   if (r.years && (p.year < r.years[0] || p.year > r.years[1])) return false;
   if (r.kinds && !r.kinds.includes(p.kind)) return false;
   if (r.minSecs && p.secs < r.minSecs) return false;
@@ -210,6 +235,8 @@ const sig = p => (p._sig ||= p.title.toLowerCase().normalize('NFD').replace(/[\u
   .split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w) && !NAMES.has(w) && !/^\d+$/.test(w)));
 function samePrint(a, b) {
   if (a.serial || b.serial || Math.abs(a.year - b.year) > 1) return false;
+  // two different episodes of a series are never prints of each other
+  if (a.sid && b.sid && (a.sid !== b.sid || a.se !== b.se || a.ep !== b.ep || !a.ep)) return false;
   const tol = Math.max(a.secs, b.secs) >= 2400 ? 0.35 : 0.2;
   if (Math.abs(a.secs - b.secs) > Math.max(30, tol * Math.max(a.secs, b.secs))) return false;
   const x = sig(a), y = sig(b);
@@ -235,8 +262,11 @@ function onePrintEach(pool) {
 // unique programmes by the kind of channel. There is no universal hours rule;
 // a short rotation is reported as a warning, not a reason to switch it off.
 function threshold(c) {
+  // a household library is small: three programmes make any channel
+  if (HOME) return { count: 3, why: 'a home channel needs three playable programmes' };
   if (c.min) return { count: c.min.count, why: `this channel asks for ${c.min.count} programmes` };
   if (c.type === 'series') return THRESHOLDS.series;
+  if (c.type === 'mix') return { episode: THRESHOLDS.tv, feature: THRESHOLDS.feature, short: THRESHOLDS.shorts }[c.cand.rule.m] || THRESHOLDS.mixed;
   if (['performer', 'director', 'collection'].includes(c.type)) return THRESHOLDS.retro;
   if (c.cat === 'tv') return THRESHOLDS.tv;
   if (c.cat === 'doc') return THRESHOLDS.doc;
@@ -282,14 +312,16 @@ for (const [sid, eps] of bySeries) {
     'us-government-work': 'a work of the US government', 'public-domain-verified': 'public domain (cited source)',
     'open-licence-verified': 'released by its makers under an open licence' };
   const why = [];
-  if (meta.kind === 'film-anthology') why.push('an anthology of separate films, not a series');
+  // the catalogue's guards against uploads named for what they collect; a home library's folders are named by its owner
+  if (HOME) {}
+  else if (meta.kind === 'film-anthology') why.push('an anthology of separate films, not a series');
   // an upload named for what it collects ("Silent Photoplays", "Multi-reel films & anthologies",
   // "Silent Oz Film") is a collection, not the name of a series
   else if (/\b(?:films?|movies|photoplays|antholog(?:y|ies)|multi-reel|features?|pictures|filmography|collection|compilation)\b|☆|^\d{4}\b/i.test(name)) why.push('a collection of separate films, not a series');
   // a subject or a kind of film ("World War II", "War propaganda", "AI speeches") is not a series
   else if (/\b(?:world war|propaganda|speeches|newsreels?|documentaries|shorts|halloween|christmas|holidays?|thanksgiving|easter)\b/i.test(name)) why.push('a collection on a subject, not a series');
   if (HOLD[sid]) why.push(HOLD[sid]);
-  if (median(eps.map(p => p.secs)) > 75 * 60 && !serial) why.push('feature-length instalments: a film collection, not a series');
+  if (!HOME && median(eps.map(p => p.secs)) > 75 * 60 && !serial) why.push('feature-length instalments: a film collection, not a series');
   const cfg = {
     num: 0, id: 'series:' + sid, name, short: name.length > 22 ? name.replace(/^the\s+/i, '').slice(0, 21).trim() + '…' : name,
     cat: 'series', type: 'series', strategy: 'sequential', seed: 'series:' + sid,
@@ -306,16 +338,43 @@ for (const [sid, eps] of bySeries) {
 }
 seriesCands.sort((a, b) => natCmp(a.name, b.name) || natCmp(a.id, b.id));
 
-const lineup = [...CHANNELS, ...seriesCands].map(c => {
-  const all = c._pool || progs.filter(p => matches(p, c.rules || {})), pool = c._pool ? all : onePrintEach(all);
+// ------------------------------------------------------------ generated mixed-media channels
+// One per mixed-media candidate (a genre, a decade, a media type, or a pairing of
+// two), generated from the whole catalogue by tools/tv/candidates.py. Each takes
+// the scheduled programmes that share its facets; it goes on the air when those
+// meet its kind's threshold and it is not a copy of a configured channel.
+const MEDIA_WORD = { feature: 'feature films', short: 'short films', episode: 'television episodes and other numbered instalments' };
+const mixCands = [];
+for (const m of CANDS.mixes) {
+  const r = m.rule;
+  const pool = progs.filter(p => !p.serial && (!r.g || p.genres.includes(r.g)) && (!r.d || p.decade === r.d) && (!r.m || p.media === r.m));
+  const what = [r.m ? MEDIA_WORD[r.m] : 'programmes', r.g ? `filed under ${m.name.split(/[,:]/)[0]}` : '', r.d ? `from the ${r.d}s` : ''].filter(Boolean).join(' ');
+  const cfg = {
+    num: 0, id: m.id, name: m.name, short: m.name.length > 22 ? m.name.slice(0, 21).trim() + '…' : m.name,
+    cat: 'mixes', type: 'mix', strategy: 'shuffle', dayparts: true, seed: m.id, generated: true,
+    desc: `Generated from the whole catalogue: ${what}, shuffled around the clock. ` +
+      `The catalogue holds ${m.n.toLocaleString('en-US')}; this channel airs those with established authorization.`,
+    color: hsl(hue(m.id), 0.38, 0.38), logo: { mark: initials(m.name.replace(/[,:].*$/, '')) + (r.d ? String(r.d).slice(2, 3) : ''), shape: ['oval', 'rect', 'circle', 'shield', 'diamond'][hue(m.id) % 5] },
+    rules: null, mix: undefined, cand: m, _pool: pool, _generated: true,
+  };
+  if (!['horror', 'exploitation'].includes(r.g)) cfg.watershed = ['horror', 'exploitation'];
+  if (r.m === 'short') cfg.blockTitle = 'Short Subjects';
+  mixCands.push(cfg);
+}
+mixCands.sort((a, b) => natCmp(a.name, b.name) || natCmp(a.id, b.id));
+
+const lineup = [...LINEUP_CONFIG, ...seriesCands, ...mixCands].map(c => {
+  const all = c._pool || progs.filter(p => matches(p, c.rules || {})), pool = c.type === 'series' ? all : onePrintEach(all);
   const ch = { cfg: c, pool, hours: hrs(pool), active: true, prints: all.length - pool.length };
   const lim = threshold(c);
+  ch.need = lim.count;
   if (c._why && c._why.length) { ch.active = false; ch.why = c._why.join('; '); }
   else if (!pool.length) { ch.active = false; ch.why = 'no eligible programmes'; }
   else if (pool.length < lim.count) {
     ch.active = false;
     ch.why = `only ${pool.length} eligible programme${pool.length === 1 ? '' : 's'} (${ch.hours.toFixed(1)} h); ${lim.why}`;
   }
+  if (c.type === 'mix' && !ch.active && !pool.length) ch.why = 'no programme with established authorization';
   return ch;
 });
 
@@ -342,24 +401,47 @@ const lineup = [...CHANNELS, ...seriesCands].map(c => {
 
 // ------------------------------------------------------------ the channel registry
 // (tools/tv/registry.mjs: stable numbers, never reused, old numbers kept as aliases)
-const reg = assignNumbers(lineup, REGISTRY, TODAY);
+let reg = assignNumbers(lineup, REGISTRY, TODAY);
 // Two shuffle channels drawing on nearly the same pool are one channel twice.
 const overlaps = [];
-for (let i = 0; i < lineup.length; i++) for (let j = i + 1; j < lineup.length; j++) {
+// each programme's channels, so a pair's shared hours cost only what they share
+const chOf = new Map();
+lineup.forEach((ch, i) => { if (ch.active) for (const p of ch.pool) (chOf.get(p) || chOf.set(p, []).get(p)).push(i); });
+const sharedH = new Map();
+for (const [p, list] of chOf) for (let x = 0; x < list.length; x++) for (let y = x + 1; y < list.length; y++) {
+  const k = list[x] * 1e5 + list[y]; sharedH.set(k, (sharedH.get(k) || 0) + p.secs / 3600);
+}
+for (const k of [...sharedH.keys()].sort((a, b) => a - b)) {
+  const i = Math.floor(k / 1e5), j = k % 1e5;
   const a = lineup[i], b = lineup[j];
   if (!a.active || !b.active) continue;
-  const sa = new Set(a.pool);
-  const shared = hrs(b.pool.filter(p => sa.has(p)));
+  const shared = sharedH.get(k);
   // A genre channel is naturally a subset of the everything-channel: that is
   // fine. Two channels are duplicates when the shared hours are most of *both*.
   const r = shared / Math.min(a.hours, b.hours), both = shared / Math.max(a.hours, b.hours);
-  if (r >= 0.8 && both >= 0.4) overlaps.push({ a: a.cfg.num, b: b.cfg.num, r, both, shared });
+  if (r >= 0.8 && both >= 0.4) overlaps.push({ ca: a, cb: b, r, both, shared });
   if (both >= 0.85 && a.cfg.strategy === 'shuffle' && b.cfg.strategy === 'shuffle' && a.cfg.type !== 'series' && b.cfg.type !== 'series') {
-    const loser = a.hours < b.hours ? a : b, winner = loser === a ? b : a;
+    // a configured channel always keeps its place; a generated one gives way to it
+    const loser = !!a.cfg.generated !== !!b.cfg.generated ? (a.cfg.generated ? a : b) : a.hours < b.hours ? a : b, winner = loser === a ? b : a;
     loser.active = false;
-    loser.why = `${Math.round(both * 100)}% of its programming is already on ${winner.cfg.num} ${winner.cfg.name}`;
+    loser.lostTo = { winner, both };
   }
 }
+// A generated channel that gave way was numbered only so the overlaps could be
+// weighed: unless it already had a number of its own, it gives the number back,
+// and the channels on the air are numbered without gaps.
+const released = lineup.filter(ch => ch.lostTo && ch.cfg.generated && !(REGISTRY.channels || {})[ch.cfg.id]);
+if (released.length) {
+  for (const ch of lineup) if ((ch.cfg.type === 'mix' || ch.cfg.type === 'series') && !(REGISTRY.channels || {})[ch.cfg.id]) ch.cfg.num = 0;
+  reg = assignNumbers(lineup, REGISTRY, TODAY);
+}
+for (const ch of lineup) if (ch.lostTo) {
+  const { winner, both } = ch.lostTo;
+  ch.why = `${Math.round(both * 100)}% of its programming is already on ${winner.cfg.num} ${winner.cfg.name}`;
+  delete ch.lostTo;
+}
+for (const o of overlaps) { o.a = o.ca.cfg.num; o.b = o.cb.cfg.num; }
+for (const ch of lineup) { const r = reg.channels[ch.cfg.id]; if (r && !ch.active) r.off = ch.why; }
 
 // ------------------------------------------------------------ the manifest
 const used = new Map();
@@ -453,6 +535,7 @@ function makeEdition(plan) {
 }
 const header = () => ({
   format: 2,
+  ...(HOME ? { home: { media: 'media/', directory: 'tv-directory.json', library: eligible.library || 'Home library' } } : {}),
   aliases: reg.aliases,
   network: { ...NETWORK, epochDay: EPOCH_DAY },
   categories: CATEGORIES,
@@ -529,7 +612,7 @@ for (let pass = 0, changed = true; pass < 5 && changed; pass++) {
 const stats = simulate(ed, SIM_DAYS, from);
 
 // ------------------------------------------------------------ editions
-const OUT = path.join(ROOT, 'data/tv-manifest.json');
+const OUT = IN('tv-manifest.json');
 const hashOf = o => TVEngine.hash32(JSON.stringify(o)).toString(36);
 ed.id = 'e' + hashOf({ v: version, h: header(), c: ed.channels, p: ed.progs, f: ed.filler });
 let editions = [{ ...ed, from: probe.dayStart(EPOCH_DAY) }];
@@ -547,13 +630,19 @@ if (fs.existsSync(OUT) && !args.fresh) {
     // Eastern time today or later, on the 5-minute grid: programmes running at
     // that moment are cut there, once, and the guide says so.
     let fromMs;
-    const am = String(args.activate || '').match(/^(\d{4}-\d\d-\d\d)(?:T(\d\d):(\d\d))?$/);
-    if (args.activate && !am) throw new Error('--activate=YYYY-MM-DD or YYYY-MM-DDTHH:MM (Eastern)');
+    if (HOME && !args.activate) {
+      // at home a rebuild takes over at the next 5-minute mark (at least a minute away)
+      const t = Date.now() + 60000, g = 5 * 60000;
+      args.activate = true; args._homeFrom = Math.ceil(t / g) * g;
+    }
+    const am = args._homeFrom ? null : String(args.activate || '').match(/^(\d{4}-\d\d-\d\d)(?:T(\d\d):(\d\d))?$/);
+    if (args._homeFrom) fromMs = args._homeFrom;
+    else if (args.activate && !am) throw new Error('--activate=YYYY-MM-DD or YYYY-MM-DDTHH:MM (Eastern)');
     if (am && am[2]) {
       fromMs = probe.dayStart(dayOf(am[1])) + ((+am[2] - 6) * 60 + +am[3]) * 60000;
       if ((+am[3]) % 5) throw new Error('--activate time must be on the 5-minute grid');
       if (fromMs < Date.now() + 5 * 60000 && !args.force) throw new Error('--activate must be at least five minutes in the future');
-    } else {
+    } else if (!args._homeFrom) {
       const day = am ? dayOf(am[1]) : tomorrow;
       if (day < tomorrow && !args.force) throw new Error('--activate must be a future broadcast day (or pass --force)');
       fromMs = probe.dayStart(day);
@@ -634,7 +723,7 @@ md += `\n## Held off the air on editorial grounds\n\nThese pass the rights rule 
 md += dropped.map(d => `- ${d.title} — ${d.why}`).join('\n') + '\n';
 
 console.log(`tv: ${act.length} channels on the air, ${off.length} held back; ${used.size} programmes scheduled; ${note}`);
-for (const r of off) console.log(`  held back ${r.c.num || 'series'} ${r.c.name}: ${r.ch.why}`);
+for (const r of off) console.log(`  held back ${r.c.num || (r.c.type === 'mix' ? 'mix' : 'series')} ${r.c.name}: ${r.ch.why}`);
 if (errs.length) { console.error('SCHEDULE ERRORS:\n  ' + errs.join('\n  ')); process.exitCode = 1; }
 if (args.debug) for (const c of ed.channels) if (c.pool && String(c.num) === String(args.debug)) {
   const s = stats[c.num];
@@ -647,10 +736,15 @@ if (args.debug) for (const c of ed.channels) if (c.pool && String(c.num) === Str
     console.log(k, 'N', c.pool[k].length, 'W', c.W[k], 'cycle days', (c.pool[k].length / c.W[k]).toFixed(1), 'aired', n, 'rep7', rep, 'reach', JSON.stringify(Object.fromEntries(Object.entries(s.reach).filter(([x]) => x.endsWith(k)))));
   }
 }
-if (!args.check) {
-  const rep = writeReports({ ROOT, AUDIT, lineup, reg, edition: ed.id, stats, progs, used, version, eligibleCount: AUDIT.eligible_programmes });
+if (!args.check && HOME) {
+  writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition: ed.id, stats, progs, used, version, eligibleCount: 0, home: HOME });
   fs.writeFileSync(REG_PATH, JSON.stringify(reg, null, 1) + '\n');
-  console.log(`  reports: ${rep.scheduled} unique programmes scheduled (${rep.memberships} channel memberships), ${rep.seriesOn} series channels, ${rep.dirCount} series in the guide directory`);
+  fs.writeFileSync(OUT, JSON.stringify(manifest));
+  console.log(`  wrote ${OUT} and the channel directory`);
+} else if (!args.check) {
+  const rep = writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition: ed.id, stats, progs, used, version, eligibleCount: AUDIT.eligible_programmes });
+  fs.writeFileSync(REG_PATH, JSON.stringify(reg, null, 1) + '\n');
+  console.log(`  reports: ${rep.scheduled} unique programmes scheduled (${rep.memberships} channel memberships), ${rep.seriesOn} series channels, ${rep.dirCount} series and ${rep.mixCount} mixed-media candidates in the guide directory (${rep.mixesOn} mixes on the air)`);
   const json = JSON.stringify(manifest);
   fs.writeFileSync(OUT, json);
   fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });

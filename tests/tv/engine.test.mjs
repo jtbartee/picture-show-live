@@ -131,7 +131,9 @@ test('sequential channels loop their run exactly', () => {
     assert.deepEqual(a.progs, b.progs, `${c.num}`);
     assert.equal(b.start - a.start, plan.total);
     // the first pass airs every programme once, in order
-    const first = net.slotsBetween(c.num, ed.from, ed.from + plan.total).flatMap(s => s.progs);
+    // (slot by slot: a long run is more slots than slotsBetween walks for the guide)
+    const first = [];
+    for (let s = net.slotAt(c.num, ed.from); s && s.start < ed.from + plan.total; s = net.slotAt(c.num, s.end)) first.push(...s.progs);
     assert.deepEqual(first, c.seq, `${c.num} order`);
   }
 });

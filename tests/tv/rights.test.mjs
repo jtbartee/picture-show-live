@@ -93,9 +93,16 @@ test('every eligible title records a reason consistent with the cutoff it was ju
   const ev = read('tools/tv/rights-evidence.json');
   assert.equal(elig.evidence_version, ev.version, 'built from the committed evidence manifest');
   const grants = ev.grants.map(g => g.evidence);
+  const sources = new Map(read('tools/tv/sources.json').sources.map(s => [s.id, s]));
   for (const t of elig.titles) {
     assert.ok(Object.hasOwn(ev.pathways, t.path), t.id + ': a known pathway, not ' + t.path);
-    if (t.path === 'public-domain-age') {
+    if (t.src) {
+      // an authorized source integration: its pathway and its published evidence
+      const src = sources.get(t.src);
+      assert.ok(src, t.id + ': a source in sources.json');
+      assert.equal(t.path, src.pathway, t.id);
+      assert.ok(t.evidence === src.source || (src.videos || []).some(v => v.licence_source === t.evidence), t.id + ': cites its source');
+    } else if (t.path === 'public-domain-age') {
       assert.match(t.rights, /^published \d{4}, 95\+ years ago$/, t.id);
       assert.ok(t.year <= elig.rights_cutoff, t.id + ' ' + t.year);
     } else if (t.path === 'public-domain-listed') assert.equal(t.rights, 'on the sourced US public-domain list', t.id);
@@ -106,10 +113,12 @@ test('every eligible title records a reason consistent with the cutoff it was ju
   assert.equal(elig.rights_cutoff, year - 96);
 });
 
-test('the manifest broadcasts only eligible titles, never a held-back one, and streams only from the Archive', () => {
+test('the manifest broadcasts only eligible titles, never a held-back one, and plays only Archive files or verified embeds', () => {
+  const embeds = new Set(read('tools/tv/sources.json').sources.flatMap(s => (s.videos || []).map(v => 'yt:' + v.id)));
   const ok = new Map(elig.titles.map(t => [t.id, t]));
   const works = new Set(elig.titles.map(t => t.work));
-  const workOf = p => p[2].toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + p[3];
+  // the same work key as eligible.py: the title without a leading article, and the year
+  const workOf = p => p[2].toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '') + '|' + p[3];
   // an episode whose series this build broadcasts from another upload's copy
   const seriesItems = new Set(read('data/tv-audit.json').series.filter(s => s.eligible > 0).flatMap(s => s.items));
   const held = new Set([...Object.keys(review.no_broadcast || {}), ...Object.keys(review.block || {})]);
@@ -125,8 +134,12 @@ test('the manifest broadcasts only eligible titles, never a held-back one, and s
       if (ed === latest) assert.ok(ok.has(p[0]), p[0] + ' is not on the eligible list');
       else assert.ok(ok.has(p[0]) || works.has(workOf(p)) || seriesItems.has(p[0]), p[0] + ' (' + workOf(p) + ') is not on the eligible list');
       assert.ok(!held.has(p[0]), p[0] + ' is held back from broadcast');
-      for (const f of [p[5], ...(p[6] || []), ...((p[7] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))])
-        if (f) assert.ok(!/^[a-z]+:|^\/\//i.test(f), 'a programme file is a path inside its Archive item: ' + f);
+      for (const f of [p[5], ...(p[6] || []), ...((p[7] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))]) {
+        if (!f) continue;
+        // a file is a path inside its Archive item, or the rights holder's own video in sources.json
+        if (/^yt:/.test(f)) assert.ok(embeds.has(f) && f === p[0], 'an embed must be a recorded, verified video: ' + f);
+        else assert.ok(!/^[a-z]+:|^\/\//i.test(f), 'a programme file is a path inside its Archive item: ' + f);
+      }
     }
   }
   assert.ok(n > 1000);
@@ -151,7 +164,9 @@ test('every on-air channel has a distinct number in range, and a full day of rea
     assert.equal(new Set(nums).size, nums.length);
     for (const c of ed.channels) {
       assert.ok(Number.isInteger(c.num) && c.num >= 100 && c.num <= 9999, String(c.num));
-      if (c.series) assert.ok(c.num >= 1000, c.num + ': series channels are numbered from 1000');
+      if (c.series) assert.ok(c.num >= 1000 && c.num <= 8999, c.num + ': series channels are numbered 1000-8999');
+      if (c.type === 'mix') assert.ok(c.num >= 9000, c.num + ': generated mixes are numbered from 9000');
+      else assert.ok(c.num < 9000, c.num + ': 9000 and up is only ever a generated mix');
       assert.ok(c.name && c.desc, c.num + ' has a name and description');
     }
   }

@@ -64,12 +64,18 @@ lists every series with three or more episodes. A series that is not on the air 
 - **Completeness:** no gaps observed in the numbering. Not described as complete.
 - **On Demand:** every upload is in the On Demand catalogue, where the episode drawer plays each episode.
 - **Eligible episodes:** 0.
-- **Channel:** insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930).
-- **Why:** *The Adventures of Pete & Pete* is a Nickelodeon production (1989–1996). Nothing on record shows that its rights holder
-  authorized this distribution: no licence from the rights holder, no official collection, no permission. Its
-  copyright has not expired. An upload to the Internet Archive is not evidence of permission. The episodes are fully
-  identified and ready, so if permission is documented (see [ELIGIBILITY.md](ELIGIBILITY.md#adding-evidence)), the next build gives
-  the series its own channel automatically, playing these 39 episodes in order.
+- **Channel:** unresolved: in copyright; no authorization on record.
+- **Candidate channel:** generated, like every series of three or more episodes. Authorization: 0 established,
+  39 unresolved, 0 restricted. Playable in a browser:
+  39 of 39. It is listed in the channel directory as discovered, not broadcasting, with
+  its researched availability (`tools/tv/availability.json`).
+- **Why it is unresolved, not restricted:** *The Adventures of Pete & Pete* is a Nickelodeon production (1989–1996), owned by
+  Paramount. Its copyright has not expired, and no authorization pathway applies: no licence from the rights holder, no official
+  collection or authorized source, no rights-holder embed of full episodes. Nothing restricts it either. An upload to the Internet
+  Archive is not authorization. The full investigation of every pathway and source is in [PETE-AND-PETE.md](PETE-AND-PETE.md). If
+  authorization is recorded (see [AUTHORIZATION.md](AUTHORIZATION.md)), the next build puts the series on the air automatically,
+  playing these 39 episodes in order; a household can watch its own copies as a channel today with Home television
+  ([HOME.md](HOME.md)).
 
 ## The series named in the brief
 
@@ -78,48 +84,50 @@ name variants. A name with several versions (reboots, different uploads) shows i
 
 | Series (as named in the brief) | Discovered as | Uploads | Unique episodes | Seasons | Duplicate copies | Eligible | Channel status |
 |---|---|---:|---:|---|---:|---:|---|
-| The Adventures of Pete & Pete | The Adventures of Pete & Pete | 3 | 39 | S0: 5, S1: 8, S2: 13, S3: 13 | 54 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| Are You Afraid of the Dark? | Are You Afraid Of The Dark | 6 | 91 | S1: 13, S2: 13, S3: 13, S4: 13, S5: 13, S6: 13, S7: 13 | 17 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| Reading Rainbow | Reading Rainbow | 1 | 155 | S1: 15, S2: 5, S3: 5, S4: 10, S5: 10, S6: 10, S7: 10, S8: 5, S9: 10, S10: 10, S11: 10, S12: 10, S13: 5, S14: 5, S15: 5, S16: 5, S17: 5, S18: 6, S19: 4, S20: 5, S21: 5 | 0 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| The Adventures of Tintin | The Adventures of Tintin | 3 | 63 | S1: 39, S2: 12, S3: 12 | 13 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| The Twilight Zone | The Twilight Zone (1985) | 7 | 293 | S1: 59, S2: 29, S3: 37, S4: 18, S5: 36 | 246 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| The Twilight Zone | The Twilight Zone (2002) | 1 | 43 | S1: 44 | 0 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| The Twilight Zone | The Twilight Zone (1959) | 1 | 37 | S1: 37 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| The Twilight Zone | The Twilight Zone TV recordings | 1 | 34 | S1: 12, S2: 11, S3: 1, S4: 1, S5: 9 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| The Outer Limits | The Outer Limits (1995) | 4 | 242 | S1: 32, S2: 22, S3: 22, S4: 22, S5: 22, S6: 22, S7: 22 | 38 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| The Outer Limits | The Outer Limits (1963) | 8 | 48 | S1: 31, S2: 17 | 6 | 0 | restricted: colorized print |
-| Mystery Science Theater 3000 | Mystery Science Theater 3000 | 6 | 250 | S1: 26, S2: 13, S3: 15, S4: 27, S5: 22, S6: 17, S7: 6, S8: 21, S9: 10, S10: 10, S11: 12, S12: 6 | 4 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Mystery Science Theater 3000 | Mystery Science Theater 3000: Originals | 1 | 89 | – | 1 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Invader Zim | Invader Zim | 2 | 55 | – | 0 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
+| The Adventures of Pete & Pete | The Adventures of Pete & Pete | 3 | 39 | S0: 5, S1: 8, S2: 13, S3: 13 | 54 | 0 | unresolved: in copyright; no authorization on record |
+| Are You Afraid of the Dark? | Are You Afraid Of The Dark | 6 | 91 | S1: 13, S2: 13, S3: 13, S4: 13, S5: 13, S6: 13, S7: 13 | 17 | 0 | unresolved: in copyright; no authorization on record |
+| Reading Rainbow | Reading Rainbow | 1 | 155 | S1: 15, S2: 5, S3: 5, S4: 10, S5: 10, S6: 10, S7: 10, S8: 5, S9: 10, S10: 10, S11: 10, S12: 10, S13: 5, S14: 5, S15: 5, S16: 5, S17: 5, S18: 6, S19: 4, S20: 5, S21: 5 | 0 | 0 | unresolved: in copyright; no authorization on record |
+| The Adventures of Tintin | The Adventures of Tintin | 3 | 63 | S1: 39, S2: 12, S3: 12 | 13 | 0 | unresolved: in copyright; no authorization on record |
+| The Twilight Zone | The Twilight Zone (1985) | 7 | 293 | S1: 59, S2: 29, S3: 37, S4: 18, S5: 36 | 246 | 0 | unresolved: in copyright; no authorization on record |
+| The Twilight Zone | The Twilight Zone (2002) | 1 | 43 | S1: 44 | 0 | 0 | unresolved: in copyright; no authorization on record |
+| The Twilight Zone | The Twilight Zone (1959) | 1 | 37 | S1: 37 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| The Twilight Zone | The Twilight Zone TV recordings | 1 | 34 | S1: 12, S2: 11, S3: 1, S4: 1, S5: 9 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| The Outer Limits | The Outer Limits (1995) | 4 | 242 | S1: 32, S2: 22, S3: 22, S4: 22, S5: 22, S6: 22, S7: 22 | 38 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| The Outer Limits | The Outer Limits (1963) | 8 | 48 | S1: 31, S2: 17 | 6 | 0 | restricted: a derivative (colorized) print with its own copyright |
+| Mystery Science Theater 3000 | Mystery Science Theater 3000 | 6 | 250 | S1: 26, S2: 13, S3: 15, S4: 27, S5: 22, S6: 17, S7: 6, S8: 21, S9: 10, S10: 10, S11: 12, S12: 6 | 4 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Mystery Science Theater 3000 | Mystery Science Theater 3000: Originals | 1 | 89 | – | 1 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Invader Zim | Invader Zim | 2 | 55 | – | 0 | 0 | unresolved: in copyright; no authorization on record |
 | Rocko's Modern Life | no episodic series identified (see below) | 0 | 0 | – | – | 0 | – |
-| Rugrats | Rugrats (1994) | 17 | 17 | – | 0 | 0 | requires review: a licence is declared by the uploader (CC BY-SA) but not documented by the rights holder |
-| Doug | Doug | 1 | 117 | S1: 25, S2: 26, S3: 26, S4: 24, S5: 26, S6: 8, S7: 31 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
+| Rugrats | Rugrats (1994) | 17 | 17 | – | 0 | 0 | unresolved, under review: a licence declared by the uploader, not documented as the rights holder's |
+| Doug | Doug | 1 | 117 | S1: 25, S2: 26, S3: 26, S4: 24, S5: 26, S6: 8, S7: 31 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
 | Hey Arnold! | no episodic series identified (see below) | 0 | 0 | – | – | 0 | – |
-| Danger Mouse | Danger Mouse | 1 | 88 | – | 0 | 0 | requires review: a licence is declared by the uploader (CC0) but not documented by the rights holder |
-| Count Duckula | Count Duckula | 1 | 65 | S1: 26, S2: 19, S3: 13, S4: 7 | 2 | 0 | requires review: a licence is declared by the uploader (CC0) but not documented by the rights holder |
-| Garfield and Friends | Garfield and Friends | 8 | 469 | S1: 39, S2: 78, S3: 54, S4: 48, S5: 48, S6: 48, S7: 48 | 1 | 0 | requires review: a licence is declared by the uploader (CC BY) but not documented by the rights holder |
-| Garfield and Friends | Garfield and Friends english DVDrip Ak | 1 | 1 | – | 23 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| The Real Ghostbusters | The Real Ghostbusters | 7 | 141 | S1: 13, S2: 65, S3: 13, S4: 8, S5: 21, S6: 16, S7: 4 | 116 | 0 | requires review: a licence is declared by the uploader (CC BY) but not documented by the rights holder |
-| Doctor Who | Doctor Who (1963) | 65 | 1,706 | S0: 3, S1: 43, S2: 40, S3: 45, S4: 47, S5: 40, S6: 44, S7: 25, S8: 25, S9: 26, S10: 26, S11: 26, S12: 20, S13: 26, S14: 26, S15: 26, S16: 26, S17: 26, S18: 28, S19: 26, S20: 23, S21: 24, S22: 13, S23: 18, S24: 14, S25: 14, S26: 13 | 1,567 | 0 | insufficient authorization evidence: no permission on record; still in copyright by age (published after 1930) |
-| Doctor Who | Doctor Who 1960's and/or AI | 1 | 216 | S1: 42, S2: 39, S3: 42, S4: 21, S5: 26, S6: 44 | 34 | 0 | restricted: colorized print |
-| Doctor Who | Doctor Who Telesnap Reconstructions | 1 | 42 | S1: 7, S2: 2, S3: 16, S4: 8, S5: 4, S6: 5 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Doctor Who | Doctor Who w/ English Subtitles | 1 | 42 | S1: 42 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Star Trek | Star Trek: The Next Generation | 1 | 175 | S1: 26, S2: 22, S3: 26, S4: 25, S5: 26, S6: 26, S7: 26 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Star Trek | Star Trek Voyager | 1 | 168 | S1: 16, S2: 26, S3: 26, S4: 26, S5: 26, S6: 26, S7: 26 | 1 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Star Trek | Star Trek Enterprise | 1 | 97 | S1: 26, S2: 26, S3: 24, S4: 22 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Star Trek | Star Trek | 4 | 80 | S1: 29, S2: 26, S3: 24 | 0 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
-| Cowboy Bebop | Cowboy Bebop | 5 | 85 | S0: 2, S1: 26 | 52 | 0 | insufficient authorization evidence: no permission on record; no date shows it out of copyright |
+| Danger Mouse | Danger Mouse | 1 | 88 | – | 0 | 0 | unresolved, under review: a licence declared by the uploader, not documented as the rights holder's |
+| Count Duckula | Count Duckula | 1 | 65 | S1: 26, S2: 19, S3: 13, S4: 7 | 2 | 0 | unresolved, under review: a licence declared by the uploader, not documented as the rights holder's |
+| Garfield and Friends | Garfield and Friends | 8 | 469 | S1: 39, S2: 78, S3: 54, S4: 48, S5: 48, S6: 48, S7: 48 | 1 | 0 | unresolved, under review: a licence declared by the uploader, not documented as the rights holder's |
+| Garfield and Friends | Garfield and Friends english DVDrip Ak | 1 | 1 | – | 23 | 0 | unresolved: no authorization on record |
+| The Real Ghostbusters | The Real Ghostbusters | 7 | 141 | S1: 13, S2: 65, S3: 13, S4: 8, S5: 21, S6: 16, S7: 4 | 116 | 0 | unresolved, under review: a licence declared by the uploader, not documented as the rights holder's |
+| Doctor Who | Doctor Who (1963) | 65 | 1,706 | S0: 3, S1: 43, S2: 40, S3: 45, S4: 47, S5: 40, S6: 44, S7: 25, S8: 25, S9: 26, S10: 26, S11: 26, S12: 20, S13: 26, S14: 26, S15: 26, S16: 26, S17: 26, S18: 28, S19: 26, S20: 23, S21: 24, S22: 13, S23: 18, S24: 14, S25: 14, S26: 13 | 1,567 | 0 | unresolved: in copyright; no authorization on record |
+| Doctor Who | Doctor Who 1960's and/or AI | 1 | 216 | S1: 42, S2: 39, S3: 42, S4: 21, S5: 26, S6: 44 | 34 | 0 | restricted: a derivative (colorized) print with its own copyright |
+| Doctor Who | Doctor Who Telesnap Reconstructions | 1 | 42 | S1: 7, S2: 2, S3: 16, S4: 8, S5: 4, S6: 5 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Doctor Who | Doctor Who w/ English Subtitles | 1 | 42 | S1: 42 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Star Trek | Star Trek: The Next Generation | 1 | 175 | S1: 26, S2: 22, S3: 26, S4: 25, S5: 26, S6: 26, S7: 26 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Star Trek | Star Trek Voyager | 1 | 168 | S1: 16, S2: 26, S3: 26, S4: 26, S5: 26, S6: 26, S7: 26 | 1 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Star Trek | Star Trek Enterprise | 1 | 97 | S1: 26, S2: 26, S3: 24, S4: 22 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Star Trek | Star Trek | 4 | 80 | S1: 29, S2: 26, S3: 24 | 0 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
+| Cowboy Bebop | Cowboy Bebop | 5 | 85 | S0: 2, S1: 26 | 52 | 0 | unresolved: no date establishes public-domain status, and no authorization is on record |
 
 *No episodic series identified* means the catalogue has no upload of the series as episodes. A search of all 107,118 item titles
 (2026-12-09) found no *Rocko's Modern Life* upload at all (the nearest is an unrelated 1998 tape, *Rocko's Modern Love*), and
 *Hey Arnold!* only inside off-air recordings and marathons (one tape of a 2000 marathon, a Halloween VHS backup, tapes shared with
 other programmes), which are not single programmes and cannot be split into episodes.
 
-"Insufficient authorization evidence" means the series is identified, but nothing on record shows permission to broadcast it. It is
-not in the public domain by age, not on a sourced public-domain list, not a US government work, and no verified licence or authorization
-is recorded. These are the two remedies, and the engine needs neither changed:
+"Unresolved" means the series is identified and has a candidate channel, but its broadcast authorization is not established: it is
+not in the public domain by age, not on a sourced public-domain list, not a US government work, and no verified licence, authorized
+source or permission is recorded. That is different from *restricted*, which is a confirmed reason not to broadcast. The remedies,
+none of which changes the engine:
 
-1. **Documented permission** recorded in `tools/tv/rights-evidence.json`, after which the series gets its channel on the next build.
+1. **An authorization pathway** recorded in `tools/tv/rights-evidence.json` (a grant) or `tools/tv/sources.json` (an authorized
+   source, such as a rights holder's own collection or embedded player), after which the series goes on the air on the next build.
 2. **A metadata correction**, where a series was misidentified, recorded in `tools/tv/series-aliases.json`.
 
 ## Dedicated series channels on the air

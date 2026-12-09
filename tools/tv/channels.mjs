@@ -17,6 +17,8 @@
 //   kinds: ['feature','mid','short']   feature >= 40 min, short < 15 min
 //   minSecs / maxSecs
 //   serials: true    include chapter-serial episodes (sequential channels only)
+//   paths:   [pathways]  only programmes authorized by one of these pathways
+//   sources: [source ids] only programmes from these source integrations (tools/tv/sources.json)
 //   family:  true    apply the family-safe filter (see build-tv.mjs)
 //
 // strategy 'sequential' plays the pool in year order (serials chapter by
@@ -45,7 +47,8 @@ export const CATEGORIES = [
   { id: 'arts',    label: 'Music & Arts',       range: [700, 799] },
   { id: 'special', label: 'Specialty',          range: [800, 899] },
   { id: 'retro',   label: 'Retrospectives',     range: [900, 999] },
-  { id: 'series',  label: 'Television Series',  range: [1000, 9999] },
+  { id: 'series',  label: 'Television Series',  range: [1000, 8999] },
+  { id: 'mixes',   label: 'Catalogue Mixes',    range: [9000, 9999] },
 ];
 
 // Channel types. 'series' is kept for a channel devoted to one recurring
@@ -53,7 +56,7 @@ export const CATEGORIES = [
 // chapter serial). Those are generated automatically from the catalogue by
 // tools/tv/build-tv.mjs and never configured here. A performer's or director's
 // films are a 'performer' or 'director' retrospective, not a series.
-export const TYPES = ['series', 'mixed', 'era', 'specialty', 'performer', 'director', 'collection'];
+export const TYPES = ['series', 'mix', 'mixed', 'era', 'specialty', 'performer', 'director', 'collection'];
 
 // What a channel needs to go on the air. These replace version 1's universal
 // 25 programmes / 72 hours: television repeats, and a small channel that
@@ -432,6 +435,18 @@ export const CHANNELS = [
     color: '#8a7f6a', logo: { mark: 'A', shape: 'rect' },
     rules: { none: ['exploitation'] },
     strategy: 'sequential' },
+
+  // ---- version 3: channels drawn from authorized source integrations (tools/tv/sources.json)
+  { num: 807, id: 'open-movies', name: 'Open Movies', short: 'Open Movies', cat: 'special', type: 'collection',
+    desc: 'Films their makers released under open licences: Blender Studio’s animated shorts, played from the studio’s own YouTube channels, with Sintel and Pioneer One.',
+    color: '#e87d0d', logo: { mark: 'OM', shape: 'circle' },
+    rules: { paths: ['open-licence-verified'] }, min: { count: 5 },
+    strategy: 'shuffle', dayparts: false },
+  { num: 808, id: 'ephemeral', name: 'Ephemeral Films', short: 'Ephemeral', cat: 'special', type: 'collection',
+    desc: 'The Prelinger Archives: industrial, educational, advertising and amateur films of the American century, each checked for its copyright status by the collection that holds it.',
+    color: '#6d8a3e', logo: { mark: 'EF', shape: 'rect' },
+    rules: { sources: ['prelinger'] },
+    strategy: 'shuffle', dayparts: true },
 
   { num: 809, id: 'shuffle', name: 'Picture Show Shuffle', short: 'Shuffle', cat: 'special', type: 'specialty',
     desc: 'The whole network on shuffle: anything from 1888 onward, programmed to the hour — cartoons in the morning, features at night, the strange stuff after midnight.',

@@ -10,15 +10,27 @@ Version 2 is **catalogue-first**: every programme in the catalogue is discovered
 classified before anything decides what may air, and series channels are generated from what
 discovery finds rather than configured by hand.
 
+Version 3 separates the layers completely: **discovery**, **channel generation**, **authorization**,
+**playback compatibility** and **scheduling** each answer one question
+([AUTHORIZATION.md](AUTHORIZATION.md)). Every series with three or more episodes, and every genre,
+decade and media type, is a candidate channel whatever its rights. Authorization has three classes
+(established, unresolved, restricted) and several automatic pathways, including authorized source
+integrations and rights holders' own embedded players. Candidates that cannot broadcast stay in the
+channel directory with their availability. [Home television](HOME.md) runs the same layers over a
+personal library.
+
 ```
-data/cands.jsonl ─► discover.py ─► eligible.py ─► data/tv-eligible.json ─┐            ┌─ data/tv-manifest.json ─► index.html (inlined)
-   (catalogue)      (series,       (one rights    data/tv-audit.json   ├─► build-tv ─┼─ tv-directory.json (series directory)
-                    episodes,      status each,   rights-evidence.json ┘   .mjs      ├─ channel-registry.json (stable numbers)
-                    duplicates)    with pathway)  channels.mjs                       └─ docs/*-AUDIT.md, SERIES-DISCOVERY.md
+data/cands.jsonl ─► discover.py ─► candidates.py ─► eligible.py ──► data/tv-eligible.json ─┐            ┌─ data/tv-manifest.json ─► index.html (inlined)
+   (catalogue)      (series,       (a candidate    (rights.py:      data/tv-candidates.json ├─► build-tv ─┼─ tv-directory.json (channel directory)
+sources.json ─►     episodes,      for every       class, pathway;  data/tv-audit.json      │   .mjs      ├─ channel-registry.json (stable numbers)
+ sources.mjs ─►     duplicates)    series & mix)   compatibility)   channels.mjs ───────────┘             └─ docs/*-AUDIT.md, SERIES-DISCOVERY.md
+ data/tv-sources.jsonl (authorized source integrations, TV only) ─┘
 ```
 
 | Part | File | Role |
 |---|---|---|
+| Channel generation | `tools/tv/candidates.py` | A candidate for every series of 3+ episodes and every genre, decade and media type (and pairings), with each layer's counts |
+| Source integrations | `tools/tv/sources.json`, `tools/tv/sources.mjs` | Publishers whose own statement authorizes what they publish (Prelinger, FedFlix, Blender Studio's channels) |
 | Discovery | `tools/tv/discover.py` | Every programme of every item → films, episodes (series, season, number, title), specials, segments, extras, compilations; duplicate copies across uploads |
 | Series identity | `tools/tv/series-aliases.json` | Variant names of one series, people (never a series), non-series words, editorial holds — each with a reason |
 | Rights rule | `tools/tv/rights.py`, `tools/tv/rights-evidence.json` | One status and pathway per programme, from versioned evidence ([ELIGIBILITY.md](ELIGIBILITY.md)) |
@@ -148,10 +160,15 @@ in the manifest until then.
   descriptions and what is on now; a bare number matches channel numbers and old numbers.
   Enter tunes a single match, Escape clears. Category chips filter as before; surfing
   follows the chips, never the search.
-- **Series directory** (*All series…*): every discovered series of three or more
-  episodes — on the air or not — with A–Z, search, filters (on the air, not on the air,
-  favourites), its status and reason, and a link to tune or to find it On Demand. It
-  loads `tv-directory.json` only when opened, and draws only the rows in view.
+- **Channel directory**: every candidate channel — the 9,194 series of three or more
+  episodes and every genre, decade and media-type mix — on the air or not, with A–Z,
+  search, filters (on the air, not broadcasting, favourites). A row on the air tunes. Any
+  other row is *discovered, not broadcasting*, with its reason and the layers kept apart:
+  how many programmes have established, unresolved or restricted authorization, and how
+  many play in a browser. It links to the catalogue On Demand and to legitimate sources: a
+  researched availability panel where one exists (`tools/tv/availability.json`), otherwise
+  a JustWatch search of licensed services. It loads `tv-directory.json` only when opened,
+  and draws only the rows in view.
 - Preferences live in `localStorage["pictureshow.tv.v1"]`: last and previous channel,
   favourites, mode, guide view, text size, volume, mute and filter. The record is
   versioned and sanitised on read, so malformed data falls back to defaults. No TV
@@ -165,7 +182,8 @@ in the manifest until then.
 |---|---|
 | 100–899 | configured channels; the hundreds digit is the category (Movies, Mixed Television, Animation, Kids & Family, Nostalgia, Documentary, Music & Arts, Specialty) |
 | 900–999 | Retrospectives: a performer's or director's films (version 1's 201–218, which keep their old numbers as aliases) |
-| 1000–9999 | dedicated television series channels, generated automatically |
+| 1000–8999 | dedicated television series channels, generated automatically |
+| 9000–9999 | generated mixed-media channels (Catalogue Mixes): a genre, a decade, a media type, or a pairing of two |
 
 `tools/tv/channel-registry.json` is the record of every number ever given. A configured
 channel takes its number from `channels.mjs` (with `was: [old numbers]`). A new series
@@ -267,11 +285,29 @@ newly public-domain year.
 
 ## Rights
 
-The TV Guide schedules a programme only with evidence that broadcasting it is permitted.
-That evidence can be public-domain age, Wikipedia's sourced public-domain lists, US
-government authorship, or a cited grant in `tools/tv/rights-evidence.json`. An Archive
-upload or an uploader's licence field is never enough. The statuses, pathways, safeguards
-and how to add evidence are in [ELIGIBILITY.md](ELIGIBILITY.md).
+The TV Guide schedules a programme only when its broadcast authorization is established:
+public-domain age, Wikipedia's sourced public-domain lists, US government authorship, an
+authorized source integration (a collection or a rights holder's own channel), or a cited
+grant in `tools/tv/rights-evidence.json`. An Archive upload or an uploader's licence field is
+never enough. The layers, classes and pathways are in [AUTHORIZATION.md](AUTHORIZATION.md);
+the public-domain rule, its safeguards and how to add a grant are in [ELIGIBILITY.md](ELIGIBILITY.md).
+
+### Generated mixes
+
+`build-tv.mjs` turns every mix candidate into a shuffle channel (category *Catalogue Mixes*,
+numbered from 9001) whose pool is the scheduled programmes sharing its facets. It goes on the
+air when the pool meets its kind's threshold (a mix of shorts needs 10, of features or episodes
+5, any other 8). A generated mix that carries 85% of the same programming as a configured channel
+gives way to it, and of two such mixes the smaller gives way. Horror and exploitation never start
+between 6 AM and 9 PM ET on a mix that is not about them.
+
+### Playback providers
+
+A programme's file is either a path in its Archive item (the page's `<video>` element) or
+`yt:<id>`, a rights holder's own video played in YouTube's IFrame player behind a shim with the
+`<video>` interface (`EMBED` in `src/js/35-tv.js`). Tuning, the live offset, drift correction,
+pause and rejoin, fallback and standby are one code path for both. The embedded player's script is
+loaded only when an embedded programme is tuned.
 
 Rights differ by country, and each title's Archive page is the authority. Video is never
 rehosted or proxied.
@@ -280,10 +316,12 @@ rehosted or proxied.
 
 | Command | Kind | What |
 |---|---|---|
+| `node --test tests/tv/layers.test.mjs` | built data | the layers stay apart: a candidate for every series of 3+ episodes and every genre/decade/media type; the three authorization classes add up and *in copyright* is unresolved, not restricted; the directory lists every candidate and only active channels as on the air; every scheduled programme is established and playable |
+| `node --test tests/tv/home.test.mjs` | unit, **synthetic library** | Home television: file-name parsing, container probes, scanning, the home build, and a server that refuses paths outside the library |
 | `node --test tests/tv/*.test.mjs` | unit (injected clock) | DST and broadcast-day maths, continuity across DST, month, year and leap day; determinism; live offset; sequential loop; far-future performance; watershed; events; repeat control; edition switch; rights and evidence on every scheduled programme; registry ranges; per-edition day coverage |
 | `node --test tests/tv/scale.test.mjs` | unit, **synthetic** | 100, 500, 1,000 and 5,000 channels: distinct numbers, a programme on every channel, per-channel cost, guide-window cost, determinism; and that no synthetic channel is in the committed manifest |
 | `python3 -m unittest discover -s tests/tv -p 'test_*.py'` | unit, **synthetic fixtures** | Discovery and eligibility: series names and aliases, episode numbering, title cleaning, duplicates across uploads (a Pete & Pete-shaped fixture), serials, reboots, people and dumps, completeness wording, evidence validation, grant scope and `exclude`, licence fields never counting as permission |
-| `node tools/tvtest.mjs` | browser, **fixture media** | The ten playback scenarios plus the interface: filters, search, series directory, four-digit numbers, aliases and v1 preference migration, lazy lists (103 checks). Every programme points at `tests/fixtures/broadcast-3h.mp4` on a local server |
+| `node tools/tvtest.mjs` | browser, **fixture media** | The ten playback scenarios, an authorized embed through the adapter (a stand-in for the YouTube API), plus the interface: filters, search, the channel directory (series and mixes, Pete & Pete's availability), four-digit numbers, aliases and v1 preference migration, lazy lists (115 checks). Every programme points at `tests/fixtures/broadcast-3h.mp4` on a local server |
 | `node tools/tvscale.mjs` | browser, **synthetic line-ups** | The guide with 100–5,000 channels: rows drawn, scroll to the last channel, search time, list batch, DOM size, heap |
 | `node tools/tvmedia.mjs` | browser, **real Archive** | A sample of real scheduled programmes (features, shorts, series episodes, parts, serial chapters, alternate encodings): range probes, playback at the live offset, real encoding fallback. Writes `docs/MEDIA-SAMPLE.md` |
 | `node tools/tvshots.mjs DIR` | screenshots | TV, guide and info at five sizes |
@@ -310,10 +348,20 @@ computes that during idle time after the guide opens.
 ## Known limitations
 
 - **Authorization, not engineering, limits the line-up.** The catalogue holds 9,194
-  series with three or more episodes. Only those with evidence air, and few have it:
-  almost all television in the catalogue is still in copyright and was uploaded by the
-  public. Each series is listed in the series directory with its reason, ready to go on
-  the air when evidence is added.
+  series with three or more episodes, and each is a candidate channel. Only those with
+  established authorization air, and few have it: almost all television in the catalogue
+  is still in copyright and was uploaded by the public, so its authorization is
+  unresolved. Each series is in the channel directory with its counts, reason and
+  availability, ready to go on the air when a pathway is recorded. Home television plays
+  a household's own copies without that limit.
+- **Embedded players depend on their host.** A rights holder can remove a video or turn
+  embedding off. The fetch step (`tools/tv/sources.mjs`) drops such videos, and between
+  fetches the channel shows its standby card for that slot.
+- **Source collections have their own duplicates.** FedFlix sometimes lists one film
+  more than once under different years (*The Negro Soldier* as 1943, 1944 and 1945).
+  Copies are merged on title and year, not on title alone, because many different
+  government films share generic titles. A few films therefore have more than one copy
+  in the pool; the one-airing-a-day rule still applies to each copy.
 - **Small pools repeat.** Several channels have under a week of material, and the audit
   states each one's repeat rate. Series channels loop by design.
 - **Episode numbering is only as good as the uploads.** Where uploads do not number

@@ -315,7 +315,8 @@
   "british": {
    "num": 130,
    "name": "British Pictures",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "only 4 eligible programmes (5.4 h); a mixed channel needs eight unique eligible programmes"
   },
   "soviet": {
    "num": 131,
@@ -335,7 +336,8 @@
   "classic-tv": {
    "num": 222,
    "name": "Classic Television",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "100% of its programming is already on 221 All Television"
   },
   "tv-docs": {
    "num": 223,
@@ -370,12 +372,14 @@
   "experimental-animation": {
    "num": 308,
    "name": "Experimental Animation",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no eligible programmes"
   },
   "kids-cartoons": {
    "num": 404,
    "name": "Kids Cartoons",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "89% of its programming is already on 301 Cartoon Clubhouse"
   },
   "forties": {
    "num": 506,
@@ -415,7 +419,8 @@
   "history": {
    "num": 602,
    "name": "History",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "99% of its programming is already on 603 Government Films"
   },
   "government-films": {
    "num": 603,
@@ -530,6 +535,1241 @@
   "series:why we fight": {
    "num": 1015,
    "name": "Why We Fight",
+   "since": "2026-12-09"
+  },
+  "open-movies": {
+   "num": 807,
+   "name": "Open Movies",
+   "since": "2026-12-09"
+  },
+  "ephemeral": {
+   "num": 808,
+   "name": "Ephemeral Films",
+   "since": "2026-12-09"
+  },
+  "mix:gd:action:1910": {
+   "num": 9001,
+   "name": "Action, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:action:1920": {
+   "num": 9002,
+   "name": "Action, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:action:1930": {
+   "num": 9003,
+   "name": "Action, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:adventure:1910": {
+   "num": 9004,
+   "name": "Adventure, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:adventure:1920": {
+   "num": 9005,
+   "name": "Adventure, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:adventure:1930": {
+   "num": 9006,
+   "name": "Adventure, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:adventure": {
+   "num": 9007,
+   "name": "Adventure: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:adventure:episode": {
+   "num": 9008,
+   "name": "Adventure: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:m:episode": {
+   "num": 9009,
+   "name": "All Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gd:animation:1900": {
+   "num": 9010,
+   "name": "Animation, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:animation:1910": {
+   "num": 9011,
+   "name": "Animation, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:animation:1920": {
+   "num": 9012,
+   "name": "Animation, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:animation:1930": {
+   "num": 9013,
+   "name": "Animation, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:animation:1940": {
+   "num": 9014,
+   "name": "Animation, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:g:animation": {
+   "num": 9015,
+   "name": "Animation: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:animation:episode": {
+   "num": 9016,
+   "name": "Animation: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:animation:feature": {
+   "num": 9017,
+   "name": "Animation: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:animation:short": {
+   "num": 9018,
+   "name": "Animation: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:argentine:1920": {
+   "num": 9019,
+   "name": "Argentine Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:argentine": {
+   "num": 9020,
+   "name": "Argentine Cinema: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:eastchina:feature": {
+   "num": 9021,
+   "name": "Chinese Cinema: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gd:pioneers:1890": {
+   "num": 9022,
+   "name": "Cinema Pioneers, 1890s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:pioneers:1900": {
+   "num": 9023,
+   "name": "Cinema Pioneers, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:pioneers:1910": {
+   "num": 9024,
+   "name": "Cinema Pioneers, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:pioneers:1920": {
+   "num": 9025,
+   "name": "Cinema Pioneers, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:pioneers": {
+   "num": 9026,
+   "name": "Cinema Pioneers: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:pioneers:episode": {
+   "num": 9027,
+   "name": "Cinema Pioneers: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:pioneers:feature": {
+   "num": 9028,
+   "name": "Cinema Pioneers: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:pioneers:short": {
+   "num": 9029,
+   "name": "Cinema Pioneers: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:classictv:1950": {
+   "num": 9030,
+   "name": "Classic TV, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:classictv:1960": {
+   "num": 9031,
+   "name": "Classic TV, 1960s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:colorized:1920": {
+   "num": 9032,
+   "name": "Colorized, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:colorized": {
+   "num": 9033,
+   "name": "Colorized: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:colorized:short": {
+   "num": 9034,
+   "name": "Colorized: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:comedy:1900": {
+   "num": 9035,
+   "name": "Comedy, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:comedy:1910": {
+   "num": 9036,
+   "name": "Comedy, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:comedy:1920": {
+   "num": 9037,
+   "name": "Comedy, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:comedy:1930": {
+   "num": 9038,
+   "name": "Comedy, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:comedy:1940": {
+   "num": 9039,
+   "name": "Comedy, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:comedy:episode": {
+   "num": 9040,
+   "name": "Comedy: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:comedy:feature": {
+   "num": 9041,
+   "name": "Comedy: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:comedy:short": {
+   "num": 9042,
+   "name": "Comedy: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:completeseries:1900": {
+   "num": 9043,
+   "name": "Complete Series, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:completeseries:1910": {
+   "num": 9044,
+   "name": "Complete Series, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:completeseries:1920": {
+   "num": 9045,
+   "name": "Complete Series, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:completeseries:1930": {
+   "num": 9046,
+   "name": "Complete Series, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:completeseries:1940": {
+   "num": 9047,
+   "name": "Complete Series, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:g:completeseries": {
+   "num": 9048,
+   "name": "Complete Series: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:completeseries:short": {
+   "num": 9049,
+   "name": "Complete Series: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:crime:1910": {
+   "num": 9050,
+   "name": "Crime, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:crime:1920": {
+   "num": 9051,
+   "name": "Crime, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:crime:1930": {
+   "num": 9052,
+   "name": "Crime, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:crime:1940": {
+   "num": 9053,
+   "name": "Crime, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:crime:1950": {
+   "num": 9054,
+   "name": "Crime, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:crime:episode": {
+   "num": 9055,
+   "name": "Crime: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:crime:feature": {
+   "num": 9056,
+   "name": "Crime: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:crime:short": {
+   "num": 9057,
+   "name": "Crime: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1900": {
+   "num": 9058,
+   "name": "Documentary, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1910": {
+   "num": 9059,
+   "name": "Documentary, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1920": {
+   "num": 9060,
+   "name": "Documentary, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1930": {
+   "num": 9061,
+   "name": "Documentary, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1940": {
+   "num": 9062,
+   "name": "Documentary, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1950": {
+   "num": 9063,
+   "name": "Documentary, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1980": {
+   "num": 9064,
+   "name": "Documentary, 1980s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:documentary:1990": {
+   "num": 9065,
+   "name": "Documentary, 1990s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:documentary:episode": {
+   "num": 9066,
+   "name": "Documentary: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:documentary:feature": {
+   "num": 9067,
+   "name": "Documentary: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:documentary:short": {
+   "num": 9068,
+   "name": "Documentary: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1900": {
+   "num": 9069,
+   "name": "Drama, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1910": {
+   "num": 9070,
+   "name": "Drama, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1920": {
+   "num": 9071,
+   "name": "Drama, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1930": {
+   "num": 9072,
+   "name": "Drama, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1940": {
+   "num": 9073,
+   "name": "Drama, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:drama:1950": {
+   "num": 9074,
+   "name": "Drama, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:g:drama": {
+   "num": 9075,
+   "name": "Drama: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:drama:episode": {
+   "num": 9076,
+   "name": "Drama: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:drama:short": {
+   "num": 9077,
+   "name": "Drama: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:dutch:1920": {
+   "num": 9078,
+   "name": "Dutch Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:dutch": {
+   "num": 9079,
+   "name": "Dutch Cinema: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:dutch:short": {
+   "num": 9080,
+   "name": "Dutch Cinema: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:eastereuro:1920": {
+   "num": 9081,
+   "name": "Eastern European, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:eastereuro": {
+   "num": 9082,
+   "name": "Eastern European: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1910": {
+   "num": 9083,
+   "name": "Episodes of the 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1920": {
+   "num": 9084,
+   "name": "Episodes of the 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1930": {
+   "num": 9085,
+   "name": "Episodes of the 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1940": {
+   "num": 9086,
+   "name": "Episodes of the 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1950": {
+   "num": 9087,
+   "name": "Episodes of the 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1960": {
+   "num": 9088,
+   "name": "Episodes of the 1960s",
+   "since": "2026-12-09"
+  },
+  "mix:md:episode:1970": {
+   "num": 9089,
+   "name": "Episodes of the 1970s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:experimental:1920": {
+   "num": 9090,
+   "name": "Experimental, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:experimental": {
+   "num": 9091,
+   "name": "Experimental: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:experimental:episode": {
+   "num": 9092,
+   "name": "Experimental: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:experimental:feature": {
+   "num": 9093,
+   "name": "Experimental: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:exploitation:feature": {
+   "num": 9094,
+   "name": "Exploitation: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gd:family:1920": {
+   "num": 9095,
+   "name": "Family & Children, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:family:1930": {
+   "num": 9096,
+   "name": "Family & Children, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:family": {
+   "num": 9097,
+   "name": "Family & Children: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:family:feature": {
+   "num": 9098,
+   "name": "Family & Children: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:family:short": {
+   "num": 9099,
+   "name": "Family & Children: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:fantasy:1900": {
+   "num": 9100,
+   "name": "Fantasy, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:fantasy:1910": {
+   "num": 9101,
+   "name": "Fantasy, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:fantasy:1920": {
+   "num": 9102,
+   "name": "Fantasy, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:fantasy:1930": {
+   "num": 9103,
+   "name": "Fantasy, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:fantasy": {
+   "num": 9104,
+   "name": "Fantasy: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:fantasy:short": {
+   "num": 9105,
+   "name": "Fantasy: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1900": {
+   "num": 9106,
+   "name": "Features of the 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1910": {
+   "num": 9107,
+   "name": "Features of the 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1920": {
+   "num": 9108,
+   "name": "Features of the 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1930": {
+   "num": 9109,
+   "name": "Features of the 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1940": {
+   "num": 9110,
+   "name": "Features of the 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1950": {
+   "num": 9111,
+   "name": "Features of the 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1960": {
+   "num": 9112,
+   "name": "Features of the 1960s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1970": {
+   "num": 9113,
+   "name": "Features of the 1970s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1980": {
+   "num": 9114,
+   "name": "Features of the 1980s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:1990": {
+   "num": 9115,
+   "name": "Features of the 1990s",
+   "since": "2026-12-09"
+  },
+  "mix:md:feature:2000": {
+   "num": 9116,
+   "name": "Features of the 2000s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:noir:1940": {
+   "num": 9117,
+   "name": "Film Noir, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:noir:1950": {
+   "num": 9118,
+   "name": "Film Noir, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:g:noir": {
+   "num": 9119,
+   "name": "Film Noir: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:french:1900": {
+   "num": 9120,
+   "name": "French Cinema, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:french:1910": {
+   "num": 9121,
+   "name": "French Cinema, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:french:1920": {
+   "num": 9122,
+   "name": "French Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:french:1930": {
+   "num": 9123,
+   "name": "French Cinema, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:french:short": {
+   "num": 9124,
+   "name": "French Cinema: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:german:1910": {
+   "num": 9125,
+   "name": "German Cinema, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:german:1920": {
+   "num": 9126,
+   "name": "German Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:german:1930": {
+   "num": 9127,
+   "name": "German Cinema, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:german:short": {
+   "num": 9128,
+   "name": "German Cinema: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:history:1910": {
+   "num": 9129,
+   "name": "Historical, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:history:1920": {
+   "num": 9130,
+   "name": "Historical, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:history:1930": {
+   "num": 9131,
+   "name": "Historical, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:history:1940": {
+   "num": 9132,
+   "name": "Historical, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:history:episode": {
+   "num": 9133,
+   "name": "Historical: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:history:short": {
+   "num": 9134,
+   "name": "Historical: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:horror:1900": {
+   "num": 9135,
+   "name": "Horror, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:horror:1910": {
+   "num": 9136,
+   "name": "Horror, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:horror:1920": {
+   "num": 9137,
+   "name": "Horror, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:horror:1960": {
+   "num": 9138,
+   "name": "Horror, 1960s",
+   "since": "2026-12-09"
+  },
+  "mix:g:horror": {
+   "num": 9139,
+   "name": "Horror: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:horror:episode": {
+   "num": 9140,
+   "name": "Horror: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:horror:short": {
+   "num": 9141,
+   "name": "Horror: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:italian:1910": {
+   "num": 9142,
+   "name": "Italian Cinema, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:g:italian": {
+   "num": 9143,
+   "name": "Italian Cinema: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:italian:short": {
+   "num": 9144,
+   "name": "Italian Cinema: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:japanese:1920": {
+   "num": 9145,
+   "name": "Japanese Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:japanese:1930": {
+   "num": 9146,
+   "name": "Japanese Cinema, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:japanese:feature": {
+   "num": 9147,
+   "name": "Japanese Cinema: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:japanese:short": {
+   "num": 9148,
+   "name": "Japanese Cinema: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:musical:1920": {
+   "num": 9149,
+   "name": "Music & Musicals, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:musical:1930": {
+   "num": 9150,
+   "name": "Music & Musicals, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:musical:short": {
+   "num": 9151,
+   "name": "Music & Musicals: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:mystery:1910": {
+   "num": 9152,
+   "name": "Mystery, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:mystery:1920": {
+   "num": 9153,
+   "name": "Mystery, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:mystery:1930": {
+   "num": 9154,
+   "name": "Mystery, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:mystery:1940": {
+   "num": 9155,
+   "name": "Mystery, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:g:mystery": {
+   "num": 9156,
+   "name": "Mystery: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:mystery:short": {
+   "num": 9157,
+   "name": "Mystery: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:nordic:1910": {
+   "num": 9158,
+   "name": "Nordic Cinema, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:nordic:1920": {
+   "num": 9159,
+   "name": "Nordic Cinema, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:nordic": {
+   "num": 9160,
+   "name": "Nordic Cinema: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:nordic:feature": {
+   "num": 9161,
+   "name": "Nordic Cinema: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:povertyrow:feature": {
+   "num": 9162,
+   "name": "Poverty Row: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gd:precode:1920": {
+   "num": 9163,
+   "name": "Pre-Code Hollywood, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:precode:1930": {
+   "num": 9164,
+   "name": "Pre-Code Hollywood, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:propaganda": {
+   "num": 9165,
+   "name": "Propaganda & Wartime: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:propaganda:episode": {
+   "num": 9166,
+   "name": "Propaganda & Wartime: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:g:religious": {
+   "num": 9167,
+   "name": "Religious: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:g:restored": {
+   "num": 9168,
+   "name": "Restored: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:romance:1910": {
+   "num": 9169,
+   "name": "Romance, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:romance:1920": {
+   "num": 9170,
+   "name": "Romance, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:romance:1930": {
+   "num": 9171,
+   "name": "Romance, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:romance:1940": {
+   "num": 9172,
+   "name": "Romance, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:romance:1950": {
+   "num": 9173,
+   "name": "Romance, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:romance:short": {
+   "num": 9174,
+   "name": "Romance: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:satmorning:1930": {
+   "num": 9175,
+   "name": "Saturday Morning Cartoons, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:satmorning": {
+   "num": 9176,
+   "name": "Saturday Morning Cartoons: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:scifi:1920": {
+   "num": 9177,
+   "name": "Science Fiction, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:scifi:episode": {
+   "num": 9178,
+   "name": "Science Fiction: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:g:serial": {
+   "num": 9179,
+   "name": "Serials & Chapters: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:serial:short": {
+   "num": 9180,
+   "name": "Serials & Chapters: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:short:1900": {
+   "num": 9181,
+   "name": "Short Films, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:short:1910": {
+   "num": 9182,
+   "name": "Short Films, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:short:1920": {
+   "num": 9183,
+   "name": "Short Films, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:short:1930": {
+   "num": 9184,
+   "name": "Short Films, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:short": {
+   "num": 9185,
+   "name": "Short Films: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:short:episode": {
+   "num": 9186,
+   "name": "Short Films: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1890": {
+   "num": 9187,
+   "name": "Shorts of the 1890s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1900": {
+   "num": 9188,
+   "name": "Shorts of the 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1910": {
+   "num": 9189,
+   "name": "Shorts of the 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1920": {
+   "num": 9190,
+   "name": "Shorts of the 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1930": {
+   "num": 9191,
+   "name": "Shorts of the 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1960": {
+   "num": 9192,
+   "name": "Shorts of the 1960s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1970": {
+   "num": 9193,
+   "name": "Shorts of the 1970s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1980": {
+   "num": 9194,
+   "name": "Shorts of the 1980s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:1990": {
+   "num": 9195,
+   "name": "Shorts of the 1990s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:2000": {
+   "num": 9196,
+   "name": "Shorts of the 2000s",
+   "since": "2026-12-09"
+  },
+  "mix:md:short:2010": {
+   "num": 9197,
+   "name": "Shorts of the 2010s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silentcomedy:1900": {
+   "num": 9198,
+   "name": "Silent Comedy, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silentcomedy:1910": {
+   "num": 9199,
+   "name": "Silent Comedy, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silentcomedy:1920": {
+   "num": 9200,
+   "name": "Silent Comedy, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silentcomedy:1930": {
+   "num": 9201,
+   "name": "Silent Comedy, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:silentcomedy": {
+   "num": 9202,
+   "name": "Silent Comedy: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:silentcomedy:feature": {
+   "num": 9203,
+   "name": "Silent Comedy: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:silentcomedy:short": {
+   "num": 9204,
+   "name": "Silent Comedy: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silent:1890": {
+   "num": 9205,
+   "name": "Silent Era, 1890s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silent:1900": {
+   "num": 9206,
+   "name": "Silent Era, 1900s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silent:1910": {
+   "num": 9207,
+   "name": "Silent Era, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silent:1920": {
+   "num": 9208,
+   "name": "Silent Era, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:silent:1930": {
+   "num": 9209,
+   "name": "Silent Era, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:silent": {
+   "num": 9210,
+   "name": "Silent Era: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:silent:episode": {
+   "num": 9211,
+   "name": "Silent Era: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:silent:feature": {
+   "num": 9212,
+   "name": "Silent Era: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:silent:short": {
+   "num": 9213,
+   "name": "Silent Era: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:soviet:1910": {
+   "num": 9214,
+   "name": "Soviet & Russian, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:soviet:1920": {
+   "num": 9215,
+   "name": "Soviet & Russian, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:soviet:short": {
+   "num": 9216,
+   "name": "Soviet & Russian: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:spanish:1920": {
+   "num": 9217,
+   "name": "Spanish Language, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:spanish:1930": {
+   "num": 9218,
+   "name": "Spanish Language, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:spanish": {
+   "num": 9219,
+   "name": "Spanish Language: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:sports:1920": {
+   "num": 9220,
+   "name": "Sports, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:sports": {
+   "num": 9221,
+   "name": "Sports: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:television:1920": {
+   "num": 9222,
+   "name": "Television, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:television:1930": {
+   "num": 9223,
+   "name": "Television, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:g:television": {
+   "num": 9224,
+   "name": "Television: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gm:television:episode": {
+   "num": 9225,
+   "name": "Television: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:d:1890": {
+   "num": 9226,
+   "name": "The 1890s, All of It",
+   "since": "2026-12-09"
+  },
+  "mix:d:2000": {
+   "num": 9227,
+   "name": "The 2000s, All of It",
+   "since": "2026-12-09"
+  },
+  "mix:d:2010": {
+   "num": 9228,
+   "name": "The 2010s, All of It",
+   "since": "2026-12-09"
+  },
+  "mix:g:vault": {
+   "num": 9229,
+   "name": "The Vault: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:thriller:1920": {
+   "num": 9230,
+   "name": "Thriller, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:thriller:1930": {
+   "num": 9231,
+   "name": "Thriller, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:homevideo:1920": {
+   "num": 9232,
+   "name": "VHS & Laserdisc, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:g:homevideo": {
+   "num": 9233,
+   "name": "VHS & Laserdisc: All of It",
+   "since": "2026-12-09"
+  },
+  "mix:gd:war:1910": {
+   "num": 9234,
+   "name": "War, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:war:1920": {
+   "num": 9235,
+   "name": "War, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:war:1930": {
+   "num": 9236,
+   "name": "War, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:war:1940": {
+   "num": 9237,
+   "name": "War, 1940s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:war:1950": {
+   "num": 9238,
+   "name": "War, 1950s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:war:episode": {
+   "num": 9239,
+   "name": "War: Episodes",
+   "since": "2026-12-09"
+  },
+  "mix:gm:war:short": {
+   "num": 9240,
+   "name": "War: Shorts",
+   "since": "2026-12-09"
+  },
+  "mix:gd:western:1910": {
+   "num": 9241,
+   "name": "Western, 1910s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:western:1920": {
+   "num": 9242,
+   "name": "Western, 1920s",
+   "since": "2026-12-09"
+  },
+  "mix:gd:western:1930": {
+   "num": 9243,
+   "name": "Western, 1930s",
+   "since": "2026-12-09"
+  },
+  "mix:gm:western:feature": {
+   "num": 9244,
+   "name": "Western: Features",
+   "since": "2026-12-09"
+  },
+  "mix:gm:western:short": {
+   "num": 9245,
+   "name": "Western: Shorts",
    "since": "2026-12-09"
   }
  },

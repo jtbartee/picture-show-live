@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "_comment": "Researched availability for discovered series that cannot currently broadcast: where they can legitimately be watched or bought, and what would authorize them. Shown in the TV Guide's directory. Each entry records when it was checked; availability changes, so recheck before relying on it. Keyed by discovery's canonical series id (docs/series-audit.tsv). See docs/PETE-AND-PETE.md for the full investigation behind the first entry.",
+ "series": {
+  "adventures of pete and pete": {
+   "checked": "2026-12-09",
+   "rights_holder": "Paramount Global (Nickelodeon)",
+   "summary": "Not streaming anywhere legally as full episodes. Seasons 1 and 2 were released on DVD by Paramount Home Entertainment in 2005; season 3 was postponed indefinitely, and the DVDs are out of print. The 14-minute shorts compilation, The (Short) Adventures of Pete & Pete, is sold digitally. NickRewind on YouTube carries clips, not episodes. A public channel needs a licence from Paramount; a personal channel can use DVDs or files you own (see Home television).",
+   "links": [
+    ["JustWatch: current offers", "https://www.justwatch.com/us/tv-show/the-adventures-of-pete-and-pete"],
+    ["The (Short) Adventures of Pete & Pete (Apple TV)", "https://tv.apple.com/us/show/the-short-adventures-of-pete--pete/umc.cmc.1n0ux5q8uyxsb8o4gekwimvx2"],
+    ["Wikipedia: home media and broadcast history", "https://en.wikipedia.org/wiki/The_Adventures_of_Pete_%26_Pete"],
+    ["Investigation notes", "https://github.com/jtbartee/picture-show-live/blob/main/docs/PETE-AND-PETE.md"]
+   ]
+  }
+ }
+}

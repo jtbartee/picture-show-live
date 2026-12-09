@@ -77,19 +77,30 @@ site with a mode switch added; everything below the TV section describes it as i
   - reduced-motion and forced-colours support;
   - phone layouts that never scroll sideways.
 
-**Only material with evidence it may be broadcast goes on the air.** The evidence can
-be:
+**Only material whose broadcast authorization is established goes on the air.** That can be:
 
 - publication 95 or more years ago (currently 1930 and earlier);
 - Wikipedia's sourced lists of American public-domain films, matched on title and year;
 - US government authorship;
+- an authorized source integration: a collection whose publisher states its rights (the
+  Prelinger Archives, FedFlix), or a rights holder's own embedded player (Blender Studio's
+  open movies, on its YouTube channels);
 - a cited, versioned grant in `tools/tv/rights-evidence.json`.
 
-An upload to the Archive is not permission, and the uploader's licence field is not
-evidence. Anything uncertain stays off the air, and the series directory says why. See
-**[docs/ELIGIBILITY.md](docs/ELIGIBILITY.md)**. A handful of
-cleared cartoons built on racist caricature are kept out of unattended scheduling but
-remain in On Demand. The broader On Demand catalogue is unchanged.
+Discovery, channel generation, authorization, playback compatibility and scheduling are
+separate layers. Every series with three or more episodes (9,194) and every genre, decade
+and media type has a candidate channel; those that cannot broadcast stay in the **channel
+directory**, which says whether their authorization is *unresolved* (most often: in
+copyright, with no authorization on record) or *restricted*, how much of each plays in a
+browser, and where to find them legitimately. An upload to the Archive is not permission,
+and the uploader's licence field is not evidence. See
+**[docs/AUTHORIZATION.md](docs/AUTHORIZATION.md)** and
+**[docs/PETE-AND-PETE.md](docs/PETE-AND-PETE.md)**. A handful of cleared cartoons built on
+racist caricature are kept out of unattended scheduling but remain in On Demand. The
+broader On Demand catalogue is unchanged.
+
+**Home television** builds the same kind of network from your own media library, played
+from your own computer for household viewing: **[docs/HOME.md](docs/HOME.md)**.
 
 How it works, how to add or change channels, and how schedule changes take effect without
 rewriting a day already on the air: see **[docs/TV.md](docs/TV.md)**.

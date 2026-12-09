@@ -1,0 +1,126 @@
+{
+ "version": 1,
+ "_comment": "Authorized source integrations for Picture Show Television (docs/AUTHORIZATION.md). Each source is a publisher whose own published statement establishes the rights position of what it publishes, so its items reach the authorization layer with that statement as evidence. These items feed the TV network only; the On Demand catalogue is not changed. Fetch with `node tools/tv/sources.mjs` (writes data/tv-sources.jsonl).",
+ "sources": [
+  {
+   "id": "prelinger",
+   "kind": "archive-collection",
+   "name": "Prelinger Archives",
+   "query": "collection:prelinger AND mediatype:movies",
+   "pathway": "official-collection",
+   "rule": "item-licence",
+   "authority": "Prelinger Archives, the collection that holds the original films and published them on the Internet Archive",
+   "evidence": "The Internet Archive's Prelinger Archive help page states that every title in the collection was checked for copyright status, that titles which are copyrighted or whose status is in question have not been made available, and that the films may be reused according to the Creative Commons licence shown on each film's page.",
+   "source": "https://help.archive.org/help/prelinger-archive/",
+   "requires": "a Creative Commons licence or public-domain mark on the item's own page",
+   "cats": [
+    "documentary",
+    "ephemeral"
+   ],
+   "recorded": "2026-12-09"
+  },
+  {
+   "id": "fedflix",
+   "kind": "archive-collection",
+   "name": "FedFlix (Public.Resource.Org)",
+   "query": "collection:FedFlix AND mediatype:movies",
+   "pathway": "us-government-work",
+   "rule": "no-contrary-notice",
+   "authority": "Public.Resource.Org, which published these films of the United States government from the National Technical Information Service and the National Archives",
+   "evidence": "The FedFlix collection's rights statement reads 'This collection is public domain.' Its description says the collection features movies of the United States government that are available for reuse without restriction. Works of the US government are not subject to copyright (17 U.S.C. 105).",
+   "source": "https://archive.org/details/FedFlix",
+   "requires": "no item-level copyright or rights notice to the contrary",
+   "cats": [
+    "documentary",
+    "govfilm"
+   ],
+   "recorded": "2026-12-09"
+  },
+  {
+   "id": "blender-open-movies",
+   "kind": "embed",
+   "provider": "youtube",
+   "name": "Blender Studio open movies (official YouTube channel)",
+   "channels": [
+    "https://www.youtube.com/@BlenderOfficial",
+    "https://www.youtube.com/@BlenderStudio"
+   ],
+   "pathway": "open-licence-verified",
+   "rule": "per-video",
+   "authority": "the Blender Foundation / Blender Studio, which produced the films, released them under Creative Commons Attribution licences and publishes them on its own YouTube channels",
+   "evidence": "Blender Studio's open movies are released by their producer under Creative Commons licences (each video records its licence and the page that states it) and the producer publishes them on its own YouTube channels with embedding enabled. Each video is checked at fetch time through YouTube's oEmbed endpoint: its author must be one of Blender's official channels and its title must name the film. Films whose licence could not be confirmed (Charge, Caminandes 3) are not listed.",
+   "source": "https://studio.blender.org/films/",
+   "cats": [
+    "animation",
+    "short",
+    "fantasy"
+   ],
+   "recorded": "2026-12-09",
+   "videos": [
+    {
+     "id": "eRsGyueVLvQ",
+     "title": "Sintel",
+     "year": 2010,
+     "licence": "CC BY",
+     "licence_source": "https://en.wikipedia.org/wiki/Sintel"
+    },
+    {
+     "id": "aqz-KE-bpKQ",
+     "title": "Big Buck Bunny",
+     "year": 2008,
+     "licence": "CC BY 3.0",
+     "licence_source": "https://en.wikipedia.org/wiki/Big_Buck_Bunny"
+    },
+    {
+     "id": "TLkA0RELQ1g",
+     "title": "Elephants Dream",
+     "year": 2006,
+     "licence": "CC BY",
+     "licence_source": "https://en.wikipedia.org/wiki/Elephants_Dream"
+    },
+    {
+     "id": "R6MlUcmOul8",
+     "title": "Tears of Steel",
+     "year": 2012,
+     "licence": "CC BY",
+     "licence_source": "https://en.wikipedia.org/wiki/Tears_of_Steel"
+    },
+    {
+     "id": "Y-rmzh0PI3c",
+     "title": "Cosmos Laundromat",
+     "year": 2015,
+     "licence": "CC BY",
+     "licence_source": "https://en.wikipedia.org/wiki/Cosmos_Laundromat"
+    },
+    {
+     "id": "WhWc3b3KhnY",
+     "title": "Spring",
+     "year": 2019,
+     "licence": "CC BY 4.0",
+     "licence_source": "https://studio.blender.org/projects/spring/pages/about/"
+    },
+    {
+     "id": "_cMxraX_5RE",
+     "title": "Sprite Fright",
+     "year": 2021,
+     "licence": "CC BY (the project page states Creative Commons Attribution)",
+     "licence_source": "https://studio.blender.org/projects/sprite-fright/pages/about/"
+    },
+    {
+     "id": "u9lj-c29dxI",
+     "title": "Wing It!",
+     "year": 2023,
+     "licence": "CC BY 4.0",
+     "licence_source": "https://studio.blender.org/films/wing-it/pages/licensing/"
+    },
+    {
+     "id": "mN0zPOpADL4",
+     "title": "Agent 327: Operation Barbershop",
+     "year": 2017,
+     "licence": "CC BY-ND (sharing unmodified copies is permitted)",
+     "licence_source": "https://studio.blender.org/projects/agent-327/pages/about/"
+    }
+   ]
+  }
+ ]
+}

@@ -21,7 +21,7 @@ const T = Date.UTC(2027, 2, 14, 2, 30);        // a DST-change night, for good m
 test('synthetic channels are never in the committed manifest', () => {
   for (const ed of M.editions) for (const c of ed.channels) {
     assert.ok(!c.synthetic && !/^synthetic:/.test(c.id) && !/^Synthetic /.test(c.name), c.num + ' looks synthetic');
-    assert.ok(c.num < 2000 || c.type === 'series', c.num + ': 2000+ is only ever a series number');
+    assert.ok(c.num < 2000 || c.type === 'series' || (c.type === 'mix' && c.num >= 9000), c.num + ': 2000+ is only ever a series or generated-mix number');
   }
 });
 

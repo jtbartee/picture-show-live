@@ -86,14 +86,31 @@ async function openPage({ width = 1440, height = 900, mobile = false, inject = '
 const VK = { PageUp: 33, PageDown: 34, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, ' ': 32, Tab: 9, Home: 36, End: 35, Backspace: 8 };
 
 // The test clock and media, set before the page's own scripts run.
-function inject({ offset = 0, media = 'fixture' } = {}) {
+function inject({ offset = 0, media = 'fixture', yt = false } = {}) {
   const m = media === 'fixture' ? `function(id,f,i){ return ${JSON.stringify(FIX)}+'?'+encodeURIComponent(id)+'/'+i; }`
     : media === 'first-fails' ? `function(id,f,i){ return i===0? ${JSON.stringify(MISSING)}+'?'+i : ${JSON.stringify(FIX)}+'?'+encodeURIComponent(id)+'/'+i; }`
     : media === 'switchable' ? `function(id,f,i){ return (window.__failAll? ${JSON.stringify(MISSING)} : ${JSON.stringify(FIX)})+'?'+encodeURIComponent(id)+'/'+i; }`
     : 'null';
-  return `window.__PS_TV_TEST__={offset:${offset},media:${m}};`;
+  const keepEmbeds = m === 'null' ? m : `(function(inner){ return function(id,f,i){ return /^yt:/.test(f)?null:inner(id,f,i); }; })(${m})`;
+  return `window.__PS_TV_TEST__={offset:${offset},media:${keepEmbeds}${yt ? ',yt:' + FAKE_YT : ''}};`;
 }
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
+// A stand-in for the YouTube IFrame API with the same surface the page uses
+// (Player, its events and methods), playing the local fixture, so the embed
+// adapter is tested without the network. The real API is checked against
+// production in the verification step (docs/TV.md).
+const FAKE_YT = `{Player:function(host,o){ var v=document.createElement('video'); v.src=${JSON.stringify(FIX)}+'?yt='+o.videoId; v.muted=true; v.playsInline=true;
+  v.dataset.fakeYt=o.videoId; host.replaceWith(v); var me=this; window.__fakeYt=me; me.v=v;
+  v.addEventListener('loadedmetadata',function(){ o.events.onReady({target:me}); });
+  v.addEventListener('playing',function(){ o.events.onStateChange({data:1}); });
+  v.addEventListener('pause',function(){ o.events.onStateChange({data:2}); });
+  v.addEventListener('waiting',function(){ o.events.onStateChange({data:3}); });
+  v.addEventListener('ended',function(){ o.events.onStateChange({data:0}); });
+  v.addEventListener('error',function(){ o.events.onError({data:150}); });
+  me.getDuration=function(){ return v.duration; }; me.getCurrentTime=function(){ return v.currentTime; };
+  me.seekTo=function(t){ v.currentTime=t; }; me.playVideo=function(){ v.play().catch(function(){}); }; me.pauseVideo=function(){ v.pause(); };
+  me.setVolume=function(){}; me.mute=function(){}; me.unMute=function(){}; me.destroy=function(){ v.removeAttribute('src'); v.load(); v.remove(); };
+}}`;
 const playing = 'PICTURE_SHOW_TV.state().state==="playing"&&!PICTURE_SHOW_TV.video.paused&&PICTURE_SHOW_TV.video.currentTime>0';
 
 // A moment at which channel `num` is 20 minutes into a programme that is not in a break.
@@ -221,9 +238,9 @@ console.log('\nPicture Show TV — browser tests\n');
   // ---------- Scenario 6: the preferred encoding fails, another takes over at the same moment
   const probe = await openPage(); await probe.go('#/');
   // a programme with a second encoding, 25 minutes in
-  const pick = await probe.eval(`(()=>{const net=PICTURE_SHOW_TV.net, ed=net.editions[0];
-    for(const c of ed.channels){ let t=Date.now()+3600000;
-      for(let k=0;k<60;k++,t+=3600000){ const n=net.nowAt(c.num,t); if(!n||n.item.card||n.item.part>=0) continue;
+  const pick = await probe.eval(`(()=>{const net=PICTURE_SHOW_TV.net;
+    for(const c of net.editions[0].channels){ let t=Date.now()+3600000;
+      for(let k=0;k<60;k++,t+=3600000){ const ed=net.editionAt(t), n=net.nowAt(c.num,t); if(!n||n.item.card||n.item.part>=0) continue;
         const pr=ed.progs[n.item.p], f=PICTURE_SHOW.byId[pr[0]];
         const alts=pr[5]?(pr[6]||[]):(f?f.alts:[]);
         if(alts.length&&n.item.end-n.item.start>40*60000) return {num:c.num, t:n.item.start+25*60000}; } }
@@ -272,6 +289,34 @@ console.log('\nPicture Show TV — browser tests\n');
   await p.click('#tvWatch');
   ok('Watch live plays at the live offset', await p.waitFor(playing) && near((await p.st()).currentTime, (await p.st()).expected, 3));
   await p.close();
+}
+
+{
+  // ---------- an authorized embedded player: same live offset, same controls
+  const probe = await openPage({ inject: inject({ offset: V2() }) });
+  await probe.go('#/tv');
+  const when = await probe.eval(`(()=>{const T=PICTURE_SHOW_TV, ed=T.net.editionAt(T.clock.now()), t0=T.clock.now();
+    for(let t=t0;t<t0+3*864e5;t+=5*60e3) for(const c of T.net.channelsAt(t)){ const n=T.net.nowAt(c.num,t); if(n&&n.item&&!n.item.card&&n.item.p!=null){ const pr=T.net.editionAt(t).progs[n.item.p]; if(pr&&/^yt:/.test(pr[5])&&t-n.item.start>60e3&&n.item.end-t>120e3) return [c.num,t,pr[2]]; } }
+    return null;})()`);
+  await probe.close();
+  ok('an embedded programme is scheduled within three days', !!when, when ? when.join(' / ') : 'none found');
+  if (when) {
+    const p = await openPage({ inject: inject({ offset: when[1] - Date.now(), yt: true }) });
+    await p.go('#/tv/channel/' + when[0]);
+    ok('it plays through the embed adapter at the live offset', await p.waitFor(playing, 15000) &&
+       await p.eval('(()=>{const s=PICTURE_SHOW_TV.state(); return /^yt:/.test(s.src)&&!!document.querySelector("#tvScreen .tvEmbed [data-fake-yt]")&&document.getElementById("tvScreen").classList.contains("embed")&&Math.abs(s.currentTime-s.expected)<8;})()'),
+       JSON.stringify(await p.st().then(s => ({ src: s.src, state: s.state, ct: s.currentTime, exp: s.expected }))));
+    ok('its source link is the rights holder’s video page', await p.eval('/^https:\\/\\/www\\.youtube\\.com\\/watch\\?v=/.test(document.getElementById("tvArchive").href)'),
+       await p.eval('document.getElementById("tvArchive").href'));
+    await p.click('#tvPlay');
+    ok('pause works on an embed, and the broadcast goes on', await p.waitFor('PICTURE_SHOW_TV.state().paused&&window.__fakeYt.v.paused', 4000));
+    await p.click('#tvToLive');
+    ok('return to live rejoins at the live offset', await p.waitFor(playing + '&&Math.abs(PICTURE_SHOW_TV.state().currentTime-PICTURE_SHOW_TV.state().expected)<8', 8000));
+    await p.eval('PICTURE_SHOW_TV.tune(101)');
+    ok('tuning to a file channel removes the embed and plays the <video>', await p.waitFor(playing + '&&!document.querySelector("#tvScreen .tvEmbed")&&!document.getElementById("tvScreen").classList.contains("embed")', 15000));
+    ok('no script errors (embed)', !p.errors.length, p.errors.join(' | '));
+    await p.close();
+  }
 }
 
 // ============================================================ interface
@@ -341,7 +386,7 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('search by series name finds its channel', await p.waitFor('/snafu/.test(document.getElementById("gCount").textContent)&&[...document.querySelectorAll("#epgChans .gch .t")].some(e=>/snafu/i.test(e.textContent))', 4000),
      await p.eval('[...document.querySelectorAll("#epgChans .gch .t")].map(e=>e.textContent).join(", ")'));
   await setQ('#gQ', '903');
-  ok('search by number', await p.waitFor('/903/.test(document.getElementById("gCount").textContent)&&[...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent).join()==="903"', 4000), await guideNums());
+  ok('search by number: the channel, then the channels whose numbers start with it', await p.waitFor('/903/.test(document.getElementById("gCount").textContent)&&(n=>n[0]==="903"&&n.every(x=>x.startsWith("903")))([...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent))', 4000), await guideNums());
   const onNow = await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.nowAt(101,PICTURE_SHOW_TV.clock.now()); return n&&n.slot.kind==="program"?n.slot.title:"";})()');
   if (onNow) {
     const words = onNow.replace(/[^\p{L}\d ]+/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
@@ -349,22 +394,38 @@ console.log('\nPicture Show TV — browser tests\n');
     ok('search by what is on now', await p.waitFor(`document.getElementById("gCount").textContent.includes(${JSON.stringify(words)})&&[...document.querySelectorAll("#epgChans .gch .n")].some(e=>e.textContent==="101")`, 4000), onNow + ' → ' + await guideNums());
   }
   await setQ('#gQ', 'zzqqxx');
-  ok('a search with no channel says so, and offers the series directory', await p.waitFor('!document.getElementById("gNone").hidden&&!!document.getElementById("gNoneDir")', 4000));
+  ok('a search with no channel says so, and offers the channel directory', await p.waitFor('!document.getElementById("gNone").hidden&&!!document.getElementById("gNoneDir")', 4000));
   await p.click('#gClear');
   ok('clearing the search brings every channel back', await p.waitFor('document.getElementById("gNone").hidden&&document.getElementById("gQ").value===""&&document.querySelectorAll("#epgChans .gch").length>5', 4000));
 
   // the series directory
   await p.click('#gSeries');
-  ok('the series directory opens and loads', await p.waitFor('document.getElementById("tvDir").open&&/^[\\d,]+ series\\.$/.test(document.querySelector("#tvDir .dCount").textContent)', 10000),
+  ok('the channel directory opens on its series list and loads', await p.waitFor('document.getElementById("tvDir").open&&/^[\\d,]+ series\\.$/.test(document.querySelector("#tvDir .dCount").textContent)', 10000),
      await p.eval('document.querySelector("#tvDir .dCount").textContent'));
   ok('it lists thousands of series but draws only the rows in view', await p.eval('(()=>{const n=+document.querySelector("#tvDir .dCount").textContent.replace(/[^\\d]/g,""); const d=document.querySelectorAll("#tvDir .dRow").length; return n>1000&&d<80;})()'),
      await p.eval('document.querySelector("#tvDir .dCount").textContent+" / "+document.querySelectorAll("#tvDir .dRow").length+" drawn"'));
   await setQ('#dQ', 'pete & pete');
-  ok('The Adventures of Pete & Pete is found, says why it is not on the air, and links On Demand',
-     await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)); const a=r&&r.querySelector("a[href]"); return !!a&&/Not on the air: no permission on record/.test(r.textContent)&&a.getAttribute("href").startsWith("#/f/");})()', 4000),
-     await p.eval('[...document.querySelectorAll("#tvDir .dRow")].map(e=>e.textContent).join(" | ").slice(0,300)'));
+  ok('The Adventures of Pete & Pete is found as discovered, unresolved (not restricted), playable, and links On Demand',
+     await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)); const a=r&&r.querySelector("a[href]"); return !!a&&/not broadcasting — unresolved: in copyright; no authorization on record/.test(r.textContent)&&/0 established · 39 unresolved/.test(r.textContent)&&/playable in a browser: all/.test(r.textContent)&&!/restricted:/.test(r.textContent)&&a.getAttribute("href").startsWith("#/f/");})()', 4000),
+     await p.eval('[...document.querySelectorAll("#tvDir .dRow")].map(e=>e.textContent).join(" | ").slice(0,400)'));
+  await p.eval('[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)).querySelector("button.btn").click()');
+  ok('its researched availability opens, with legitimate source links', await p.waitFor('(()=>{const a=document.querySelector("#tvDir .dAvail"); return !a.hidden&&/Paramount/.test(a.textContent)&&[...a.querySelectorAll("a")].length>=3&&[...a.querySelectorAll("a")].every(x=>/^https:/.test(x.href)&&x.target==="_blank");})()', 3000));
+  await setQ('#dQ', 'bill');
+  ok('a series with no researched entry offers a licensed-services search', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>[...e.querySelectorAll("a")].some(a=>/justwatch\\.com\\/us\\/search/.test(a.href)))', 4000),
+     await p.eval('document.querySelector("#tvDir .dCount").textContent+" / "+document.querySelector("#tvDir .dList").clientHeight+"px / "+[...document.querySelectorAll("#tvDir .dRow")].slice(0,3).map(e=>e.textContent.slice(0,90)+" ["+[...e.querySelectorAll("a")].map(a=>a.href.slice(0,40))+"]").join(" | ")'));
+  await setQ('#dQ', 'pete & pete');
   await p.click('#tvDir .dF .chip:nth-child(2)');
   ok('"On the air" lists only series with a channel', await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")]; return /^[\\d,]+ series/.test(document.querySelector("#tvDir .dCount").textContent)&&r.every(e=>e.classList.contains("on"));})()', 4000));
+  // the mixes list: every genre, decade and media type
+  await setQ('#dQ', ''); await p.click('#tvDir .dF .chip:nth-child(1)');
+  await p.click('#tvDir .dTabs .btn:nth-child(2)');
+  ok('the mixes list loads, with mixes on the air and mixes that cannot broadcast', await p.waitFor('/^[\\d,]+ mixes\\.$/.test(document.querySelector("#tvDir .dCount").textContent)', 4000) &&
+     await p.eval('(()=>{const d=document.querySelectorAll("#tvDir .dRow"); return d.length>5&&d.length<80;})()'), await p.eval('document.querySelector("#tvDir .dCount").textContent'));
+  await setQ('#dQ', 'anime');
+  ok('a mix with nothing authorized is listed as discovered, with its reason', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>/Anime/.test(e.textContent)&&/not broadcasting — unresolved/.test(e.textContent))', 4000));
+  await setQ('#dQ', 'comedy 1920s');
+  ok('an active mix tunes from the directory', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow.on")].some(e=>/Comedy, 1920s/.test(e.textContent)&&/channel 9\\d{3}/.test(e.textContent))', 4000));
+  await p.click('#tvDir .dTabs .btn:nth-child(1)');
   await setQ('#dQ', 'private snafu');
   await p.waitFor('[...document.querySelectorAll("#tvDir .dRow.on")].some(e=>/Private Snafu/.test(e.textContent))', 4000);
   const snafuNum = await p.eval('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow.on")].find(e=>/Private Snafu/.test(e.textContent)); const b=r&&r.querySelector(".btn.primary"); if(!b) return 0; const n=+b.textContent.replace(/\\D/g,""); b.click(); return n;})()');
@@ -426,10 +487,12 @@ console.log('\nPicture Show TV — browser tests\n');
 
   // list view
   await p.click('#gListBtn'); await sleep(300);
-  ok('Now & next list starts with a batch of channels', await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length, l=document.querySelectorAll("#gList li:not(.more)").length; return l===Math.min(n,80)||l===n;})()'),
+  ok('Now & next list starts with a batch of channels, reaching the one being watched', await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length, l=document.querySelectorAll("#gList li:not(.more)").length; return l===n||(l>=80&&l%80===0&&l<n&&!!document.querySelector("#gList li.on"));})()'),
      await p.eval('document.querySelectorAll("#gList li").length'));
-  await p.eval('(()=>{for(let i=0;i<40;i++){ const m=document.querySelector("#gList li.more"); if(!m) break; m.scrollIntoView(); }})()'); await sleep(800);
-  await p.eval('(()=>{const m=document.querySelector("#gList li.more"); if(m) m.scrollIntoView();})()'); await sleep(800);
+  for (let i = 0; i < 60; i++) {
+    if (!await p.eval('(()=>{const m=document.querySelector("#gList li.more"); if(m) m.scrollIntoView(); return !!m;})()')) break;
+    await sleep(250);
+  }
   ok('…and lists every channel as it is scrolled', await p.waitFor('document.querySelectorAll("#gList li:not(.more)").length===PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length', 5000),
      await p.eval('document.querySelectorAll("#gList li:not(.more)").length'));
   await p.click('#gGrid'); await sleep(200);

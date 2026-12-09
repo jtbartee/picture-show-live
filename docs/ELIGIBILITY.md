@@ -1,5 +1,11 @@
 # Eligibility: what Picture Show Television may broadcast
 
+> Version 3 makes authorization one of five separate layers and groups these statuses into three
+> classes: **established** (`eligible`), **unresolved** (`requires-review`, `insufficient-evidence`)
+> and **restricted**. It adds authorized source integrations and rights holders' embedded players as
+> pathways, and a household context for personal libraries. See [AUTHORIZATION.md](AUTHORIZATION.md).
+> This page remains the reference for the public-domain rule, the safeguards and grants.
+
 On Demand is a library: a visitor picks a film and the page plays it from the Internet
 Archive. The TV Guide is different. Picture Show chooses the programme and plays it to
 whoever tunes in. So a programme goes on a channel only when there is **evidence** that
@@ -29,7 +35,7 @@ Every programme gets exactly one status:
 | `eligible` | At least one pathway below applies, with its evidence. The programme may be scheduled. |
 | `requires-review` | Something points toward permission but is not enough on its own. Examples: an uploader-declared licence, a government body credited alongside others, or a modern release of old material. A person has to look. |
 | `insufficient-evidence` | No pathway applies. This is the status of most of the catalogue: film and television still in copyright, uploaded by members of the public. |
-| `restricted` | Known not to be broadcastable, or kept off the air on purpose. Examples: a colorized print (a new, later work), a year that contradicts a listing, an entry in `review.json`, or a restriction in the evidence manifest. Restrictions always win over grants. |
+| `restricted` | Known not to be broadcastable, or kept off the air on purpose. Examples: a colorized print (a new, later work), an entry in `review.json`, or a restriction in the evidence manifest. Restrictions always win over grants. (A year that contradicts a public-domain listing is *unresolved*, not restricted, from version 3: it is a question about identity, not a confirmed restriction.) |
 
 ## Pathways to eligibility
 

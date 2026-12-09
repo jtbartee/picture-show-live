@@ -206,14 +206,14 @@ def prog_year_of(label, strict=False):
         if not m: return None
     return int(next(g for g in m.groups() if g))
 
-PRIMARY_ORDER = ['no playable media', 'missing essential duration', 'disc image (menus and extras, not a programme)',
+PRIMARY_ORDER = ['no playable media', 'missing essential duration', 'no browser-compatible encoding', 'disc image (menus and extras, not a programme)',
                  'compilation or off-air recording (not one programme)', 'extra, trailer, promo or clip',
                  'duplicate episode (another copy is kept)', 'unresolved series identity',
                  'restricted', 'requires review', 'insufficient authorization evidence', 'editorial hold',
                  'duplicate work (another upload is kept)', 'unreliable shape (alternate prints or parts)']
 
 def main():
-    bad = rights.validate_evidence()
+    bad = rights.validate_evidence() + rights.validate_sources()
     if bad:
         sys.exit('tools/tv/rights-evidence.json is not valid:\n  ' + '\n  '.join(bad))
     R = DS.discover()
@@ -287,6 +287,8 @@ def main():
         return res
 
     for row in rows: prog_status.update(judge(row))
+    for v in prog_status.values():
+        if 'auth' not in v: rights.classify(v)
     # A duplicate episode kept for its numbering or documentation may lack the
     # evidence another copy has: the eligible copy is the one broadcast.
     dup_of = R.get('dup_of', {})
@@ -317,6 +319,7 @@ def main():
             status_all[ev['status']] += 1
             kind = pr[2]
             if psecs <= 0: why = 'missing essential duration'
+            elif rights.compatibility(name) not in ('browser', 'embed'): why = 'no browser-compatible encoding'
             elif kind == 'disc-image': why = 'disc image (menus and extras, not a programme)'
             elif kind in ('compilation', 'recording'): why = 'compilation or off-air recording (not one programme)'
             elif kind == 'extra': why = 'extra, trailer, promo or clip'
@@ -374,6 +377,42 @@ def main():
         if len(mine) < len(ks) and kind != 'single':
             rec['partial'] = '%d of %d programmes eligible' % (len(mine), len(ks))
         out.append(rec)
+
+    # ---- channel generation: candidates from the whole catalogue (tools/tv/candidates.py)
+    import candidates as CG
+    cat_labels = {c[0]: c[1] for c in R['cat']['cats']}
+    cand = CG.generate(rows, P, items, SER, prog_status, uniq, elig_prog, cat_labels,
+                       lambda name: prog_year_of(DS.EXT_RE.sub('', prog_stem(name.rpartition('/')[2]))), rights.compatibility)
+
+    # ---- authorized source integrations (tools/tv/sources.json -> data/tv-sources.jsonl)
+    # TV-only: these never enter the On Demand catalogue or its counts.
+    src_audit = collections.defaultdict(lambda: C())
+    src_path = D + 'tv-sources.jsonl'
+    if os.path.exists(src_path):
+        for line in open(src_path):
+            it = json.loads(line)
+            sa = src_audit[it['src']]
+            sa['items'] += 1
+            ev = rights.evaluate_source(it)
+            sa[ev['auth']] += 1
+            if ev['auth'] != 'established': sa['why: ' + ev['basis']] += 1; continue
+            files = [c for c in it.get('c') or [] if rights.compatibility(c.get('n')) in ('browser', 'embed')]
+            if not files: sa['no browser-compatible encoding'] += 1; continue
+            enc = programmes({'c': files})
+            if it.get('provider') == 'youtube': enc = [[files[0]]]
+            ov = rights.REVIEW.get('shape', {}).get(it['id'], {})
+            kind, srows = shape(it['title'], enc, ov)
+            if not kind: sa['no measured running time'] += 1; continue
+            sa['scheduled programmes'] += 1 if kind == 'single' else len(srows)
+            meta = rights.SOURCES[it['src']]
+            rec = {'id': it['id'], 'title': it['title'], 'year': it.get('year') or 0, 'dl': it.get('dl') or 0, 'cats': list(meta.get('cats') or []),
+                   'creator': (it.get('creator') or '')[:120], 'lang': [], 'rights': ev['reason'][:200], 'path': ev['pathway'],
+                   'evidence': ev['evidence'], 'src': it['src'], 'kind': kind, 'work': work_title(it['title']) + '|' + str(it.get('year') or 0)}
+            if it.get('provider'): rec['provider'] = it['provider']
+            if kind == 'single': rec['s'] = srows[0]['s']; rec['f'] = srows[0]['f']; rec['alts'] = srows[0]['alts']
+            else: rec['progs'] = srows; rec['s'] = sum(r['s'] for r in srows)
+            out.append(rec)
+        for k, sa in src_audit.items(): print('  source %s: %s' % (k, dict(sa)), file=sys.stderr)
 
     # ---- one work, one entry (films and shorts uploaded several times)
     bywork = collections.defaultdict(list)
@@ -461,6 +500,12 @@ def main():
                          'tv': s['tv']})
     ser_rows.sort(key=lambda r: (-r['episodes'], r['name'].lower()))
     audit['series'] = ser_rows
+    audit['authorization'] = dict(C(rights.AUTH_OF_STATUS[k] for k in status_all.elements()))
+    audit['authorization_basis'] = dict(C(v['basis'] for v in prog_status.values() if v['auth'] != 'established').most_common())
+    audit['sources'] = {k: dict(v) for k, v in src_audit.items()}
+    audit['candidates'] = {'series': len(cand['series']), 'mixes': len(cand['mixes'])}
+    with open(D + 'tv-candidates.json', 'w') as fh:
+        json.dump(cand, fh, ensure_ascii=False, separators=(',', ':'))
     with open(D + 'tv-audit.json', 'w') as fh:
         json.dump(audit, fh, ensure_ascii=False, separators=(',', ':'))
     print('tv-eligible: %d titles, %d programmes (%d before collapsing other uploads of the same work), %.0f hours' % (
@@ -468,6 +513,7 @@ def main():
     print('  rights (every programme):', dict(status_all))
     print('  eligible by pathway:', dict(pathway))
     print('  primary outcome of the rest:', dict(primary.most_common()))
+    print('  candidates: %d series channels, %d mixed-media channels' % (len(cand['series']), len(cand['mixes'])))
     print('  series: %d discovered, %d with 3+ episodes, %d with eligible episodes' % (
         len(SER), audit['series_3plus'], sum(1 for r in ser_rows if r['eligible'])))
     print('  wrote data/tv-eligible.json (%.0f KB) and data/tv-audit.json (%.0f KB)' % (

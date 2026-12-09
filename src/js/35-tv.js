@@ -13,6 +13,35 @@ var TV=(function(){
   if(!M||!M.editions||!M.editions.length||typeof TVEngine==='undefined') return off;
 
   var net=TVEngine.create(M);
+  /* Home television (tools/home/): the same network, built from a personal
+     media library and served from this computer. Its files come from the local
+     server, never the Archive. */
+  var HOME=M.home||null;
+  /* where a programme comes from, for "see the source" links */
+  function sourcePage(pr){
+    var id=pr[0];
+    if(/^yt:/.test(id)) return 'https://www.youtube.com/watch?v='+encodeURIComponent(id.slice(3));
+    if(HOME) return '';
+    return 'https://archive.org/details/'+encodeURIComponent(id);
+  }
+  function setSource(pr){
+    var a=$('#tvArchive'), u=pr&&sourcePage(pr);
+    a.hidden=!u; if(u){ a.href=u; a.textContent=sourceName(pr)+' page ↗'; }
+  }
+  function sourceName(pr){ return /^yt:/.test(pr[0])?'YouTube':HOME?'your library':'Archive'; }
+  if(HOME){
+    /* at home the set says whose network it is, and what it is for */
+    var hf=$('#tvFoot');
+    if(hf){
+      hf.textContent='';
+      var hp=el('p'); hp.appendChild(el('strong',null,'Home television: '+HOME.library+'.'));
+      hp.appendChild(document.createTextNode(' A private network built from your own media library and played from this computer, '+
+        'for household viewing. Its channels, numbers and schedule are generated the same way as Picture Show Television’s; '+
+        'its files never leave your network.'));
+      hf.appendChild(hp);
+    }
+    document.documentElement.classList.add('ps-home');
+  }
   var MIN=60000, HOUR=3600000, DAY=86400000;
   var tvRoot=$('#tv');
 
@@ -156,6 +185,8 @@ var TV=(function(){
     return files.filter(function(x){ if(!x||seen[x]) return false; seen[x]=1; return true; })
       .map(function(x,i){
         if(mediaMap){ var u=mediaMap(id,x,i); if(u) return u; }
+        if(/^yt:/.test(x)) return x;
+        if(HOME) return HOME.media+encPath(x);
         return 'https://archive.org/download/'+encodeURIComponent(id)+'/'+encPath(x);
       });
   }
@@ -163,10 +194,108 @@ var TV=(function(){
   var mediaMap=(TEST&&typeof TEST.media==='function')?TEST.media:null;
 
   /* ================= the set ================= */
-  var vid=$('#tvVid'), scr=$('#tvScreen'), card=$('#tvCard'), watchBtn=$('#tvWatch'), spinEl=$('#tvSpin');
+  var vEl=$('#tvVid'), vid=vEl, scr=$('#tvScreen'), card=$('#tvCard'), watchBtn=$('#tvWatch'), spinEl=$('#tvSpin');
   var osd=$('#tvOSD'), entryEl=$('#tvEntry'), bug=$('#tvBug'), liveEl=$('#tvLive'), toLive=$('#tvToLive');
   var playBtn=$('#tvPlay'), muteBtn=$('#tvMute'), volIn=$('#tvVol'), chNum=$('#tvChNum');
   var visible=false;
+
+  /* ---------- playback providers ----------
+     Playback compatibility is its own layer: a programme's file says how it
+     plays, never whether it may be broadcast (that was settled before it was
+     scheduled). "yt:<id>" is an authorized third-party embed (a rights
+     holder's own YouTube upload, tools/tv/sources.json); anything else is a
+     file the <video> element streams. The embed is wrapped in a shim with the
+     <video> element's interface -- currentTime, duration, paused, play(),
+     volume, the same events -- so tuning, the live offset, drift correction,
+     encoding fallback and standby are one code path for both. */
+  var EMBED=(function(){
+    var L={}, box=null, pl=null, st={src:'',paused:true,ready:false,vol:1,muted:false,dur:NaN,ct:0,gen:0,want:null};
+    var api=null;
+    function fire(t){ (L[t]||[]).slice().forEach(function(f){ try{ f({type:t,target:shim}); }catch(e){} }); }
+    function YTlib(){
+      if(TEST&&TEST.yt) return Promise.resolve(TEST.yt);
+      if(window.YT&&window.YT.Player) return Promise.resolve(window.YT);
+      if(api) return api;
+      api=new Promise(function(res,rej){
+        var prev=window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady=function(){ if(prev) try{ prev(); }catch(e){} res(window.YT); };
+        var sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; sc.async=true;
+        sc.onerror=function(){ api=null; rej(new Error('the embedded player could not be loaded')); };
+        document.head.appendChild(sc);
+      });
+      return api;
+    }
+    function destroy(){
+      st.gen++; st.ready=false; st.paused=true; st.dur=NaN; st.want=null;
+      if(pl){ try{ pl.destroy(); }catch(e){} pl=null; }
+      if(box){ box.remove(); box=null; }
+    }
+    function load(src){
+      destroy(); st.src=src;
+      var gen=st.gen, id=src.replace(/^yt:/,'');
+      box=document.createElement('div'); box.className='tvEmbed'; box.setAttribute('aria-label','Live channel (embedded player)');
+      var host=document.createElement('div'); box.appendChild(host);
+      vEl.insertAdjacentElement('afterend',box);
+      YTlib().then(function(YT){
+        if(gen!==st.gen) return;
+        pl=new YT.Player(host,{videoId:id,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
+          playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,modestbranding:1,origin:location.origin},
+          events:{
+            onReady:function(){ if(gen!==st.gen) return; st.ready=true; st.dur=+pl.getDuration()||NaN;
+              try{ pl.setVolume(Math.round(st.vol*100)); if(st.muted) pl.mute(); else pl.unMute(); }catch(e){}
+              fire('loadedmetadata'); fire('canplay'); },
+            onStateChange:function(e){ if(gen!==st.gen) return;
+              var d=e.data;
+              if(d===1){ st.paused=false; if(st.want){ st.want.res(); st.want=null; } fire('play'); fire('playing'); }
+              else if(d===2){ st.paused=true; fire('pause'); }
+              else if(d===3){ fire('waiting'); }
+              else if(d===0){ st.paused=true; fire('ended'); } },
+            onError:function(){ if(gen!==st.gen) return; if(st.want){ st.want.rej({name:'NotSupportedError'}); st.want=null; } fire('error'); }
+          }});
+      },function(){ if(gen===st.gen) fire('error'); });
+    }
+    var shim={
+      addEventListener:function(t,f){ (L[t]=L[t]||[]).push(f); },
+      getAttribute:function(a){ return a==='src'?(st.src||null):null; },
+      removeAttribute:function(a){ if(a==='src'){ st.src=''; destroy(); } },
+      load:function(){},
+      pause:function(){ if(pl&&st.ready) try{ pl.pauseVideo(); }catch(e){} },
+      play:function(){
+        if(!pl||!st.ready) return Promise.reject({name:'AbortError'});
+        if(st.want){ st.want.rej({name:'AbortError'}); st.want=null; }
+        return new Promise(function(res,rej){
+          st.want={res:res,rej:rej};
+          try{ pl.playVideo(); }catch(e){}
+          var gen=st.gen;
+          /* a browser that wants a click first leaves the embed unstarted */
+          setTimeout(function(){ if(st.want&&gen===st.gen&&st.paused){ var w=st.want; st.want=null; w.rej({name:'NotAllowedError'}); } },4000);
+        });
+      },
+      set src(v){ if(v) load(v); else this.removeAttribute('src'); }, get src(){ return st.src; },
+      get currentSrc(){ return st.src; },
+      get paused(){ return st.paused; },
+      get seeking(){ return false; },
+      get readyState(){ return st.ready?4:0; },
+      get duration(){ return st.dur; },
+      get currentTime(){ try{ return pl&&st.ready?+pl.getCurrentTime():0; }catch(e){ return 0; } },
+      set currentTime(v){ if(pl&&st.ready) try{ pl.seekTo(v,true); }catch(e){} },
+      get volume(){ return st.vol; }, set volume(v){ st.vol=v; if(pl&&st.ready) try{ pl.setVolume(Math.round(v*100)); }catch(e){} },
+      get muted(){ return st.muted; }, set muted(v){ st.muted=!!v; if(pl&&st.ready) try{ if(v) pl.mute(); else pl.unMute(); }catch(e){} }
+    };
+    return shim;
+  })();
+  /* listeners go on both players; only the current one ever fires them for the current token */
+  function onMedia(type,fn){ vEl.addEventListener(type,function(e){ if(vid===vEl) fn(e); }); EMBED.addEventListener(type,function(e){ if(vid===EMBED) fn(e); }); }
+  function useMedia(src){
+    var next=/^yt:/.test(src)?EMBED:vEl;
+    if(next!==vid){
+      var other=vid; vid=next;
+      try{ other.pause(); }catch(e){}
+      if(other.getAttribute('src')){ other.removeAttribute('src'); try{ other.load(); }catch(e){} }
+      vid.volume=prefs.vol; vid.muted=prefs.muted;
+    }
+    scr.classList.toggle('embed',vid===EMBED);
+  }
   /* token: every tune, and every programme change, takes a new one; anything
      asynchronous that finishes for an old token does nothing. That is what
      makes rapid surfing safe. */
@@ -229,6 +358,7 @@ var TV=(function(){
     if(tok!==S.token) return;
     hideCard(); spin(!S.needsGesture);
     S.vtok=tok; S.state='loading';
+    useMedia(S.srcs[S.si]);
     vid.src=S.srcs[S.si];
     /* a print that never starts is as bad as one that errors */
     later('watchdog',function(){
@@ -256,7 +386,7 @@ var TV=(function(){
     });
   }
 
-  vid.addEventListener('loadedmetadata',function(){
+  onMedia('loadedmetadata',function(){
     if(S.vtok!==S.token) return;
     var off=liveOffset(), d=vid.duration;
     if(isFinite(d)&&d>0&&off>=d-1){ ranShort(); return; }
@@ -265,30 +395,30 @@ var TV=(function(){
     if(S.needsGesture){ spin(false); scr.classList.remove('tuning'); watchBtn.hidden=false; S.state='blocked'; return; }
     attemptPlay(S.token);
   });
-  vid.addEventListener('playing',function(){
+  onMedia('playing',function(){
     if(S.vtok!==S.token) return;
     S.state='playing'; S.needsGesture=false;
     clearTimeout(S.timers.watchdog);
     spin(false); watchBtn.hidden=true; scr.classList.remove('tuning');
     syncPlay(); syncLive();
   });
-  vid.addEventListener('waiting',function(){ if(S.vtok===S.token&&!vid.paused) spin(true); });
+  onMedia('waiting',function(){ if(S.vtok===S.token&&!vid.paused) spin(true); });
   /* a play() that was interrupted (an AbortError from a load it raced with)
      leaves a ready picture sitting paused: start it */
-  vid.addEventListener('canplay',function(){
+  onMedia('canplay',function(){
     if(S.vtok===S.token&&S.state==='loading'&&vid.paused&&!S.needsGesture&&!S.paused) attemptPlay(S.token);
   });
-  vid.addEventListener('error',function(){
+  onMedia('error',function(){
     if(S.vtok!==S.token||!vid.getAttribute('src')) return;
     nextSource(S.token,'error');
   });
-  vid.addEventListener('ended',function(){
+  onMedia('ended',function(){
     if(S.vtok!==S.token) return;
     if(S.behind){ returnToLive(); return; }
     ranShort();
   });
-  vid.addEventListener('pause',function(){ syncPlay(); syncLive(); });
-  vid.addEventListener('play',function(){ syncPlay(); });
+  onMedia('pause',function(){ syncPlay(); syncLive(); });
+  onMedia('play',function(){ syncPlay(); });
 
   /* ---------- cards: station breaks, stand-by, off the air ---------- */
   function hideCard(){ card.hidden=true; }
@@ -332,10 +462,11 @@ var TV=(function(){
   function standby(why){
     S.state='standby';
     var tok=S.token, pr=S.item&&S.item.p!=null?prog(S.slot,S.item.p):null;
-    var arch=el('a','btn','Archive page ↗');
-    if(pr){ arch.href='https://archive.org/details/'+encodeURIComponent(pr[0]); arch.target='_blank'; arch.rel='noopener noreferrer'; }
+    var arch=el('a','btn',(pr?sourceName(pr):'Archive')+' page ↗');
+    if(pr&&sourcePage(pr)){ arch.href=sourcePage(pr); arch.target='_blank'; arch.rel='noopener noreferrer'; } else pr=pr&&sourcePage(pr)?pr:null;
+    var whoSent=S.srcs.length&&/^yt:/.test(S.srcs[0])?'The embedded player':HOME?'Your library':'The Internet Archive';
     showCard({kick:'Please stand by',title:'This reel isn’t coming through',
-      sub:(pr?'The Internet Archive didn’t send the picture for “'+pr[2]+'”'+(why==='stalled'?' in time':'')+'. ':'')+
+      sub:(S.item&&S.item.p!=null?whoSent+' didn’t send the picture for “'+prog(S.slot,S.item.p)[2]+'”'+(why==='stalled'?' in time':'')+'. ':'')+
           'Trying again in a moment — or try another channel.',
       next:nextOf(S.slot),
       buttons:[button('Try again',function(){ if(tok===S.token){ S.si=0; startSource(tok); } },true),
@@ -623,8 +754,7 @@ var TV=(function(){
         s.progs.forEach(function(p){ var pr=prog(s,p); lu.appendChild(el('li',null,pr[2]+(pr[3]?' ('+pr[3]+')':''))); });
         lu.hidden=false;
       } else lu.hidden=true;
-      var a=$('#tvArchive'), pr0=s&&s.progs.length?prog(s,s.progs[0]):null;
-      a.hidden=!pr0; if(pr0) a.href='https://archive.org/details/'+encodeURIComponent(pr0[0]);
+      setSource(s&&s.progs.length?prog(s,s.progs[0]):null);
       document.title=c.num+' '+c.short+(title?' · '+title:'')+' — Picture Show TV';
       shown.item=-1;
     }
@@ -633,6 +763,7 @@ var TV=(function(){
       var idx=s.progs.indexOf(S.item.p);
       if(idx!==shown.item){
         shown.item=idx;
+        if(idx>=0) setSource(prog(s,S.item.p));   /* the source page of the short now playing */
         var lis=nowEl.querySelectorAll('.nLineup li');
         for(var i=0;i<lis.length;i++){ lis[i].classList.toggle('on',i===idx); if(i===idx) lis[i].setAttribute('aria-current','true'); else lis[i].removeAttribute('aria-current'); }
       }
@@ -696,6 +827,11 @@ var TV=(function(){
           desc.textContent=t?(t.length>1400?t.slice(0,1400)+'…':t):'The Archive has no synopsis for this one.';
           descScroll(desc);
         },function(){ if(info.dataset.want===want){ desc.textContent='The Archive did not answer; its page has the details.'; descScroll(desc); } });
+      } else if(sourcePage(single)){
+        /* a programme from an authorized source integration: not in On Demand */
+        cred.appendChild(document.createTextNode('From '+(/^yt:/.test(single[0])?'its rights holder’s own channel':'an authorized source collection')+' · '));
+        var sl=el('a',null,sourceName(single)+' ↗'); sl.href=sourcePage(single); sl.target='_blank'; sl.rel='noopener noreferrer';
+        cred.appendChild(sl);
       }
     } else if(slot.kind==='break'){
       desc.textContent='A station break: the channel’s card and what comes next.';
@@ -1023,41 +1159,61 @@ var TV=(function(){
     if(handled){ ev.preventDefault(); ev.stopPropagation(); }
   });
 
-  /* ================= the series directory =================
-     Every series the catalogue holds with three or more episodes, whether or
-     not it is on the air: tv-directory.json, fetched the first time the
-     directory opens. A series with a channel tunes; any other says why it is
-     not broadcast and opens On Demand. The list draws only the rows in view. */
+  /* ================= the channel directory =================
+     Every candidate channel the catalogue generates, on the air or not:
+     tv-directory.json, fetched the first time the directory opens. Two lists:
+     series (every series with three or more unique episodes) and mixes (every
+     genre, decade and media type, and their pairings). Each row keeps the
+     layers apart -- what authorization found (established, unresolved,
+     restricted), how much plays in a browser, and whether it can be scheduled
+     -- and links to where it can legitimately be found. The list draws only
+     the rows in view. */
   var dirEl=$('#tvDir'), dirList=dirEl.querySelector('.dList'), dirIn=dirEl.querySelector('.dIn');
-  var D={data:null,reasons:[],rows:[],shown:[],f:'all',q:'',loading:null,row:58};
-  var DIR_LABEL={on:'On the air',held:'Held back',few:'Too few episodes cleared',review:'Requires review',
-    restricted:'Restricted',evidence:'Not cleared for broadcast',none:'No playable episodes'};
+  var D={data:null,mixes:null,avail:{},reasons:[],rows:[],shown:[],f:'all',q:'',tab:'series',loading:null,row:80};
+  var DIR_LABEL={held:'held back',few:'too few programmes cleared',review:'unresolved, under review',
+    restricted:'restricted',evidence:'unresolved',none:'no browser-playable copy'};
   function dirKey(n){ return fold(n).replace(/^["'“‘(\[¡¿.\s-]+/,'').replace(/^(?:the|a|an)\s+/,''); }
   function dirStatus(r){
     var why=D.reasons[r[6]]||'';
     if(r[3]==='on') return 'On the air · channel '+r[4];
-    if(r[3]==='evidence') return 'Not on the air: no permission on record'+(why?'; '+why:'');
-    if(r[3]==='held') return 'Not on the air: '+why;
-    return DIR_LABEL[r[3]]+(why?': '+why:'');
+    return 'Discovered · not broadcasting — '+DIR_LABEL[r[3]]+(why?': '+why:'');
+  }
+  function dirCounts(r){
+    /* [7..12]: established, under review, unresolved, restricted, browser-playable, schedulable */
+    if(r.length<13) return '';
+    var n=r[1], parts=[r[7].toLocaleString()+' established'];
+    if(r[8]+r[9]) parts.push((r[8]+r[9]).toLocaleString()+' unresolved'+(r[8]?' ('+r[8].toLocaleString()+' under review)':''));
+    if(r[10]) parts.push(r[10].toLocaleString()+' restricted');
+    return 'Authorization: '+parts.join(' · ')+' — playable in a browser: '+(r[11]===n?'all':r[11].toLocaleString()+' of '+n.toLocaleString());
   }
   function loadDir(){
     if(D.loading) return D.loading;
-    var url=(TEST&&TEST.directory)||'tv-directory.json';
+    var url=(TEST&&TEST.directory)||(HOME?HOME.directory:'')||'tv-directory.json';
     D.loading=fetch(url,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
       if(!j||!Array.isArray(j.series)) throw new Error('not a directory');
-      D.reasons=j.reasons||[];
-      D.data=j.series.map(function(r){ r.k=dirKey(r[0]); r.f=fold(r[0]); return r; })
-        .sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:0; });
+      D.reasons=j.reasons||[]; D.avail=j.availability||{};
+      var prep=function(list){ return list.map(function(r){ r.k=dirKey(r[0]); r.f=fold(r[0]); return r; })
+        .sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:0; }); };
+      D.data=prep(j.series); D.mixes=prep(j.mixes||[]);
       return D.data;
     });
     D.loading.catch(function(){ D.loading=null; });
     return D.loading;
   }
-  function dirFilters(){
+  function dirTabs(){
+    var box=dirEl.querySelector('.dTabs'); box.textContent='';
+    [{id:'series',label:'Series',n:D.data.length},{id:'mixes',label:'Genre, decade & media mixes',n:D.mixes.length}].forEach(function(k){
+      var b=el('button','btn'+(D.tab===k.id?' primary':''),k.label+' ('+k.n.toLocaleString()+')'); b.type='button';
+      b.setAttribute('aria-pressed',D.tab===k.id?'true':'false');
+      b.addEventListener('click',function(){ if(D.tab!==k.id){ D.tab=k.id; D.f='all'; dirApply(); } });
+      box.appendChild(b);
+    });
+  }
+  function dirFilters(list){
     var box=dirEl.querySelector('.dF'); box.textContent='';
-    var on=D.data.filter(function(r){ return r[3]==='on'; }).length;
-    [{id:'all',label:'All series',n:D.data.length},{id:'on',label:'On the air',n:on},{id:'off',label:'Not on the air',n:D.data.length-on},
-     {id:'fav',label:'★ Favorite channels',n:D.data.filter(function(r){ return r[3]==='on'&&isFav(r[4]); }).length}].forEach(function(k){
+    var on=list.filter(function(r){ return r[3]==='on'; }).length;
+    [{id:'all',label:D.tab==='series'?'All series':'All mixes',n:list.length},{id:'on',label:'On the air',n:on},{id:'off',label:'Not broadcasting',n:list.length-on},
+     {id:'fav',label:'★ Favorite channels',n:list.filter(function(r){ return r[3]==='on'&&isFav(r[4]); }).length}].forEach(function(k){
       var b=el('button','chip'); b.type='button';
       b.appendChild(el('span','n',k.label)); b.appendChild(el('span','q',k.n.toLocaleString()));
       b.setAttribute('aria-pressed',D.f===k.id?'true':'false');
@@ -1066,35 +1222,52 @@ var TV=(function(){
     });
   }
   function dirApply(){
-    var words=fold(D.q).split(/[^a-z0-9]+/).filter(Boolean);
-    D.rows=D.data.filter(function(r){
+    var words=fold(D.q).split(/[^a-z0-9]+/).filter(Boolean), list=D.tab==='mixes'?D.mixes:D.data;
+    D.rows=list.filter(function(r){
       if(D.f==='on'&&r[3]!=='on') return false;
       if(D.f==='off'&&r[3]==='on') return false;
       if(D.f==='fav'&&!(r[3]==='on'&&isFav(r[4]))) return false;
       return words.every(function(w){ return r.f.indexOf(w)>=0||(r[4]&&String(r[4])===w); });
     });
-    dirFilters();
+    dirTabs(); dirFilters(list); dirAvail(null);
     var az=dirEl.querySelector('.dAZ'); az.textContent='';
     var first={};
     D.rows.forEach(function(r,i){ var c=r.k.charAt(0); c=/[a-z]/.test(c)?c:'#'; if(!(c in first)) first[c]=i; });
     '#abcdefghijklmnopqrstuvwxyz'.split('').forEach(function(c){
       var b=el('button','az',c.toUpperCase()); b.type='button';
       if(!(c in first)){ b.disabled=true; } else b.addEventListener('click',function(){ dirList.scrollTop=first[c]*D.row; dirRender(); });
-      b.setAttribute('aria-label',c==='#'?'Series that start with a number or symbol':'Series starting with '+c.toUpperCase());
+      b.setAttribute('aria-label',c==='#'?'Names that start with a number or symbol':'Names starting with '+c.toUpperCase());
       az.appendChild(b);
     });
-    dirEl.querySelector('.dCount').textContent=D.rows.length.toLocaleString()+(D.rows.length===1?' series':' series')+
-      (D.q?' match “'+D.q+'”':'')+'.';
+    var noun=D.tab==='mixes'?(D.rows.length===1?' mix':' mixes'):' series';
+    dirEl.querySelector('.dCount').textContent=D.rows.length.toLocaleString()+noun+(D.q?' match “'+D.q+'”':'')+'.';
     dirIn.style.height=(D.rows.length*D.row)+'px';
     dirList.scrollTop=0; dirIn.textContent=''; D.shown={};
     dirRender();
   }
+  function extLink(label,href,aria){ var a=el('a','btn',label); a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; if(aria) a.setAttribute('aria-label',aria); return a; }
+  /* researched availability for one series (tools/tv/availability.json) */
+  function dirAvail(key,name){
+    var box=dirEl.querySelector('.dAvail'); box.textContent='';
+    var a=key&&D.avail[key];
+    box.hidden=!a; if(!a) return;
+    if(box.scrollIntoView) setTimeout(function(){ box.scrollIntoView({block:'nearest'}); },0);
+    box.appendChild(el('h3',null,name+': where it can be watched'));
+    box.appendChild(el('p',null,a.summary));
+    if(a.rights_holder) box.appendChild(el('p','dSmall','Rights holder: '+a.rights_holder+'. Checked '+a.checked+'; availability changes.'));
+    var ls=el('p','dLinks');
+    (a.links||[]).forEach(function(l){ ls.appendChild(extLink(l[0]+' ↗',l[1])); });
+    var x=el('button','btn','Close'); x.type='button'; x.addEventListener('click',function(){ dirAvail(null); });
+    ls.appendChild(x); box.appendChild(ls);
+  }
   function dirRow(r){
+    var mix=D.tab==='mixes';
     var d=el('div','dRow'+(r[3]==='on'?' on':'')); d.setAttribute('role','listitem');
     var t=el('div','dT');
     t.appendChild(el('span','dN',r[0]));
-    t.appendChild(el('span','dM',r[1].toLocaleString()+' episode'+(r[1]===1?'':'s')+(r[2]?' · from '+r[2]:'')));
+    t.appendChild(el('span','dM',r[1].toLocaleString()+(mix?' programme':' episode')+(r[1]===1?'':'s')+(r[2]?' · from '+r[2]:'')+' in the catalogue'));
     t.appendChild(el('span','dS',dirStatus(r)));
+    var cn=dirCounts(r); if(cn) t.appendChild(el('span','dC',cn));
     d.appendChild(t);
     var b=el('div','dB');
     if(r[3]==='on'){
@@ -1107,11 +1280,28 @@ var TV=(function(){
       fv.addEventListener('click',function(){ toggleFav(r[4]); fv.textContent=isFav(r[4])?'★':'☆'; fv.setAttribute('aria-pressed',isFav(r[4])?'true':'false'); });
       b.appendChild(tb); b.appendChild(fv);
     }
-    if(r[5]){
-      var a=el('a','btn','On Demand'); a.href='#/f/'+encodeURIComponent(r[5]);
-      a.setAttribute('aria-label','Watch '+r[0]+' On Demand');
-      a.addEventListener('click',function(){ dirEl.close(); });
-      b.appendChild(a);
+    if(!HOME){
+      if(!mix&&r[5]&&FILM_BY_ID[r[5]]){
+        var a=el('a','btn','On Demand'); a.href='#/f/'+encodeURIComponent(r[5]);
+        a.setAttribute('aria-label','Browse '+r[0]+' in the On Demand catalogue');
+        a.addEventListener('click',function(){ dirEl.close(); });
+        b.appendChild(a);
+      }
+      if(mix&&r[5]&&CAT_BY_KEY[r[5]]){
+        var g=el('a','btn','On Demand'); g.href='#/g/'+encodeURIComponent(r[5]);
+        g.setAttribute('aria-label','Browse this genre in the On Demand catalogue');
+        g.addEventListener('click',function(){ dirEl.close(); });
+        b.appendChild(g);
+      }
+      if(!mix&&r[3]!=='on'){
+        if(r[13]){
+          var av=el('button','btn','Availability'); av.type='button';
+          av.setAttribute('aria-label','Where '+r[0]+' can be watched');
+          av.addEventListener('click',function(){ dirAvail(r[13],r[0]); });
+          b.appendChild(av);
+        } else b.appendChild(extLink('Where to watch ↗','https://www.justwatch.com/us/search?q='+encodeURIComponent(r[0]),
+          'Find licensed services for '+r[0]+' (JustWatch, opens in a new tab)'));
+      }
     }
     d.appendChild(b);
     return d;
@@ -1127,12 +1317,14 @@ var TV=(function(){
     for(var k in D.shown) if(!keep[k]&&!D.shown[k].contains(document.activeElement)){ D.shown[k].remove(); delete D.shown[k]; }
   }
   dirList.addEventListener('scroll',function(){ requestAnimationFrame(dirRender); },{passive:true});
-  function openDir(q){
+  if(typeof ResizeObserver==='function') new ResizeObserver(function(){ requestAnimationFrame(dirRender); }).observe(dirList);
+  function openDir(q,tab){
     if(typeof dirEl.showModal==='function'){ if(!dirEl.open) dirEl.showModal(); } else dirEl.setAttribute('open','');
     var dq=$('#dQ'); if(q!=null){ dq.value=q; D.q=q; }
-    dirEl.querySelector('.dCount').textContent='Loading the series directory…';
+    if(tab) D.tab=tab;
+    dirEl.querySelector('.dCount').textContent='Loading the channel directory…';
     loadDir().then(function(){ dirApply(); dq.focus(); },function(){
-      dirEl.querySelector('.dCount').textContent='The series directory could not be loaded. Check the connection and try again.';
+      dirEl.querySelector('.dCount').textContent='The channel directory could not be loaded. Check the connection and try again.';
     });
   }
   var dqT=null;
@@ -1301,7 +1493,7 @@ var TV=(function(){
       slot:S.slot,item:S.item,src:vid.currentSrc||vid.getAttribute('src')||'',si:S.si,srcs:S.srcs.slice(),token:S.token,
       currentTime:vid.currentTime,expected:liveOffset(),view:view,filter:filter,favs:prefs.favs.slice()}; },
     tune:function(n){ tune(n,{immediate:true}); }, surf:surf, prev:prevChannel, surprise:surprise,
-    returnToLive:returnToLive, openInfo:openInfo, setView:setView, video:vid, prefsKey:PK,
+    returnToLive:returnToLive, openInfo:openInfo, setView:setView, get video(){ return vid; }, prefsKey:PK,
     setMedia:function(fn){ mediaMap=typeof fn==='function'?fn:null; }};
 
   return {available:true,show:show,hide:hide,isOn:function(){ return visible; },lastMode:function(){ return prefs.mode; }};

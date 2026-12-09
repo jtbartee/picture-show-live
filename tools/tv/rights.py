@@ -165,7 +165,7 @@ def us_government(creator):
 
 OPEN_LICENCE = re.compile(r'creativecommons\.org/(?:licenses|publicdomain)/', re.I)
 
-def evaluate(ctx):
+def _evaluate(ctx):
     """ctx: id, title, year, eps, named (as rights()), plus optional series,
     collections, creator, licence, prog_title and prog_year (for one programme
     inside a multi-programme item)."""
@@ -186,7 +186,7 @@ def evaluate(ctx):
     ok, why = rights(base)
     if ok and not ctx.get('prog_title') or (ok and ctx.get('prog_title') and base['eps']):
         return dict(status='eligible', pathway='public-domain-listed' if 'list' in why else 'public-domain-age', reason=why, evidence=None)
-    if why in ('colorized print', 'names a later year than its listing') or why.startswith('blocked'):
+    if why == 'colorized print' or why.startswith('blocked'):
         return dict(status='restricted', pathway=None, reason=why, evidence=None)
     for g in EVIDENCE.get('grants', []):
         if _scope_hit(g, ctx):
@@ -233,3 +233,134 @@ def validate_evidence(ev=None):
     for i, r in enumerate(ev.get('restrictions', []) + ev.get('review', [])):
         if not r.get('reason') or not r.get('match'): out.append('restriction/review %d: missing match or reason' % i)
     return out
+
+
+# =====================================================================
+# Version 3: authorization as its own layer, with three distinct classes.
+#
+#   established  positive evidence that public streaming is permitted
+#                (a pathway, with its source)
+#   unresolved   rights information is missing, incomplete or awaits a
+#                person's review; nothing shows permission and nothing
+#                forbids it. Most of the catalogue: in copyright with no
+#                authorization on record is unresolved, not restricted.
+#   restricted   a confirmed reason it must not be broadcast: a restriction
+#                in the evidence manifest, a review block, a derivative
+#                (colorized) print with its own copyright
+#
+# The three are never interchangeable: only `established` reaches a public
+# channel, `restricted` is never revisited automatically, and `unresolved`
+# carries the specific gap (`basis`) so the directory can say what would
+# resolve it. Playback compatibility is a different question, answered by
+# compatibility() below, and so is the household (personal library) context,
+# which tools/home/ handles without this file.
+# =====================================================================
+AUTH_OF_STATUS = {'eligible': 'established', 'requires-review': 'unresolved', 'insufficient-evidence': 'unresolved', 'restricted': 'restricted'}
+
+def basis_of(ev):
+    """A short code for what the decision rests on, or for what is missing."""
+    st, why = ev['status'], ev.get('reason') or ''
+    if st == 'eligible': return ev.get('pathway') or 'established'
+    if st == 'restricted':
+        if why.startswith('restricted:'): return 'manifest-restriction'
+        if 'colorized' in why: return 'derivative-work'
+        return 'review-block'
+    if st == 'requires-review':
+        if 'licence is declared' in why: return 'licence-unverified'
+        if 'government body' in why: return 'mixed-credit'
+        if 'release of older films' in why: return 'modern-release'
+        return 'awaiting-review'
+    w = why.replace('no authorization evidence: ', '')
+    if w.startswith('published after') or w.startswith('names a year after'): return 'in-copyright-no-authorization'
+    if w == 'undated': return 'undated-no-authorization'
+    if 'later year than its listing' in w: return 'conflicting-years'
+    if 'multi-programme' in w: return 'undated-programmes'
+    if 'outside the scope' in w: return 'outside-grant'
+    return 'no-authorization-on-record'
+
+BASIS_LABEL = {
+    'in-copyright-no-authorization': 'in copyright; no authorization on record',
+    'undated-no-authorization': 'no date establishes public-domain status, and no authorization is on record',
+    'conflicting-years': 'its years contradict its public-domain listing',
+    'undated-programmes': 'a multi-programme upload that does not date its programmes',
+    'outside-grant': 'outside the scope of its series grant',
+    'no-authorization-on-record': 'no authorization on record',
+    'licence-unverified': 'a licence declared by the uploader, not documented as the rights holder\'s',
+    'mixed-credit': 'a government body credited alongside others',
+    'modern-release': 'a modern release of older material',
+    'awaiting-review': 'awaiting review',
+    'manifest-restriction': 'a recorded restriction',
+    'derivative-work': 'a derivative (colorized) print with its own copyright',
+    'review-block': 'blocked by editorial review',
+}
+
+def classify(ev):
+    ev['auth'] = AUTH_OF_STATUS[ev['status']]
+    ev['basis'] = basis_of(ev)
+    return ev
+
+def evaluate(ctx):
+    return classify(_evaluate(ctx))
+
+
+# ---- authorized source integrations (tools/tv/sources.json, fetched by sources.mjs)
+SOURCES = {s['id']: s for s in json.load(open(os.path.join(HERE, 'sources.json')))['sources']}
+PD_MARK = re.compile(r'creativecommons\.org/(?:licenses/publicdomain|publicdomain/(?:mark|zero))', re.I)
+CONTRARY = re.compile(r'\b(?:all rights reserved|copyright(?:ed)? (?:by|\d{4})|©\s*\d{4}|not (?:in the )?public domain|permission required)', re.I)
+DERIVATIVE = re.compile(r'(?<![a-z])(?:ai|a\.i\.)(?![a-z])|deep ?fake|colou?ri[sz]ed|re-?scored', re.I)
+
+def evaluate_source(item):
+    """One item from an authorized source integration. The source's published
+    statement is the evidence; each source states what an item must also show
+    (`rule`), and every catalogue guard still applies first: a recorded
+    restriction, a review block, a derivative print."""
+    src = SOURCES.get(item.get('src'))
+    ctx = {'id': item['id'], 'title': item.get('title') or '', 'year': item.get('year') or 0, 'creator': item.get('creator') or '',
+           'collections': (item.get('src'),), 'licence': item.get('lic') or ''}
+    if not src: return classify(dict(status='insufficient-evidence', pathway=None, reason='no authorization evidence: unknown source', evidence=None))
+    for r in EVIDENCE.get('restrictions', []):
+        if _scope_hit(r, ctx): return classify(dict(status='restricted', pathway=None, reason='restricted: ' + r['reason'], evidence=r.get('source')))
+    if item['id'] in BLOCKED: return classify(dict(status='restricted', pathway=None, reason='blocked by review: ' + BLOCKED[item['id']], evidence='tools/tv/review.json'))
+    if DERIVATIVE.search(ctx['title']):
+        return classify(dict(status='requires-review', pathway=None, reason='review: a derivative version (colorized, re-scored or AI-altered) may carry rights of its own', evidence=None))
+    rule = src.get('rule')
+    if rule == 'item-licence' and not (OPEN_LICENCE.search(ctx['licence']) or PD_MARK.search(ctx['licence'])):
+        return classify(dict(status='insufficient-evidence', pathway=None,
+                             reason='no authorization evidence: %s items need a licence on their own page, and this one shows none' % src['name'], evidence=src['source']))
+    if rule == 'no-contrary-notice' and CONTRARY.search(item.get('rights') or ''):
+        return classify(dict(status='requires-review', pathway=None, reason='review: the item carries its own rights notice (%s)' % (item.get('rights') or '')[:80], evidence=src['source']))
+    if rule == 'per-video' and not item.get('lic'):
+        return classify(dict(status='insufficient-evidence', pathway=None, reason='no authorization evidence: no licence recorded for this video', evidence=src['source']))
+    ev = item.get('licSource') or src['source']
+    what = src['name'] + (' (' + short_licence(ctx['licence']) + ')' if ctx['licence'] and rule != 'no-contrary-notice' else '')
+    return classify(dict(status='eligible', pathway=src['pathway'], reason='%s: %s' % (src['pathway'].replace('-', ' '), what), evidence=ev, source=src['id']))
+
+def validate_sources(reg=None):
+    reg = reg or {'sources': list(SOURCES.values())}
+    out = []
+    for s in reg['sources']:
+        for k in ('id', 'kind', 'name', 'pathway', 'authority', 'evidence', 'source', 'rule', 'recorded'):
+            if not s.get(k): out.append('source %s: missing %s' % (s.get('id'), k))
+        if s.get('pathway') not in EVIDENCE['pathways'] or s.get('pathway') in ('public-domain-age', 'public-domain-listed'):
+            out.append('source %s: pathway %r is not one a source can use' % (s.get('id'), s.get('pathway')))
+        if s.get('rule') not in ('item-licence', 'no-contrary-notice', 'per-video'): out.append('source %s: unknown rule' % s.get('id'))
+        if not re.match(r'^https?://', s.get('source') or ''): out.append('source %s: source must be a URL' % s.get('id'))
+        if s.get('kind') == 'embed':
+            for v in s.get('videos', []):
+                if not (v.get('id') and v.get('licence') and re.match(r'^https?://', v.get('licence_source') or '')):
+                    out.append('source %s: video %s needs id, licence and licence_source' % (s.get('id'), v.get('id')))
+    return out
+
+
+# ---- playback compatibility: a technical question, never an authorization one
+BROWSER_EXT = re.compile(r'\.(mp4|m4v|webm)$', re.I)
+LIMITED_EXT = re.compile(r'\.(ogv|ogg)$', re.I)
+
+def compatibility(name):
+    """'browser' (H.264/MPEG-4/WebM: every current browser), 'limited' (Ogg:
+    not Safari), 'embed' (an authorized third-party player), or 'none'."""
+    n = str(name or '')
+    if n.startswith('yt:'): return 'embed'
+    if BROWSER_EXT.search(n): return 'browser'
+    if LIMITED_EXT.search(n): return 'limited'
+    return 'none'
