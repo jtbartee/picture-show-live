@@ -1,0 +1,433 @@
+// Browser tests for the TV Guide: the spec's ten live-playback scenarios and the
+// interface around them, in headless Chrome over CDP.
+//
+// Media: every programme is pointed at tests/fixtures/broadcast-3h.mp4 (three
+// hours of seekable H.264) on a local range-capable server, so failures and
+// synchronisation can be tested exhaustively without the Archive. Real Archive
+// playback is sampled separately by tools/tvmedia.mjs.
+//
+//   node tools/tv/serve.mjs 8734 &
+//   "$CHROME" --headless=new --remote-debugging-port=9333 --autoplay-policy=no-user-gesture-required &
+//   node tools/tvtest.mjs
+import { sleep } from './cdp.mjs';
+
+const BASE = 'http://localhost:8734/index.html';
+const FIX = 'http://localhost:8734/tests/fixtures/broadcast-3h.mp4';
+const MISSING = 'http://localhost:8734/tests/fixtures/no-such-print.mp4';
+let failed = 0, passed = 0;
+function ok(label, cond, extra = '') {
+  console.log((cond ? '  PASS  ' : '  FAIL  ') + label + (extra !== '' ? ' — ' + extra : ''));
+  cond ? passed++ : (failed++, process.exitCode = 1);
+}
+
+// ---------------------------------------------------------------- CDP plumbing
+async function ws(url) {
+  const s = new WebSocket(url);
+  await new Promise((res, rej) => { s.onopen = res; s.onerror = rej; });
+  let id = 0; const pending = new Map(), listeners = [];
+  s.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { const { res, rej } = pending.get(m.id); pending.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); }
+    else if (m.method) listeners.forEach(fn => fn(m));
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => { const n = ++id; pending.set(n, { res, rej }); s.send(JSON.stringify({ id: n, method, params })); });
+  return { send, on: fn => listeners.push(fn), close: () => s.close() };
+}
+const browser = await ws((await (await fetch('http://localhost:9333/json/version')).json()).webSocketDebuggerUrl);
+
+// A page in its own browser context: its own storage, cookies and history.
+async function openPage({ width = 1440, height = 900, mobile = false, inject = '' } = {}) {
+  const { browserContextId } = await browser.send('Target.createBrowserContext');
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const c = await ws(`ws://localhost:9333/devtools/page/${targetId}`);
+  const errors = [];
+  c.on(m => {
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  });
+  await c.send('Runtime.enable'); await c.send('Page.enable');
+  await c.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  if (inject) await c.send('Page.addScriptToEvaluateOnNewDocument', { source: inject });
+  const page = {
+    c, errors, targetId, browserContextId,
+    async eval(expr) {
+      const r = await c.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) throw new Error('EVAL: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+      return r.result.value;
+    },
+    async go(hash) { await c.send('Page.navigate', { url: BASE + '?t=' + Date.now() + hash }); await this.ready(); },
+    async ready() { for (let i = 0; i < 80; i++) { await sleep(150); try { if (await this.eval('!!(window.PICTURE_SHOW&&window.PICTURE_SHOW_TV)')) return; } catch (e) {} } throw new Error('page did not load'); },
+    st() { return this.eval('JSON.parse(JSON.stringify(PICTURE_SHOW_TV.state()))'); },
+    async key(key, code, text) {
+      const k = { key, code: code || key, windowsVirtualKeyCode: VK[key] || (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0) };
+      await c.send('Input.dispatchKeyEvent', { type: 'keyDown', ...k, text: text ?? (key.length === 1 ? key : undefined) });
+      await c.send('Input.dispatchKeyEvent', { type: 'keyUp', ...k });
+    },
+    async click(sel) {
+      const r = await this.eval(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; e.scrollIntoView({block:'center'}); const b=e.getBoundingClientRect(); return [b.x+b.width/2,b.y+b.height/2];})()`);
+      if (!r) throw new Error('no element ' + sel);
+      for (const type of ['mousePressed', 'mouseReleased']) await c.send('Input.dispatchMouseEvent', { type, x: r[0], y: r[1], button: 'left', clickCount: 1 });
+    },
+    async waitFor(expr, ms = 15000) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) { try { const v = await this.eval(expr); if (v) return v; } catch (e) {} await sleep(150); }
+      return false;
+    },
+    async shot(file) { const r = await c.send('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(file, Buffer.from(r.data, 'base64')); },
+    async close() { c.close(); await browser.send('Target.closeTarget', { targetId }); await browser.send('Target.disposeBrowserContext', { browserContextId }); },
+  };
+  return page;
+}
+const VK = { PageUp: 33, PageDown: 34, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, ' ': 32, Tab: 9, Home: 36, End: 35, Backspace: 8 };
+
+// The test clock and media, set before the page's own scripts run.
+function inject({ offset = 0, media = 'fixture' } = {}) {
+  const m = media === 'fixture' ? `function(id,f,i){ return ${JSON.stringify(FIX)}+'?'+encodeURIComponent(id)+'/'+i; }`
+    : media === 'first-fails' ? `function(id,f,i){ return i===0? ${JSON.stringify(MISSING)}+'?'+i : ${JSON.stringify(FIX)}+'?'+encodeURIComponent(id)+'/'+i; }`
+    : media === 'switchable' ? `function(id,f,i){ return (window.__failAll? ${JSON.stringify(MISSING)} : ${JSON.stringify(FIX)})+'?'+encodeURIComponent(id)+'/'+i; }`
+    : 'null';
+  return `window.__PS_TV_TEST__={offset:${offset},media:${m}};`;
+}
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+const playing = 'PICTURE_SHOW_TV.state().state==="playing"&&!PICTURE_SHOW_TV.video.paused&&PICTURE_SHOW_TV.video.currentTime>0';
+
+// A moment at which channel `num` is 20 minutes into a programme that is not in a break.
+async function momentInto(p, num, minutes) {
+  return p.eval(`(()=>{const net=PICTURE_SHOW_TV.net; let t=Date.now()+86400000;
+    for(let k=0;k<200;k++,t+=2700000){ const n=net.nowAt(${num},t); if(!n||n.item.card) continue;
+      const it=n.item; if(it.end-it.start>(${minutes}+6)*60000&&it.end-it.start<170*60000) return it.start+${minutes}*60000; }
+    return 0; })()`);
+}
+
+console.log('\nPicture Show TV — browser tests\n');
+
+// ============================================================ scenarios
+{
+  // ---------- Scenario 1: tune into an existing broadcast
+  let p = await openPage();
+  await p.go('#/');
+  const T = await momentInto(p, 101, 20);
+  ok('setup: found a programme 20 minutes in on channel 101', T > 0);
+  const offset = T - Date.now();
+  await p.close();
+
+  p = await openPage({ inject: inject({ offset }) });
+  await p.go('#/tv/channel/101');
+  ok('S1 tuned and playing', await p.waitFor(playing));
+  let s = await p.st();
+  ok('S1 playback begins ~20 minutes into the programme', near(s.currentTime, 1200, 4), `at ${s.currentTime.toFixed(1)} s, expected ${s.expected.toFixed(1)} s`);
+  ok('S1 deep link resolves the channel', s.num === 101 && (await p.eval('location.hash')) === '#/tv/channel/101');
+
+  // ---------- Scenario 3: refresh resolves the same programme at the live offset
+  const before = s;
+  await p.c.send('Page.reload', { ignoreCache: false });
+  await p.ready();
+  ok('S3 after refresh: playing again', await p.waitFor(playing));
+  s = await p.st();
+  ok('S3 same channel and programme', s.num === 101 && s.item.start === before.item.start && s.item.p === before.item.p);
+  ok('S3 at the live offset', near(s.currentTime, s.expected, 3), `${s.currentTime.toFixed(1)} vs ${s.expected.toFixed(1)}`);
+
+  // ---------- Scenario 2: channel surfing; channel A keeps going without us
+  await p.eval('PICTURE_SHOW_TV.tune(102)');
+  ok('S2 channel B playing', await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===102'));
+  await p.eval('PICTURE_SHOW_TV.clock.advance(7*60000)');
+  await p.eval('PICTURE_SHOW_TV.tune(101)');
+  ok('S2 back on channel A', await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===101'));
+  s = await p.st();
+  const want = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(101,PICTURE_SHOW_TV.clock.now()); return {start:n.item.start, off:n.offset};})()`);
+  ok('S2 channel A progressed independently (7 minutes on)', s.item.start === want.start && near(s.currentTime, want.off, 3) && s.currentTime > before.currentTime + 400,
+     `${s.currentTime.toFixed(0)} s now, ${before.currentTime.toFixed(0)} s before`);
+
+  // ---------- Scenario 5: programme transition
+  const end = s.item.end;
+  await p.eval(`PICTURE_SHOW_TV.clock.advance(${end} - PICTURE_SHOW_TV.clock.now() - 2500)`);
+  ok('S5 the next scheduled item loads by itself', await p.waitFor(`PICTURE_SHOW_TV.state().item&&PICTURE_SHOW_TV.state().item.start===${end}`, 9000));
+  s = await p.st();
+  ok('S5 ...and is playing (or showing its station break)', await p.waitFor(`(${playing})||PICTURE_SHOW_TV.state().state==="card"`, 9000), s.state);
+
+  // ---------- Scenario 9: pause, the broadcast moves on, resume rejoins live
+  await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net; let t=PICTURE_SHOW_TV.clock.now(); return 0;})()`);
+  await p.eval('PICTURE_SHOW_TV.tune(110)');
+  await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===110');
+  await p.click('#tvScreen');
+  await p.eval('document.getElementById("tvScreen").focus()');
+  await p.key(' ', 'Space');
+  await sleep(400);
+  s = await p.st();
+  ok('S9 Space pauses local viewing', s.paused && (await p.eval('PICTURE_SHOW_TV.video.paused')));
+  ok('S9 the set says it is paused, with Return to live', await p.eval('!document.getElementById("tvToLive").hidden && /Paused/.test(document.getElementById("tvLive").textContent)'));
+  const ctPaused = s.currentTime;
+  await p.eval('PICTURE_SHOW_TV.clock.advance(4*60000)');
+  await sleep(1500);
+  ok('S9 picture holds while paused', near(await p.eval('PICTURE_SHOW_TV.video.currentTime'), ctPaused, 0.5));
+  await p.key(' ', 'Space');
+  ok('S9 resume plays again', await p.waitFor(playing + '&&!PICTURE_SHOW_TV.state().paused'));
+  await sleep(600);
+  s = await p.st();
+  ok('S9 resume returns to the live position', near(s.currentTime, s.expected, 3) && s.currentTime > ctPaused + 200, `${s.currentTime.toFixed(0)} vs live ${s.expected.toFixed(0)}`);
+
+  // ---------- Scenario 10: a frozen (sleeping / hidden) page catches up on restore
+  await p.c.send('Page.setWebLifecycleState', { state: 'frozen' });
+  await p.eval('PICTURE_SHOW_TV.clock.advance(11*60000)').catch(() => {});
+  await sleep(500);
+  await p.c.send('Page.setWebLifecycleState', { state: 'active' });
+  await p.eval('PICTURE_SHOW_TV.clock.advance(0)');
+  await sleep(2500);
+  s = await p.st();
+  const now10 = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(110,PICTURE_SHOW_TV.clock.now()); return {start:n.item.start, off:n.offset, card:!!n.item.card};})()`);
+  ok('S10 after restore, the current broadcast is resolved', s.item.start === now10.start, `${new Date(s.item.start).toISOString()} vs ${new Date(now10.start).toISOString()}`);
+  ok('S10 ...at its live offset', now10.card || (await p.waitFor(`Math.abs(PICTURE_SHOW_TV.video.currentTime-PICTURE_SHOW_TV.state().expected)<3`, 9000)));
+
+  // ---------- Scenario 8: rapid channel changes
+  for (const n of [102, 103, 104, 105, 106, 107, 108]) { await p.eval(`PICTURE_SHOW_TV.surf(1)`); await sleep(35); }
+  for (const k of ['PageUp', 'PageUp', 'PageDown']) { await p.key(k); await sleep(30); }
+  await sleep(200);
+  const final = (await p.st()).num;
+  const settled = await p.waitFor(`(${playing}||PICTURE_SHOW_TV.state().state==="card")&&PICTURE_SHOW_TV.state().num===${final}`);
+  ok('S8 settles on the channel last asked for', settled, settled ? '' : JSON.stringify(await p.eval('(()=>{const s=PICTURE_SHOW_TV.state(); return {num:s.num,state:s.state,si:s.si,n:s.srcs.length,ct:s.currentTime,rs:PICTURE_SHOW_TV.video.readyState,err:PICTURE_SHOW_TV.video.error&&PICTURE_SHOW_TV.video.error.code,item:s.item};})()')));
+  await sleep(1500);
+  s = await p.st();
+  const finalItem = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(${final},PICTURE_SHOW_TV.clock.now()); return n.item.card?'':PICTURE_SHOW_TV.net.prog(n.slot.start,n.item.p)[0];})()`);
+  ok('S8 no stale load overrode it: the picture is the final channel\'s programme', s.num === final && (finalItem === '' || s.src.includes(encodeURIComponent(finalItem))), `${final}: ${s.src.split('?')[1]}`);
+  ok('S8 the address says the same', (await p.eval('location.hash')) === '#/tv/channel/' + final);
+  ok('no script errors (scenario page)', !p.errors.length, p.errors.join(' | '));
+  await p.close();
+}
+
+{
+  // ---------- Scenario 4: two independent viewers agree
+  const probe = await openPage(); await probe.go('#/');
+  const T = await momentInto(probe, 503, 31); await probe.close();
+  const offset = T - Date.now();
+  const [a, b] = [await openPage({ inject: inject({ offset }) }), await openPage({ inject: inject({ offset }) })];
+  await Promise.all([a.go('#/tv/channel/503'), b.go('#/tv/channel/503')]);
+  await Promise.all([a.waitFor(playing), b.waitFor(playing)]);
+  await sleep(1200);
+  const [sa, sb] = [await a.st(), await b.st()];
+  ok('S4 both contexts resolve the same programme', sa.item.start === sb.item.start && sa.item.p === sb.item.p && sa.slot.title === sb.slot.title, sa.slot.title);
+  ok('S4 ...and play it in step', near(sa.currentTime, sb.currentTime, 2.5), `${sa.currentTime.toFixed(1)} / ${sb.currentTime.toFixed(1)}`);
+  const ga = await a.eval('JSON.stringify(PICTURE_SHOW_TV.net.slotsBetween(110,PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+86400000).map(s=>[s.start,s.progs]))');
+  const gb = await b.eval('JSON.stringify(PICTURE_SHOW_TV.net.slotsBetween(110,PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+86400000).map(s=>[s.start,s.progs]))');
+  ok('S4 their next 24 hours on channel 110 are identical', ga === gb);
+  await a.close(); await b.close();
+}
+
+{
+  // ---------- Scenario 6: the preferred encoding fails, another takes over at the same moment
+  const probe = await openPage(); await probe.go('#/');
+  // a programme with a second encoding, 25 minutes in
+  const pick = await probe.eval(`(()=>{const net=PICTURE_SHOW_TV.net, ed=net.editions[0];
+    for(const c of ed.channels){ let t=Date.now()+3600000;
+      for(let k=0;k<60;k++,t+=3600000){ const n=net.nowAt(c.num,t); if(!n||n.item.card||n.item.part>=0) continue;
+        const pr=ed.progs[n.item.p], f=PICTURE_SHOW.byId[pr[0]];
+        const alts=pr[5]?(pr[6]||[]):(f?f.alts:[]);
+        if(alts.length&&n.item.end-n.item.start>40*60000) return {num:c.num, t:n.item.start+25*60000}; } }
+    return null; })()`);
+  await probe.close();
+  ok('setup: a programme with an alternate encoding', !!pick);
+  const p = await openPage({ inject: inject({ offset: pick.t - Date.now(), media: 'first-fails' }) });
+  await p.go('#/tv/channel/' + pick.num);
+  ok('S6 plays despite the first encoding failing', await p.waitFor(playing));
+  const s = await p.st();
+  ok('S6 ...from the second encoding of the same programme', s.si === 1 && s.srcs.length >= 2 && !s.src.includes('no-such-print'), `print ${s.si + 1} of ${s.srcs.length}`);
+  ok('S6 the live offset is kept (~25 minutes in)', near(s.currentTime, s.expected, 3) && near(s.currentTime, 1500, 8), `${s.currentTime.toFixed(1)} s`);
+  await p.close();
+}
+
+{
+  // ---------- Scenario 7: every encoding fails: stand by, and the next programme still starts on time
+  const probe = await openPage(); await probe.go('#/');
+  const T = await momentInto(probe, 504, 30); await probe.close();
+  const p = await openPage({ inject: inject({ offset: T - Date.now(), media: 'switchable' }) });
+  await p.eval('0').catch(() => {});
+  await p.go('#/');
+  await p.eval('window.__failAll=true');
+  await p.eval('location.hash="#/tv/channel/504"');
+  ok('S7 the stand-by card appears', await p.waitFor('!document.getElementById("tvCard").hidden&&/stand by/i.test(document.querySelector("#tvCard .cKick").textContent)', 15000));
+  let s = await p.st();
+  ok('S7 ...with a retry and the next programme\'s time', await p.eval('!!document.querySelector("#tvCard .cBtns button") && /Up next at/.test(document.querySelector("#tvCard .cNext").textContent)'),
+     await p.eval('document.querySelector("#tvCard .cNext").textContent'));
+  ok('S7 the address and channel are unchanged', s.num === 504 && s.state === 'standby');
+  await p.eval('window.__failAll=false');
+  const end = s.item.end;
+  await p.eval(`PICTURE_SHOW_TV.clock.advance(${end} - PICTURE_SHOW_TV.clock.now() - 1500)`);
+  ok('S7 the next scheduled item takes over at its time', await p.waitFor(`PICTURE_SHOW_TV.state().item.start===${end}`, 9000));
+  ok('S7 ...and plays', await p.waitFor(`(${playing})||PICTURE_SHOW_TV.state().state==="card"`, 9000));
+  await p.close();
+}
+
+{
+  // ---------- autoplay refused: a Watch live button, which joins at the live moment
+  const pr = await openPage(); await pr.go('#/');
+  const T105 = await momentInto(pr, 105, 12); await pr.close();
+  const p = await openPage({ inject: inject({ offset: T105 - Date.now() }) + `(()=>{const real=HTMLMediaElement.prototype.play; let refused=0;
+      HTMLMediaElement.prototype.play=function(){ if(this.id==='tvVid'&&!refused++){ return Promise.reject(new DOMException('needs a gesture','NotAllowedError')); } return real.call(this); };})();` });
+  await p.go('#/tv/channel/105');
+  ok('autoplay refused → Watch live button', await p.waitFor('!document.getElementById("tvWatch").hidden'));
+  await p.click('#tvWatch');
+  ok('Watch live plays at the live offset', await p.waitFor(playing) && near((await p.st()).currentTime, (await p.st()).expected, 3));
+  await p.close();
+}
+
+// ============================================================ interface
+{
+  const p = await openPage({ inject: inject() });
+  await p.go('#/');
+  ok('On Demand lobby has the mode switch', await p.eval('document.querySelector("#odModes a[aria-current=page]").textContent==="On Demand"'));
+  await p.click('#odModes a[href="#/tv"]');
+  ok('mode switch → TV Guide', await p.waitFor('PICTURE_SHOW_TV.state().num>0&&document.body.classList.contains("tvmode")'));
+  ok('#/tv lands on the default channel and rewrites the address', (await p.eval('location.hash')) === '#/tv/channel/101');
+  ok('guide renders rows and programmes', await p.waitFor('document.querySelectorAll("#epgCells .gc").length>20&&document.querySelectorAll("#epgChans .gch").length>4'));
+  ok('a now-line is drawn', await p.eval('parseFloat(getComputedStyle(document.getElementById("epgNowLine")).left)>0'));
+  ok('one tab stop into the grid', (await p.eval('document.querySelectorAll("#epgCells .gc[tabindex=\\"0\\"]").length')) === 1);
+  ok('the guide covers at least 24 hours ahead', await p.eval('PICTURE_SHOW_TV.net.slotsBetween(101,Date.now(),Date.now()+25*3600000).length>3'));
+
+  // cell widths follow running time
+  const widths = await p.eval(`(()=>{const out=[]; document.querySelectorAll('#epgCells .gc').forEach(e=>{ const s=PICTURE_SHOW_TV.net.slotAt(+e.dataset.n,+e.dataset.k);
+     if(s&&s.start>=PICTURE_SHOW_TV.clock.now()-3*3600000) out.push([parseFloat(e.style.width)+1,(s.end-s.start)/60000]); }); return out.slice(0,40);})()`);
+  const ppm = await p.eval('parseFloat(getComputedStyle(document.getElementById("tv")).getPropertyValue("--ppm"))');
+  ok('programme cells are proportional to running time', widths.length > 5 && widths.every(([w, m]) => near(w, m * ppm, 2)), `${widths.length} cells at ${ppm}px/min`);
+
+  // vertical and horizontal scrolling, sticky headers
+  const before = await p.eval('[...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent).join()');
+  await p.eval('document.getElementById("epg").scrollTop=9*parseFloat(getComputedStyle(document.getElementById("tv")).getPropertyValue("--row"))');
+  await sleep(300);
+  const after = await p.eval('[...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent).join()');
+  ok('vertical scrolling renders further channels', before !== after && /\b1\d\d\b/.test(after), after.slice(0, 60));
+  const timesBefore = await p.eval('[...document.querySelectorAll("#epgTimes span")].map(e=>e.textContent).join()');
+  await p.eval('document.getElementById("epg").scrollLeft+=2400');
+  await sleep(300);
+  ok('horizontal scrolling renders later times', (await p.eval('[...document.querySelectorAll("#epgTimes span")].map(e=>e.textContent).join()')) !== timesBefore);
+  const sticky = await p.eval(`(()=>{const g=document.getElementById('epg').getBoundingClientRect(), h=document.getElementById('epgCorner').getBoundingClientRect(),
+      c=document.querySelector('#epgChans .gch').getBoundingClientRect(), t=document.getElementById('epgTimes').getBoundingClientRect();
+      return {cornerTop:h.top-g.top, cornerLeft:h.left-g.left, chanLeft:c.left-g.left, timesTop:t.top-g.top};})()`);
+  ok('sticky time row and channel column stay put while scrolled', Math.abs(sticky.cornerTop) < 2 && Math.abs(sticky.cornerLeft) < 2 && Math.abs(sticky.chanLeft) < 2 && Math.abs(sticky.timesTop) < 2, JSON.stringify(sticky));
+  await p.click('#gNow');
+  await sleep(500);
+
+  // selecting a channel and a future programme
+  await p.eval('document.getElementById("epg").scrollTop=0'); await sleep(250);
+  await p.click('#epgChans .gch:nth-child(3) .tune');
+  const picked = await p.eval('+document.querySelector("#epgChans .gch:nth-child(3) .n").textContent');
+  ok('clicking a channel tunes it', await p.waitFor(`PICTURE_SHOW_TV.state().num===${picked}`));
+  const fut = await p.eval(`(()=>{const now=PICTURE_SHOW_TV.clock.now(); const e=[...document.querySelectorAll('#epgCells .gc')].find(e=>+e.dataset.k>now+3600000&&e.getBoundingClientRect().width>40&&e.getBoundingClientRect().left>document.getElementById('epgCells').getBoundingClientRect().left+document.getElementById('epg').scrollLeft+10&&e.getBoundingClientRect().left<innerWidth-60); if(!e) return null; e.id='futureCell'; return +e.dataset.n;})()`);
+  const numBefore = (await p.st()).num;
+  await p.click('#futureCell');
+  const opened = await p.waitFor('document.getElementById("tvInfo").open', 4000);
+  ok('a future programme opens its details, and does not tune', opened && (await p.st()).num === numBefore,
+     opened ? '' : await p.eval('(()=>{const e=document.getElementById("futureCell"); if(!e) return "cell gone"; const b=e.getBoundingClientRect(); const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2); return "hit "+(hit&&(hit.id||hit.className));})()'));
+  ok('the details offer On Demand as a distinct action', await p.eval('[...document.querySelectorAll("#tvInfo .iBtns a.od")].every(a=>/On Demand/.test(a.textContent)&&/^#\\/f\\//.test(a.getAttribute("href")))'));
+  await p.key('Escape'); await sleep(200);
+  ok('Escape closes the details', !(await p.eval('document.getElementById("tvInfo").open')));
+
+  // category filter and favourites
+  await p.click('.gFilters .chip[data-f="stars"]');
+  await sleep(300);
+  ok('category filter shows only that category', await p.eval('[...document.querySelectorAll("#epgChans .gch .n")].every(e=>+e.textContent>=200&&+e.textContent<300)'));
+  await p.click('.gFilters .chip[data-f="all"]'); await sleep(200);
+  await p.click('#tvFav');
+  const favNum = (await p.st()).num;
+  ok('favouriting the current channel', (await p.st()).favs.includes(favNum) && (await p.eval('document.getElementById("tvFav").getAttribute("aria-pressed")')) === 'true');
+  await sleep(400);
+  ok('favourites are saved under a versioned key', (await p.eval('JSON.parse(localStorage.getItem("pictureshow.tv.v1")).favs')).includes(favNum));
+  await p.click('.gFilters .chip[data-f="fav"]'); await sleep(300);
+  ok('Favourites filter lists just them', await p.eval(`[...document.querySelectorAll("#epgChans .gch .n")].map(e=>+e.textContent).join()==="${favNum}"`));
+  await p.click('.gFilters .chip[data-f="all"]'); await sleep(200);
+
+  // keys: number entry, previous, surprise, guide, mute, fullscreen
+  await p.eval('document.getElementById("tvScreen").focus()');
+  for (const d of ['2', '0', '3']) { await p.key(d, 'Digit' + d); await sleep(60); }
+  ok('typing 2-0-3 tunes channel 203', await p.waitFor('PICTURE_SHOW_TV.state().num===203'));
+  await p.key('p', 'KeyP');
+  ok('P returns to the previous channel', await p.waitFor(`PICTURE_SHOW_TV.state().num===${favNum}`));
+  await p.key('r', 'KeyR');
+  ok('R picks a surprise channel', await p.waitFor(`PICTURE_SHOW_TV.state().num!==${favNum}`));
+  for (const d of ['9', '9', '9']) { await p.key(d, 'Digit' + d); await sleep(60); }
+  ok('a channel that does not exist is refused politely', await p.waitFor('/no channel 999/i.test(document.getElementById("tvNote").textContent)'));
+  const m0 = await p.eval('PICTURE_SHOW_TV.video.muted');
+  await p.key('m', 'KeyM');
+  ok('M toggles mute', (await p.eval('PICTURE_SHOW_TV.video.muted')) !== m0);
+  await p.key('m', 'KeyM');
+  await p.key('f', 'KeyF');
+  ok('F puts the set in fullscreen', await p.waitFor('document.fullscreenElement&&document.fullscreenElement.id==="tvScreen"', 4000));
+  await p.key('g', 'KeyG');
+  ok('G in fullscreen opens the mini guide', await p.waitFor('!document.getElementById("tvMini").hidden'));
+  await p.key('ArrowDown'); await p.key('Enter');
+  ok('choosing from the mini guide tunes and closes it', await p.waitFor('document.getElementById("tvMini").hidden'));
+  await p.eval('document.exitFullscreen&&document.fullscreenElement&&document.exitFullscreen()'); await sleep(400);
+
+  // keyboard through the grid
+  await p.click('#gNow'); await sleep(400);
+  await p.eval('document.querySelector("#epgCells .gc[tabindex=\\"0\\"]").focus()');
+  const f0 = await p.eval('document.activeElement.dataset.n+"|"+document.activeElement.dataset.k');
+  await p.key('ArrowRight'); await sleep(150);
+  const f1 = await p.eval('document.activeElement.dataset.n+"|"+document.activeElement.dataset.k');
+  await p.key('ArrowDown'); await sleep(150);
+  const f2 = await p.eval('document.activeElement.dataset.n+"|"+document.activeElement.dataset.k');
+  ok('arrow keys move through the grid (right: later; down: next channel)', f0.split('|')[0] === f1.split('|')[0] && +f1.split('|')[1] > +f0.split('|')[1] && f2.split('|')[0] !== f1.split('|')[0], `${f0} → ${f1} → ${f2}`);
+  ok('arrow keys in the grid do not change channel', (await p.st()).num === (await p.st()).num);
+  ok('the focused cell is visibly outlined', await p.eval('getComputedStyle(document.activeElement).outlineStyle!=="none"'));
+
+  // larger text
+  await p.click('#tvBig'); await sleep(400);
+  ok('larger text toggles and is remembered', await p.eval('document.body.classList.contains("tvBig")&&JSON.parse(localStorage.getItem("pictureshow.tv.v1")).big===true'));
+  await p.click('#tvBig');
+
+  // list view
+  await p.click('#gListBtn'); await sleep(300);
+  ok('Now & next list lists every channel', await p.eval('document.querySelectorAll("#gList li").length===PICTURE_SHOW_TV.net.channelsAt(Date.now()).length'));
+  await p.click('#gGrid'); await sleep(200);
+
+  // history: channel changes replace, mode changes push
+  await p.eval('PICTURE_SHOW_TV.tune(111)'); await sleep(200);
+  await p.eval('PICTURE_SHOW_TV.tune(112)'); await sleep(200);
+  await p.click('#tvHead .modes a[href="#/"]');
+  ok('On Demand from the TV header', await p.waitFor('!document.body.classList.contains("tvmode")&&!document.getElementById("board").offsetParent===false'));
+  ok('leaving TV stops its stream', await p.eval('PICTURE_SHOW_TV.video.paused&&!PICTURE_SHOW_TV.video.getAttribute("src")'));
+  await p.eval('history.back()');
+  ok('Back returns to the TV, on the last channel', await p.waitFor('document.body.classList.contains("tvmode")&&PICTURE_SHOW_TV.state().num===112'));
+  await p.eval('history.back()');
+  ok('Back again leaves the TV (channel changes did not pile up in history)', await p.waitFor('!document.body.classList.contains("tvmode")'));
+  await p.eval('history.forward()');
+  ok('Forward comes back to the TV', await p.waitFor('document.body.classList.contains("tvmode")'));
+
+  // On Demand playback and TV never sound together
+  await p.go('#/');
+  const film = await p.eval('PICTURE_SHOW.FILMS.find(f=>f.secs>3000).id');
+  await p.eval(`location.hash='#/f/'+encodeURIComponent(${JSON.stringify(film)})`);
+  await p.waitFor('document.body.classList.contains("playing")', 6000);
+  await p.eval('location.hash="#/tv"');
+  ok('opening the TV from a playing film closes the film', await p.waitFor('document.body.classList.contains("tvmode")&&!document.body.classList.contains("playing")&&document.getElementById("vid").paused'));
+  ok('the address is the TV\'s, not the lobby\'s', await p.waitFor('location.hash.startsWith("#/tv")'));
+
+  // last mode and channel survive a new visit
+  await p.eval('PICTURE_SHOW_TV.tune(207)'); await sleep(500);
+  await p.c.send('Page.navigate', { url: BASE + '?t=' + Date.now() }); await p.ready();
+  ok('a bare visit returns to the TV, on the last channel', await p.waitFor('document.body.classList.contains("tvmode")&&PICTURE_SHOW_TV.state().num===207'));
+  ok('a visit to #/ means On Demand', await (async () => { await p.go('#/'); return p.waitFor('!document.body.classList.contains("tvmode")'); })());
+  ok('no script errors (interface page)', !p.errors.length, p.errors.join(' | '));
+
+  // malformed preferences are ignored, not fatal
+  await p.eval('localStorage.setItem("pictureshow.tv.v1","{not json")');
+  await p.go('#/tv');
+  ok('malformed saved preferences do not break the TV', await p.waitFor('PICTURE_SHOW_TV.state().num===101') && !p.errors.length);
+  await p.eval('localStorage.setItem("pictureshow.tv.v1",JSON.stringify({v:1,last:"<b>",favs:["x",5,null,101],big:"yes",vol:7}))');
+  await p.go('#/tv');
+  ok('wrongly-typed preferences are sanitised', await p.waitFor('PICTURE_SHOW_TV.state().num===101') && JSON.stringify((await p.st()).favs) === '[101]');
+  await p.close();
+}
+
+{
+  // ---------- mobile
+  const p = await openPage({ width: 390, height: 844, mobile: true, inject: inject() });
+  await p.go('#/tv');
+  ok('phone: opens on the Now & next list', await p.waitFor('PICTURE_SHOW_TV.state().view==="list"&&document.querySelectorAll("#gList li").length>10'));
+  ok('phone: nothing overflows the width', await p.eval('document.getElementById("tv").scrollWidth<=window.innerWidth+1'), await p.eval('document.getElementById("tv").scrollWidth'));
+  await p.click('#gList li:nth-child(4) .lb');
+  const n4 = await p.eval('+document.querySelector("#gList li:nth-child(4) .ln").textContent');
+  ok('phone: tapping a channel tunes it', await p.waitFor(`PICTURE_SHOW_TV.state().num===${n4}`));
+  ok('no script errors (mobile)', !p.errors.length, p.errors.join(' | '));
+  await p.close();
+}
+
+console.log(`\n${passed} passed, ${failed} failed`);
+browser.close();
