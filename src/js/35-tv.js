@@ -17,16 +17,21 @@ var TV=(function(){
   var tvRoot=$('#tv');
 
   /* ---------- preferences (versioned; anything malformed is ignored) ---------- */
+  /* A channel that changed number keeps its old one as an alias (the
+     performer and director channels moved from the 200s to the 900s when
+     series channels arrived); favourites, links and typed numbers follow it. */
+  var ALIAS=M.aliases||{};
+  function canon(n){ n=+n; for(var i=0;i<5&&ALIAS[n];i++) n=+ALIAS[n]; return n; }
   var PK='pictureshow.tv.v1';
   var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all'};
   (function(){
     try{
       var j=JSON.parse(localStorage.getItem(PK)||'null');
       if(!j||typeof j!=='object'||j.v!==1) return;
-      var chNum=function(n){ return typeof n==='number'&&n%1===0&&n>=100&&n<=899; };
-      if(chNum(j.last)) prefs.last=j.last;
-      if(chNum(j.prev)) prefs.prev=j.prev;
-      if(Array.isArray(j.favs)) prefs.favs=j.favs.filter(function(n,i,a){ return typeof n==='number'&&n%1===0&&n>=100&&n<=899&&a.indexOf(n)===i; }).slice(0,200);
+      var chNum=function(n){ return typeof n==='number'&&n%1===0&&n>=100&&n<=9999; };
+      if(chNum(j.last)) prefs.last=canon(j.last);
+      if(chNum(j.prev)) prefs.prev=canon(j.prev);
+      if(Array.isArray(j.favs)) prefs.favs=j.favs.filter(chNum).map(canon).filter(function(n,i,a){ return a.indexOf(n)===i; }).slice(0,500);
       if(j.mode==='tv'||j.mode==='od') prefs.mode=j.mode;
       if(j.view==='grid'||j.view==='list') prefs.view=j.view;
       prefs.big=j.big===true;
@@ -87,9 +92,16 @@ var TV=(function(){
   function mins(ms){ return spoken(Math.round(ms/1000)); }
 
   /* ---------- channels and programmes ---------- */
-  function chans(){ return net.channelsAt(clock.now()).slice().sort(function(a,b){ return a.num-b.num; }); }
-  function chan(num){ return num?net.channel(+num,clock.now()):null; }
-  function isFav(num){ return prefs.favs.indexOf(num)>=0; }
+  /* the line-up in number order, sorted once per edition */
+  var chSorted=null, chFor=null;
+  function chans(){
+    var l=net.channelsAt(clock.now());
+    if(l!==chFor){ chFor=l; chSorted=l.slice().sort(function(a,b){ return a.num-b.num; }); hayCache={}; }
+    return chSorted.slice();
+  }
+  var hayCache={};
+  function chan(num){ return num?net.channel(canon(num),clock.now()):null; }
+  function isFav(num){ return prefs.favs.indexOf(canon(num))>=0; }
   function logo(c){
     var s=el('span','tvl '+((c.logo&&c.logo.shape)||'rect'),(c.logo&&c.logo.mark)||String(c.num));
     s.style.setProperty('--c',c.color||'#c9a227');
@@ -101,7 +113,7 @@ var TV=(function(){
     return net.editionAt(slot.start);
   }
   function prog(slot,p){ return edOf(slot).progs[p]; }
-  /* [id, secs, title, year, tags, file, alts, parts, chapter, series] */
+  /* [id, secs, title, year, tags, file, alts, parts, chapter or episode, series, season (-1: none)] */
   function slotLabel(s){
     if(s.series&&s.ep) return s.series+' — '+s.title;
     return s.title;
@@ -110,6 +122,8 @@ var TV=(function(){
     var bits=[];
     if(s.kind==='program'&&s.progs.length){
       var pr=prog(s,s.progs[0]);
+      if(pr[10]!=null&&pr[10]>=0&&pr[8]&&!/^S\d+ E\d+/.test(pr[2])) bits.push('S'+pr[10]+' E'+pr[8]);
+      else if(pr[9]&&pr[8]&&!/^(?:Episode|Chapter) \d+/.test(pr[2])) bits.push((s.ep&&pr[10]==null?'Chapter ':'Episode ')+pr[8]);
       if(pr[3]) bits.push(String(pr[3]));
       bits.push(spoken(pr[1]));
       if(pr[7]&&pr[7].length>1) bits.push('in '+pr[7].length+' parts');
@@ -176,6 +190,7 @@ var TV=(function(){
       if(num&&!opt.quiet) note('Channel '+num+' is not on the air. Here is channel '+(chan(prefs.last)||chans()[0]).num+'.');
       c=chan(prefs.last)||chans()[0];
     }
+    else if(+num!==c.num&&canon(num)===c.num&&!opt.quiet) note('Channel '+num+' is now channel '+c.num+'.');
     if(S.num&&S.num!==c.num){ S.prev=S.num; prefs.prev=S.num; }
     S.num=c.num; prefs.last=c.num; savePrefs();
     if(!opt.noHash) replaceHash('#/tv/channel/'+c.num);
@@ -442,11 +457,14 @@ var TV=(function(){
 
   /* ---------- typing a channel number ---------- */
   var entry='';
+  /* Up to four digits. Three tune at once unless a four-digit channel starts
+     with them (series channels are numbered from 1001). */
+  function longer(e){ var n=+e*10; return chans().some(function(c){ return c.num>=n&&c.num<n+10; }); }
   function digit(d){
-    entry=(entry+d).slice(-3);
-    entryEl.textContent=(entry+'___').slice(0,3).split('').join(' ');
+    entry=(entry+d).slice(-4);
+    entryEl.textContent=entry.length>3?entry.split('').join(' '):(entry+'___').slice(0,3).split('').join(' ');
     entryEl.classList.add('show');
-    if(entry.length===3) commitEntry(); else later('entry',commitEntry,1700);
+    if(entry.length===4||(entry.length===3&&!longer(entry))) commitEntry(); else later('entry',commitEntry,1700);
   }
   function commitEntry(){
     clearTimeout(S.timers.entry);
@@ -457,7 +475,7 @@ var TV=(function(){
 
   /* ---------- surfing ---------- */
   function surfList(){
-    var l=filteredChans();
+    var l=byFilter();
     return l.length?l:chans();
   }
   function surf(dir){
@@ -515,21 +533,31 @@ var TV=(function(){
   function openMini(){
     miniList.textContent='';
     var l=surfList(), now=clock.now();
+    /* what each channel is showing is worked out as its row comes into view */
+    if(miniIO) miniIO.disconnect();
     l.forEach(function(c,i){
-      var n=net.nowAt(c.num,now);
       var li=el('li'); li.id='tvm'+c.num; li.setAttribute('role','option');
       li.style.setProperty('--c',c.color);
       if(c.num===S.num){ li.classList.add('on'); miniSel=i; }
       li.appendChild(el('span','mn',String(c.num)));
       li.appendChild(el('span','mc',c.name));
-      li.appendChild(el('span','mp',n?slotLabel(n.slot)+' · until '+tf(n.slot.end):''));
+      li.appendChild(el('span','mp',''));
       li.addEventListener('click',function(){ closeMini(); tune(c.num); });
       miniList.appendChild(li);
+      if(miniIO) miniIO.observe(li); else miniFill(li,now);
     });
     miniEl.hidden=false;
     miniMove(0);
     miniList.setAttribute('tabindex','0'); miniList.focus();
   }
+  function miniFill(li,now){
+    var mp=li.querySelector('.mp'); if(!mp||mp.dataset.done) return;
+    var n=net.nowAt(+li.id.slice(3),now||clock.now());
+    mp.textContent=n?slotLabel(n.slot)+' · until '+tf(n.slot.end):''; mp.dataset.done='1';
+  }
+  var miniIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ miniFill(e.target); miniIO.unobserve(e.target); } });
+  },{root:null,rootMargin:'200px 0px'}):null;
   function miniMove(d){
     var items=miniList.children; if(!items.length) return;
     miniSel=(miniSel+d+items.length)%items.length;
@@ -698,22 +726,43 @@ var TV=(function(){
   var G={start:0,end:0,ppm:4,row:64,chw:212,rows:[],chEls:{},cellEls:{},timeEls:{},raf:0,last:0};
   var filter=prefs.filter, view=prefs.view||(window.innerWidth<720?'list':'grid');
 
-  function filteredChans(){
+  /* The category chips narrow the list; the search box narrows it further, on
+     a channel's number, name, description, category and series, and on what
+     it is showing now. Surfing follows the chips, not the search. */
+  var query='';
+  function catLabel(id){ var k=(M.categories||[]).filter(function(x){ return x.id===id; })[0]; return k?k.label:''; }
+  function byFilter(){
     var l=chans();
     if(filter==='fav') return l.filter(function(c){ return isFav(c.num); });
     if(filter&&filter!=='all') return l.filter(function(c){ return c.cat===filter; });
     return l;
   }
+  function fold(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and '); }
+  function matchesQuery(c,words,now){
+    var hay=hayCache[c.num]||(hayCache[c.num]=fold([c.num,c.name,c.short,c.desc,catLabel(c.cat),c.type,c.series&&c.series.kind].join(' ')));
+    var rest=words.filter(function(w){ return hay.indexOf(w)<0; });
+    if(!rest.length) return true;
+    var n=net.nowAt(c.num,now); if(!n) return false;
+    var on=fold(slotLabel(n.slot)+' '+n.slot.progs.map(function(p){ var pr=prog(n.slot,p); return pr[2]+' '+(pr[9]||''); }).join(' '));
+    return rest.every(function(w){ return on.indexOf(w)>=0; });
+  }
+  function filteredChans(){
+    var l=byFilter(), words=fold(query).split(/[^a-z0-9]+/).filter(Boolean), now=clock.now();
+    if(!words.length) return l;
+    /* a bare number is a channel number (or the start of one) */
+    if(words.length===1&&/^\d+$/.test(words[0])) return l.filter(function(c){ return String(c.num).indexOf(words[0])===0||String(canon(+words[0]))===String(c.num); });
+    return l.filter(function(c){ return matchesQuery(c,words,now); });
+  }
   function buildFilters(){
     var box=$('.gFilters'); box.textContent='';
-    var cats=[{id:'all',label:'All channels'},{id:'fav',label:'★ Favorites'}].concat((M.categories||[]).filter(function(k){
-      return chans().some(function(c){ return c.cat===k.id; });
-    }));
+    var all=chans(), per={};
+    all.forEach(function(c){ per[c.cat]=(per[c.cat]||0)+1; });
+    var cats=[{id:'all',label:'All channels'},{id:'fav',label:'★ Favorites'}].concat((M.categories||[]).filter(function(k){ return per[k.id]; }));
     cats.forEach(function(k){
       var b=el('button','chip');
       b.type='button'; b.dataset.f=k.id;
       b.appendChild(el('span','n',k.label));
-      var n=k.id==='all'?chans().length:k.id==='fav'?prefs.favs.filter(function(x){ return chan(x); }).length:chans().filter(function(c){ return c.cat===k.id; }).length;
+      var n=k.id==='all'?all.length:k.id==='fav'?prefs.favs.filter(function(x){ return chan(x); }).length:per[k.id];
       b.appendChild(el('span','q',String(n)));
       b.setAttribute('aria-pressed',filter===k.id?'true':'false');
       b.addEventListener('click',function(){ filter=k.id; prefs.filter=filter; savePrefs(); applyFilter(); });
@@ -724,9 +773,22 @@ var TV=(function(){
     if(filter!=='all'&&filter!=='fav'&&!(M.categories||[]).some(function(k){ return k.id===filter; })) filter='all';
     buildFilters();
     G.rows=filteredChans();
-    gEmpty.hidden=!(filter==='fav'&&!G.rows.length);
+    gEmpty.hidden=!(filter==='fav'&&!query&&!G.rows.length);
+    $('#gNone').hidden=!(query&&!G.rows.length);
+    $('#gCount').textContent=query?G.rows.length+(G.rows.length===1?' channel matches':' channels match')+' “'+query+'”.':'';
+    listShown=LIST_STEP;
     clearGrid(); layout(); renderGuide(); renderList();
   }
+  var qT=null;
+  $('#gQ').addEventListener('input',function(){
+    var v=this.value.trim().slice(0,80);
+    clearTimeout(qT); qT=setTimeout(function(){ if(v!==query){ query=v; applyFilter(); epg.scrollTop=0; } },140);
+  });
+  $('#gQ').addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&this.value){ ev.preventDefault(); ev.stopPropagation(); this.value=''; query=''; applyFilter(); }
+    else if(ev.key==='Enter'&&G.rows.length===1){ ev.preventDefault(); tune(G.rows[0].num); scrollToSet(); }
+  });
+  $('#gClear').addEventListener('click',function(){ $('#gQ').value=''; query=''; applyFilter(); $('#gQ').focus(); });
   function refreshFavMarks(){
     buildFilters();
     Array.prototype.forEach.call(document.querySelectorAll('#tv .gfav'),function(b){
@@ -957,12 +1019,136 @@ var TV=(function(){
     if(handled){ ev.preventDefault(); ev.stopPropagation(); }
   });
 
+  /* ================= the series directory =================
+     Every series the catalogue holds with three or more episodes, whether or
+     not it is on the air: tv-directory.json, fetched the first time the
+     directory opens. A series with a channel tunes; any other says why it is
+     not broadcast and opens On Demand. The list draws only the rows in view. */
+  var dirEl=$('#tvDir'), dirList=dirEl.querySelector('.dList'), dirIn=dirEl.querySelector('.dIn');
+  var D={data:null,reasons:[],rows:[],shown:[],f:'all',q:'',loading:null,row:58};
+  var DIR_LABEL={on:'On the air',held:'Held back',few:'Too few episodes cleared',review:'Requires review',
+    restricted:'Restricted',evidence:'Not cleared for broadcast',none:'No playable episodes'};
+  function dirKey(n){ return fold(n).replace(/^["'“‘(\[¡¿.\s-]+/,'').replace(/^(?:the|a|an)\s+/,''); }
+  function dirStatus(r){
+    var why=D.reasons[r[6]]||'';
+    if(r[3]==='on') return 'On the air · channel '+r[4];
+    if(r[3]==='evidence') return 'Not on the air: no permission on record'+(why?'; '+why:'');
+    if(r[3]==='held') return 'Not on the air: '+why;
+    return DIR_LABEL[r[3]]+(why?': '+why:'');
+  }
+  function loadDir(){
+    if(D.loading) return D.loading;
+    var url=(TEST&&TEST.directory)||'tv-directory.json';
+    D.loading=fetch(url,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){
+      if(!j||!Array.isArray(j.series)) throw new Error('not a directory');
+      D.reasons=j.reasons||[];
+      D.data=j.series.map(function(r){ r.k=dirKey(r[0]); r.f=fold(r[0]); return r; })
+        .sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:0; });
+      return D.data;
+    });
+    D.loading.catch(function(){ D.loading=null; });
+    return D.loading;
+  }
+  function dirFilters(){
+    var box=dirEl.querySelector('.dF'); box.textContent='';
+    var on=D.data.filter(function(r){ return r[3]==='on'; }).length;
+    [{id:'all',label:'All series',n:D.data.length},{id:'on',label:'On the air',n:on},{id:'off',label:'Not on the air',n:D.data.length-on},
+     {id:'fav',label:'★ Favorite channels',n:D.data.filter(function(r){ return r[3]==='on'&&isFav(r[4]); }).length}].forEach(function(k){
+      var b=el('button','chip'); b.type='button';
+      b.appendChild(el('span','n',k.label)); b.appendChild(el('span','q',k.n.toLocaleString()));
+      b.setAttribute('aria-pressed',D.f===k.id?'true':'false');
+      b.addEventListener('click',function(){ D.f=k.id; dirApply(); });
+      box.appendChild(b);
+    });
+  }
+  function dirApply(){
+    var words=fold(D.q).split(/[^a-z0-9]+/).filter(Boolean);
+    D.rows=D.data.filter(function(r){
+      if(D.f==='on'&&r[3]!=='on') return false;
+      if(D.f==='off'&&r[3]==='on') return false;
+      if(D.f==='fav'&&!(r[3]==='on'&&isFav(r[4]))) return false;
+      return words.every(function(w){ return r.f.indexOf(w)>=0||(r[4]&&String(r[4])===w); });
+    });
+    dirFilters();
+    var az=dirEl.querySelector('.dAZ'); az.textContent='';
+    var first={};
+    D.rows.forEach(function(r,i){ var c=r.k.charAt(0); c=/[a-z]/.test(c)?c:'#'; if(!(c in first)) first[c]=i; });
+    '#abcdefghijklmnopqrstuvwxyz'.split('').forEach(function(c){
+      var b=el('button','az',c.toUpperCase()); b.type='button';
+      if(!(c in first)){ b.disabled=true; } else b.addEventListener('click',function(){ dirList.scrollTop=first[c]*D.row; dirRender(); });
+      b.setAttribute('aria-label',c==='#'?'Series that start with a number or symbol':'Series starting with '+c.toUpperCase());
+      az.appendChild(b);
+    });
+    dirEl.querySelector('.dCount').textContent=D.rows.length.toLocaleString()+(D.rows.length===1?' series':' series')+
+      (D.q?' match “'+D.q+'”':'')+'.';
+    dirIn.style.height=(D.rows.length*D.row)+'px';
+    dirList.scrollTop=0; dirIn.textContent=''; D.shown={};
+    dirRender();
+  }
+  function dirRow(r){
+    var d=el('div','dRow'+(r[3]==='on'?' on':'')); d.setAttribute('role','listitem');
+    var t=el('div','dT');
+    t.appendChild(el('span','dN',r[0]));
+    t.appendChild(el('span','dM',r[1].toLocaleString()+' episode'+(r[1]===1?'':'s')+(r[2]?' · from '+r[2]:'')));
+    t.appendChild(el('span','dS',dirStatus(r)));
+    d.appendChild(t);
+    var b=el('div','dB');
+    if(r[3]==='on'){
+      var tb=el('button','btn primary','▶ '+r[4]); tb.type='button';
+      tb.setAttribute('aria-label','Tune to channel '+r[4]+', '+r[0]);
+      tb.addEventListener('click',function(){ dirEl.close(); tune(r[4]); scrollToSet(); });
+      var fv=el('button','fav',isFav(r[4])?'★':'☆'); fv.type='button';
+      fv.setAttribute('aria-pressed',isFav(r[4])?'true':'false');
+      fv.setAttribute('aria-label',(isFav(r[4])?'Remove ':'Add ')+r[0]+(isFav(r[4])?' from favorites':' to favorites'));
+      fv.addEventListener('click',function(){ toggleFav(r[4]); fv.textContent=isFav(r[4])?'★':'☆'; fv.setAttribute('aria-pressed',isFav(r[4])?'true':'false'); });
+      b.appendChild(tb); b.appendChild(fv);
+    }
+    if(r[5]){
+      var a=el('a','btn','On Demand'); a.href='#/f/'+encodeURIComponent(r[5]);
+      a.setAttribute('aria-label','Watch '+r[0]+' On Demand');
+      a.addEventListener('click',function(){ dirEl.close(); });
+      b.appendChild(a);
+    }
+    d.appendChild(b);
+    return d;
+  }
+  function dirRender(){
+    if(!dirEl.open||!D.rows) return;
+    var y=dirList.scrollTop, h=dirList.clientHeight||400;
+    var a=Math.max(0,Math.floor(y/D.row)-6), b=Math.min(D.rows.length,Math.ceil((y+h)/D.row)+6), keep={};
+    for(var i=a;i<b;i++){
+      keep[i]=1;
+      if(!D.shown[i]){ var d=dirRow(D.rows[i]); d.style.top=(i*D.row)+'px'; dirIn.appendChild(d); D.shown[i]=d; }
+    }
+    for(var k in D.shown) if(!keep[k]&&!D.shown[k].contains(document.activeElement)){ D.shown[k].remove(); delete D.shown[k]; }
+  }
+  dirList.addEventListener('scroll',function(){ requestAnimationFrame(dirRender); },{passive:true});
+  function openDir(q){
+    if(typeof dirEl.showModal==='function'){ if(!dirEl.open) dirEl.showModal(); } else dirEl.setAttribute('open','');
+    var dq=$('#dQ'); if(q!=null){ dq.value=q; D.q=q; }
+    dirEl.querySelector('.dCount').textContent='Loading the series directory…';
+    loadDir().then(function(){ dirApply(); dq.focus(); },function(){
+      dirEl.querySelector('.dCount').textContent='The series directory could not be loaded. Check the connection and try again.';
+    });
+  }
+  var dqT=null;
+  $('#dQ').addEventListener('input',function(){ var v=this.value.trim().slice(0,80); clearTimeout(dqT); dqT=setTimeout(function(){ D.q=v; if(D.data) dirApply(); },120); });
+  $('#gSeries').addEventListener('click',function(){ openDir($('#gQ').value.trim()||null); });
+  $('#gNoneDir').addEventListener('click',function(){ openDir($('#gQ').value.trim()); });
+
   /* ---------- now & next list ---------- */
+  /* With thousands of channels the list grows as it is scrolled: a batch at a
+     time, the next one when its end comes into view. */
+  var LIST_STEP=80, listShown=LIST_STEP, listMore=null;
+  var listIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    if(es.some(function(e){ return e.isIntersecting; })&&listShown<G.rows.length){ listShown+=LIST_STEP; renderList(); }
+  },{rootMargin:'600px 0px'}):null;
   function renderList(){
     if(!visible||view!=='list') return;
     var now=clock.now(), act=document.activeElement, actId=act&&act.dataset&&act.dataset.lid;
     gList.textContent='';
-    G.rows.forEach(function(c){
+    var si=rowOf(S.num); if(si>=listShown) listShown=Math.ceil((si+1)/LIST_STEP)*LIST_STEP;
+    G.rows.slice(0,listIO?listShown:G.rows.length).forEach(function(c){
       var n=net.nowAt(c.num,now); if(!n) return;
       var nx=net.after(c.num,now,1)[0];
       var li=el('li'); li.style.setProperty('--c',c.color);
@@ -988,6 +1174,13 @@ var TV=(function(){
       li.appendChild(num); li.appendChild(b); li.appendChild(side);
       gList.appendChild(li);
     });
+    if(listIO){
+      if(listMore) listIO.unobserve(listMore);
+      if(listShown<G.rows.length){
+        listMore=el('li','more',(G.rows.length-listShown)+' more channels…'); listMore.setAttribute('aria-hidden','true');
+        gList.appendChild(listMore); listIO.observe(listMore);
+      } else listMore=null;
+    }
     if(actId){ var again=gList.querySelector('[data-lid="'+actId+'"]'); if(again) again.focus({preventScroll:true}); }
   }
   function setView(v){
@@ -1016,7 +1209,7 @@ var TV=(function(){
     if(ev.ctrlKey||ev.metaKey||ev.altKey) return;
     var t=ev.target, tag=t&&t.tagName;
     var typing=(tag==='INPUT'&&t.type!=='range')||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable);
-    if(info.open||typing) return;
+    if(info.open||dirEl.open||typing) return;
     if(!miniEl.hidden&&miniKey(ev)) return;
     var k=ev.key, onCtl=tag==='BUTTON'||tag==='A'||(tag==='INPUT'&&t.type==='range');
     if(/^[0-9]$/.test(k)){ ev.preventDefault(); digit(k); return; }
@@ -1048,6 +1241,19 @@ var TV=(function(){
     $('#tvStamp').textContent='Programme edition '+net.editions[net.editions.length-1].id+' · catalogue of '+
       (net.editions[net.editions.length-1].catalogue||'')+' · '+chans().length+' channels.';
   }
+  /* What every channel is showing now is worked out a few channels at a time
+     while the page is idle, so a search on "what's on" stays quick even with
+     thousands of channels. */
+  var warmAt=0;
+  function warmNow(){
+    var l=chans(), i=0, now=clock.now();
+    if(now-warmAt<10*MIN) return; warmAt=now;
+    var idle=window.requestIdleCallback||function(fn){ return setTimeout(function(){ fn({timeRemaining:function(){ return 8; }}); },30); };
+    (function step(dl){
+      while(i<l.length&&visible&&dl.timeRemaining()>2) net.nowAt(l[i++].num,now);
+      if(i<l.length&&visible) idle(step);
+    })({timeRemaining:function(){ return 0; }});
+  }
   function show(num){
     var wasVisible=visible;
     prefs.mode='tv'; savePrefs();
@@ -1064,7 +1270,7 @@ var TV=(function(){
     var target=+num||prefs.last||(chans()[0]&&chans()[0].num);
     if(!wasVisible||target!==S.num) tune(target,{immediate:true});
     else replaceHash('#/tv/channel/'+S.num);
-    if(!wasVisible){ tvRoot.scrollTop=0; scr.focus({preventScroll:true}); }
+    if(!wasVisible){ tvRoot.scrollTop=0; scr.focus({preventScroll:true}); setTimeout(warmNow,1500); }
   }
   function hide(){
     if(!visible) return;

@@ -84,6 +84,11 @@ var TVEngine=(function(){
       ed.byNum={}; ed.channels.forEach(function(c){ ed.byNum[c.num]=c; });
     });
     this.cache={}; this.cacheKeys=[];
+    /* the memo holds a few entries a channel (sequence, order, day): it grows
+       with the largest line-up, so a sweep of every channel never evicts its
+       own start */
+    var most=0; this.editions.forEach(function(ed){ most=Math.max(most,ed.channels.length); });
+    this.cacheMax=Math.max(900,most*12);
   }
 
   Network.prototype.dayIndexAt=function(t){
@@ -108,7 +113,7 @@ var TVEngine=(function(){
     if(this.cache.hasOwnProperty(key)) return this.cache[key];
     var v=fn();
     this.cache[key]=v; this.cacheKeys.push(key);
-    if(this.cacheKeys.length>900){ var old=this.cacheKeys.splice(0,300); for(var i=0;i<old.length;i++) delete this.cache[old[i]]; }
+    if(this.cacheKeys.length>this.cacheMax){ var old=this.cacheKeys.splice(0,this.cacheMax/3|0); for(var i=0;i<old.length;i++) delete this.cache[old[i]]; }
     return v;
   };
 

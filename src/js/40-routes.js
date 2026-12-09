@@ -14,7 +14,7 @@ function route(){
   var h=location.hash.replace(/^#\/?/,'');
   var m;
   /* #/tv is the TV Guide, #/tv/channel/<n> one channel of it */
-  if(TV.available&&(m=h.match(/^tv(?:\/channel\/(\d{1,3}))?\/?$/))){ TV.show(m[1]?+m[1]:0); return; }
+  if(TV.available&&(m=h.match(/^tv(?:\/channel\/(\d{1,4}))?\/?$/))){ TV.show(m[1]?+m[1]:0); return; }
   TV.hide();
   /* #/f/<id> plays the item, #/f/<id>/e/<programme> one episode of it. An
      Archive identifier never contains a slash, so the two cannot be confused. */

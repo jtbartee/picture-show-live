@@ -108,7 +108,13 @@
         <button class="btn" id="gListBtn" aria-pressed="false">Now &amp; next</button>
       </div>
     </div>
+    <div id="gFind">
+      <label class="sr" for="gQ">Search channels</label>
+      <input id="gQ" type="search" placeholder="Search channels: name, number, series, genre or what’s on" autocomplete="off" spellcheck="false">
+      <button class="btn" id="gSeries" type="button" aria-haspopup="dialog">📺 <span>Series directory</span></button>
+    </div>
     <div class="gFilters chips" role="group" aria-label="Show channels"></div>
+    <p id="gCount" class="sr" role="status" aria-live="polite"></p>
     <p id="gTz"></p>
 
     <div id="epg" role="region" aria-label="Programme guide grid" aria-describedby="gHelp">
@@ -127,6 +133,8 @@
     <p id="gHelp" class="sr">Tab into the grid, then use the arrow keys to move between channels and programmes. Enter on a programme that is on now tunes to it; on a later one it shows its details. The Now &amp; next layout lists the same channels as a simple list.</p>
     <ul id="gList" hidden aria-label="On now and next, by channel"></ul>
     <p id="gEmpty" hidden>No favourite channels yet. Use the ☆ beside a channel to keep it here.</p>
+    <p id="gNone" hidden>No channel matches that search. A series without a channel may still be in the
+      <button class="btn" id="gNoneDir" type="button">series directory</button> <button class="btn" id="gClear" type="button">Clear the search</button></p>
   </section>
 
   <footer id="tvFoot">
@@ -134,11 +142,28 @@
       out the same schedule from the same published programme, and only the channel you are watching is streamed —
       directly from the <a href="https://archive.org" target="_blank" rel="noopener noreferrer">Internet Archive</a>,
       which hosts every film. Picture Show stores no video.</p>
-    <p>Television carries only titles published at least 95 years ago, or on Wikipedia's sourced lists of
-      American public-domain films; anything uncertain stays off the air. Rights differ by country, and each title's
-      Archive page is the authority. The full catalogue, which is broader, stays in On Demand.</p>
+    <p>Television carries only programmes with evidence that they may be broadcast: published at least 95 years ago,
+      on Wikipedia's sourced lists of American public-domain films, works of the United States government, or a
+      permission or open licence recorded with its source. An upload to the Archive is not by itself permission, so
+      anything uncertain stays off the air. Rights differ by country, and each title's Archive page is the authority.
+      The full catalogue, which is broader, stays in On Demand; the series directory says why a series is not on the air.</p>
     <p id="tvStamp"></p>
   </footer>
+
+  <dialog id="tvDir" aria-labelledby="tvDirH">
+    <form method="dialog" class="iClose"><button class="btn" aria-label="Close the series directory">✕</button></form>
+    <h2 id="tvDirH">Series directory</h2>
+    <p class="dIntro">Every series found in the catalogue with three or more episodes. A series with enough episodes cleared
+      for broadcast has its own channel; every other one can still be watched On Demand, and says why it is not on the air.</p>
+    <div class="dBar">
+      <label class="sr" for="dQ">Search series</label>
+      <input id="dQ" type="search" placeholder="Search series" autocomplete="off" spellcheck="false">
+      <div class="chips dF" role="group" aria-label="Show series"></div>
+    </div>
+    <nav class="dAZ" aria-label="Jump to a letter"></nav>
+    <p class="dCount" role="status" aria-live="polite"></p>
+    <div class="dList" role="list" aria-label="Series"><div class="dIn"></div></div>
+  </dialog>
 
   <dialog id="tvInfo" aria-labelledby="tvInfoH">
     <form method="dialog" class="iClose"><button class="btn" aria-label="Close programme information">✕</button></form>

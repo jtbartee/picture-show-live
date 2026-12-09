@@ -12,6 +12,11 @@
 import { sleep } from './cdp.mjs';
 
 const BASE = 'http://localhost:8734/index.html';
+// The interface tests run in the newest edition of the schedule (version 2: series
+// and retrospective channels), a few hours after it takes over if it has not yet.
+import fs from 'node:fs';
+const MANIFEST = JSON.parse(fs.readFileSync(new URL('../data/tv-manifest.json', import.meta.url), 'utf8'));
+const V2 = () => Math.max(0, MANIFEST.editions[MANIFEST.editions.length - 1].from + 3 * 3600e3 - Date.now());
 const FIX = 'http://localhost:8734/tests/fixtures/broadcast-3h.mp4';
 const MISSING = 'http://localhost:8734/tests/fixtures/no-such-print.mp4';
 let failed = 0, passed = 0;
@@ -45,6 +50,7 @@ async function openPage({ width = 1440, height = 900, mobile = false, inject = '
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   });
   await c.send('Runtime.enable'); await c.send('Page.enable');
+  await c.send('Page.bringToFront');   // a background tab's animation frames are throttled
   await c.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   if (inject) await c.send('Page.addScriptToEvaluateOnNewDocument', { source: inject });
   const page = {
@@ -270,7 +276,7 @@ console.log('\nPicture Show TV — browser tests\n');
 
 // ============================================================ interface
 {
-  const p = await openPage({ inject: inject() });
+  const p = await openPage({ inject: inject({ offset: V2() }) });
   await p.go('#/');
   ok('On Demand lobby has the mode switch', await p.eval('document.querySelector("#odModes a[aria-current=page]").textContent==="On Demand"'));
   await p.click('#odModes a[href="#/tv"]');
@@ -295,8 +301,8 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('vertical scrolling renders further channels', before !== after && /\b1\d\d\b/.test(after), after.slice(0, 60));
   const timesBefore = await p.eval('[...document.querySelectorAll("#epgTimes span")].map(e=>e.textContent).join()');
   await p.eval('document.getElementById("epg").scrollLeft+=2400');
-  await sleep(300);
-  ok('horizontal scrolling renders later times', (await p.eval('[...document.querySelectorAll("#epgTimes span")].map(e=>e.textContent).join()')) !== timesBefore);
+  // the grid redraws on the next animation frame, which a background tab may delay
+  ok('horizontal scrolling renders later times', await p.waitFor(`[...document.querySelectorAll("#epgTimes span")].map(e=>e.textContent).join()!==${JSON.stringify(timesBefore)}`, 4000));
   const sticky = await p.eval(`(()=>{const g=document.getElementById('epg').getBoundingClientRect(), h=document.getElementById('epgCorner').getBoundingClientRect(),
       c=document.querySelector('#epgChans .gch').getBoundingClientRect(), t=document.getElementById('epgTimes').getBoundingClientRect();
       return {cornerTop:h.top-g.top, cornerLeft:h.left-g.left, chanLeft:c.left-g.left, timesTop:t.top-g.top};})()`);
@@ -320,10 +326,52 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('Escape closes the details', !(await p.eval('document.getElementById("tvInfo").open')));
 
   // category filter and favourites
-  await p.click('.gFilters .chip[data-f="stars"]');
+  await p.click('.gFilters .chip[data-f="retro"]');
   await sleep(300);
-  ok('category filter shows only that category', await p.eval('[...document.querySelectorAll("#epgChans .gch .n")].every(e=>+e.textContent>=200&&+e.textContent<300)'));
+  ok('category filter shows only that category (Retrospectives, 900s)', await p.eval('(()=>{const n=[...document.querySelectorAll("#epgChans .gch .n")].map(e=>+e.textContent); return n.length>3&&n.every(x=>x>=900&&x<1000);})()'));
+  await p.click('.gFilters .chip[data-f="series"]');
+  await sleep(300);
+  ok('Television Series filter shows only series channels (1000+)', await p.eval('(()=>{const n=[...document.querySelectorAll("#epgChans .gch .n")].map(e=>+e.textContent); return n.length>=3&&n.every(x=>x>=1000);})()'));
   await p.click('.gFilters .chip[data-f="all"]'); await sleep(200);
+
+  // the guide search: by name, by number, by what is on now
+  const setQ = (sel, v) => p.eval(`(()=>{const q=document.querySelector(${JSON.stringify(sel)}); q.value=${JSON.stringify(v)}; q.dispatchEvent(new Event("input"));})()`);
+  const guideNums = () => p.eval('[...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent).join()');
+  await setQ('#gQ', 'snafu');
+  ok('search by series name finds its channel', await p.waitFor('/snafu/.test(document.getElementById("gCount").textContent)&&[...document.querySelectorAll("#epgChans .gch .t")].some(e=>/snafu/i.test(e.textContent))', 4000),
+     await p.eval('[...document.querySelectorAll("#epgChans .gch .t")].map(e=>e.textContent).join(", ")'));
+  await setQ('#gQ', '903');
+  ok('search by number', await p.waitFor('/903/.test(document.getElementById("gCount").textContent)&&[...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent).join()==="903"', 4000), await guideNums());
+  const onNow = await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.nowAt(101,PICTURE_SHOW_TV.clock.now()); return n&&n.slot.kind==="program"?n.slot.title:"";})()');
+  if (onNow) {
+    const words = onNow.replace(/[^\p{L}\d ]+/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+    await setQ('#gQ', words);
+    ok('search by what is on now', await p.waitFor(`document.getElementById("gCount").textContent.includes(${JSON.stringify(words)})&&[...document.querySelectorAll("#epgChans .gch .n")].some(e=>e.textContent==="101")`, 4000), onNow + ' → ' + await guideNums());
+  }
+  await setQ('#gQ', 'zzqqxx');
+  ok('a search with no channel says so, and offers the series directory', await p.waitFor('!document.getElementById("gNone").hidden&&!!document.getElementById("gNoneDir")', 4000));
+  await p.click('#gClear');
+  ok('clearing the search brings every channel back', await p.waitFor('document.getElementById("gNone").hidden&&document.getElementById("gQ").value===""&&document.querySelectorAll("#epgChans .gch").length>5', 4000));
+
+  // the series directory
+  await p.click('#gSeries');
+  ok('the series directory opens and loads', await p.waitFor('document.getElementById("tvDir").open&&/^[\\d,]+ series\\.$/.test(document.querySelector("#tvDir .dCount").textContent)', 10000),
+     await p.eval('document.querySelector("#tvDir .dCount").textContent'));
+  ok('it lists thousands of series but draws only the rows in view', await p.eval('(()=>{const n=+document.querySelector("#tvDir .dCount").textContent.replace(/[^\\d]/g,""); const d=document.querySelectorAll("#tvDir .dRow").length; return n>1000&&d<80;})()'),
+     await p.eval('document.querySelector("#tvDir .dCount").textContent+" / "+document.querySelectorAll("#tvDir .dRow").length+" drawn"'));
+  await setQ('#dQ', 'pete & pete');
+  ok('The Adventures of Pete & Pete is found, says why it is not on the air, and links On Demand',
+     await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)); const a=r&&r.querySelector("a[href]"); return !!a&&/Not on the air: no permission on record/.test(r.textContent)&&a.getAttribute("href").startsWith("#/f/");})()', 4000),
+     await p.eval('[...document.querySelectorAll("#tvDir .dRow")].map(e=>e.textContent).join(" | ").slice(0,300)'));
+  await p.click('#tvDir .dF .chip:nth-child(2)');
+  ok('"On the air" lists only series with a channel', await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")]; return /^[\\d,]+ series/.test(document.querySelector("#tvDir .dCount").textContent)&&r.every(e=>e.classList.contains("on"));})()', 4000));
+  await setQ('#dQ', 'private snafu');
+  await p.waitFor('[...document.querySelectorAll("#tvDir .dRow.on")].some(e=>/Private Snafu/.test(e.textContent))', 4000);
+  const snafuNum = await p.eval('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow.on")].find(e=>/Private Snafu/.test(e.textContent)); const b=r&&r.querySelector(".btn.primary"); if(!b) return 0; const n=+b.textContent.replace(/\\D/g,""); b.click(); return n;})()');
+  ok('tuning from the directory', snafuNum >= 1000 && await p.waitFor(`PICTURE_SHOW_TV.state().num===${snafuNum}&&!document.getElementById("tvDir").open`), String(snafuNum));
+  const numbered = await p.eval(`(()=>{const T=PICTURE_SHOW_TV, now=T.clock.now(); for(const c of T.net.channelsAt(now)){ if(c.num<1000) continue; const n=T.net.nowAt(c.num,now); if(!n||n.slot.kind!=='program') continue; const ed=T.net.editionAt(now); const pr=ed.progs[n.slot.progs[0]]; if(pr&&pr[8]>0){ T.tune(c.num); return c.num; } } return 0;})()`);
+  if (numbered) ok('a series channel shows its episode number', await p.waitFor('/Episode [0-9]+|S[0-9]+ E[0-9]+/.test(document.querySelector("#tvNow .nMeta").textContent)||/Episode|S[0-9]+ E/.test(document.getElementById("tvNowTitle").textContent)', 3000),
+     await p.eval('document.getElementById("tvNowTitle").textContent+" / "+document.querySelector("#tvNow .nMeta").textContent'));
   await p.click('#tvFav');
   const favNum = (await p.st()).num;
   ok('favouriting the current channel', (await p.st()).favs.includes(favNum) && (await p.eval('document.getElementById("tvFav").getAttribute("aria-pressed")')) === 'true');
@@ -335,12 +383,16 @@ console.log('\nPicture Show TV — browser tests\n');
 
   // keys: number entry, previous, surprise, guide, mute, fullscreen
   await p.eval('document.getElementById("tvScreen").focus()');
+  for (const d of ['9', '0', '3']) { await p.key(d, 'Digit' + d); await sleep(60); }
+  ok('typing 9-0-3 tunes channel 903', await p.waitFor('PICTURE_SHOW_TV.state().num===903'));
+  for (const d of ['1', '0', '0', '1']) { await p.key(d, 'Digit' + d); await sleep(60); }
+  ok('typing four digits tunes a series channel (1001)', await p.waitFor('PICTURE_SHOW_TV.state().num===1001'));
   for (const d of ['2', '0', '3']) { await p.key(d, 'Digit' + d); await sleep(60); }
-  ok('typing 2-0-3 tunes channel 203', await p.waitFor('PICTURE_SHOW_TV.state().num===203'));
+  ok('an old number (203) follows its channel to 903, and says so', await p.waitFor('PICTURE_SHOW_TV.state().num===903&&/203 is now channel 903/.test(document.getElementById("tvNote").textContent)'));
   await p.key('p', 'KeyP');
-  ok('P returns to the previous channel', await p.waitFor(`PICTURE_SHOW_TV.state().num===${favNum}`));
+  ok('P returns to the previous channel', await p.waitFor('PICTURE_SHOW_TV.state().num===1001'));
   await p.key('r', 'KeyR');
-  ok('R picks a surprise channel', await p.waitFor(`PICTURE_SHOW_TV.state().num!==${favNum}`));
+  ok('R picks a surprise channel', await p.waitFor('PICTURE_SHOW_TV.state().num!==1001'));
   for (const d of ['9', '9', '9']) { await p.key(d, 'Digit' + d); await sleep(60); }
   ok('a channel that does not exist is refused politely', await p.waitFor('/no channel 999/i.test(document.getElementById("tvNote").textContent)'));
   const m0 = await p.eval('PICTURE_SHOW_TV.video.muted');
@@ -374,7 +426,12 @@ console.log('\nPicture Show TV — browser tests\n');
 
   // list view
   await p.click('#gListBtn'); await sleep(300);
-  ok('Now & next list lists every channel', await p.eval('document.querySelectorAll("#gList li").length===PICTURE_SHOW_TV.net.channelsAt(Date.now()).length'));
+  ok('Now & next list starts with a batch of channels', await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length, l=document.querySelectorAll("#gList li:not(.more)").length; return l===Math.min(n,80)||l===n;})()'),
+     await p.eval('document.querySelectorAll("#gList li").length'));
+  await p.eval('(()=>{for(let i=0;i<40;i++){ const m=document.querySelector("#gList li.more"); if(!m) break; m.scrollIntoView(); }})()'); await sleep(800);
+  await p.eval('(()=>{const m=document.querySelector("#gList li.more"); if(m) m.scrollIntoView();})()'); await sleep(800);
+  ok('…and lists every channel as it is scrolled', await p.waitFor('document.querySelectorAll("#gList li:not(.more)").length===PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length', 5000),
+     await p.eval('document.querySelectorAll("#gList li:not(.more)").length'));
   await p.click('#gGrid'); await sleep(200);
 
   // history: channel changes replace, mode changes push
@@ -400,9 +457,16 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('the address is the TV\'s, not the lobby\'s', await p.waitFor('location.hash.startsWith("#/tv")'));
 
   // last mode and channel survive a new visit
-  await p.eval('PICTURE_SHOW_TV.tune(207)'); await sleep(500);
+  await p.eval('PICTURE_SHOW_TV.tune(907)'); await sleep(500);
   await p.c.send('Page.navigate', { url: BASE + '?t=' + Date.now() }); await p.ready();
-  ok('a bare visit returns to the TV, on the last channel', await p.waitFor('document.body.classList.contains("tvmode")&&PICTURE_SHOW_TV.state().num===207'));
+  ok('a bare visit returns to the TV, on the last channel', await p.waitFor('document.body.classList.contains("tvmode")&&PICTURE_SHOW_TV.state().num===907'));
+  await p.eval('localStorage.setItem("pictureshow.tv.v1",JSON.stringify({v:1,last:207,prev:0,favs:[101,207,215],mode:"tv"}))');
+  await p.go('#/tv');
+  ok('version 1 favourites and last channel follow the renumbering (207 → 907, 215 → 915)', await p.waitFor('PICTURE_SHOW_TV.state().num===907') && JSON.stringify((await p.st()).favs) === '[101,907,915]', JSON.stringify((await p.st()).favs));
+  await p.go('#/tv/channel/205');
+  ok('an old #/tv/channel/ link follows its channel', await p.waitFor('PICTURE_SHOW_TV.state().num===905'));
+  await p.go('#/tv/channel/1003');
+  ok('a four-digit #/tv/channel/ link tunes a series channel', await p.waitFor('PICTURE_SHOW_TV.state().num===1003'));
   ok('a visit to #/ means On Demand', await (async () => { await p.go('#/'); return p.waitFor('!document.body.classList.contains("tvmode")'); })());
   ok('no script errors (interface page)', !p.errors.length, p.errors.join(' | '));
 
@@ -418,7 +482,7 @@ console.log('\nPicture Show TV — browser tests\n');
 
 {
   // ---------- mobile
-  const p = await openPage({ width: 390, height: 844, mobile: true, inject: inject() });
+  const p = await openPage({ width: 390, height: 844, mobile: true, inject: inject({ offset: V2() }) });
   await p.go('#/tv');
   ok('phone: opens on the Now & next list', await p.waitFor('PICTURE_SHOW_TV.state().view==="list"&&document.querySelectorAll("#gList li").length>10'));
   ok('phone: nothing overflows the width', await p.eval('document.getElementById("tv").scrollWidth<=window.innerWidth+1'), await p.eval('document.getElementById("tv").scrollWidth'));
