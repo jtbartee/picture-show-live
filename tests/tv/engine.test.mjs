@@ -5,15 +5,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { attachAll, record } from './store.mjs';
 
 const require = createRequire(import.meta.url);
 const E = require('../../src/js/tv/engine.js');
 const ROOT = new URL('../../', import.meta.url).pathname;
 const manifest = () => JSON.parse(fs.readFileSync(ROOT + 'data/tv-manifest.json', 'utf8'));
 const M = manifest();
-const net = E.create(M);
+// a catalogue edition's pools and records come from tv/<edition>/, as the page fetches them
+// every configured channel, every tenth generated mix and every hundredth series
+// (the whole line-up is over ten thousand channels; scale.test.mjs covers size)
+const last = M.editions[M.editions.length - 1];
+const nums = last.channels.filter((c, i) => c.type === 'series' ? i % 100 === 0 : c.type === 'mix' ? i % 10 === 0 : true).map(c => c.num);
+const numSet = new Set(nums);
+const create = m => attachAll(E.create(m), { records: false, only: numSet });
+const net = create(M);
 const ed = net.editions[net.editions.length - 1];
-const nums = ed.channels.map(c => c.num);
+const P = p => record(net, ed, p);
 const HOUR = 36e5, DAY = 864e5, MIN = 6e4;
 const iso = s => Date.parse(s);
 
@@ -87,7 +95,7 @@ test('every channel is continuous across DST, month, year and leap-day boundarie
 
 test('shuffle channels: no programme crosses a broadcast-day boundary; programmes do run past midnight', () => {
   let pastMidnight = 0;
-  for (const c of ed.channels.filter(c => c.strategy === 'shuffle')) {
+  for (const c of ed.channels.filter(c => c.strategy === 'shuffle' && numSet.has(c.num))) {
     for (const d of ['2027-03-13', '2027-03-14', '2027-04-02', '2027-11-06']) {
       const n = net.dayIndexAt(iso(d + 'T17:00:00Z')), slots = net.day(c, n);
       assert.equal(slots[0].start, net.dayStart(n));
@@ -102,7 +110,7 @@ test('shuffle channels: no programme crosses a broadcast-day boundary; programme
 });
 
 test('deterministic: two independent engines agree, and query order does not matter', () => {
-  const other = E.create(manifest());
+  const other = create(manifest());
   const t0 = iso('2027-05-05T13:07:00Z');
   const sample = [];
   for (let k = 0; k < 60; k++) sample.push(t0 + k * 7919 * MIN);
@@ -124,7 +132,7 @@ test('tuning in mid-programme gives the live offset; a later tune-in is further 
 });
 
 test('sequential channels loop their run exactly', () => {
-  for (const c of ed.channels.filter(c => c.strategy === 'sequential')) {
+  for (const c of ed.channels.filter(c => c.strategy === 'sequential' && numSet.has(c.num))) {
     const plan = net.seqPlan(ed, c);
     const t = ed.from + 3 * DAY + 12345678;
     const a = net.slotAt(c.num, t), b = net.slotAt(c.num, t + plan.total);
@@ -139,7 +147,7 @@ test('sequential channels loop their run exactly', () => {
 });
 
 test('years ahead costs no more than today (nothing is generated from the epoch)', () => {
-  const fresh = E.create(manifest());
+  const fresh = create(manifest());
   const t1 = Date.now();
   for (const num of nums) fresh.nowAt(num, iso('2026-12-20T12:00:00Z'));
   const near = Date.now() - t1;
@@ -165,7 +173,7 @@ test('watershed: no horror on The Silver Screen between 6 AM and 9 PM ET', () =>
   const bit = 1 << M.tags.indexOf('horror');
   for (let d = 0; d < 21; d++) for (const s of net.day(c, net.dayIndexAt(ed.from) + 30 + d)) {
     const h = E.netParts(s.start).h;
-    if (h >= 6 && h < 21) for (const p of s.progs) assert.ok(!(ed.progs[p][4] & bit), `${ed.progs[p][2]} at ${h}h`);
+    if (h >= 6 && h < 21) for (const p of s.progs) assert.ok(!(P(p)[4] & bit), `${P(p)[2]} at ${h}h`);
   }
 });
 
@@ -174,16 +182,16 @@ test('events: Sunday westerns on Frontier Theater, Saturday cartoons on Family T
   const sun = net.dayIndexAt(iso('2027-01-10T17:00:00Z'));          // a Sunday
   const ws = net.day(ed.channels.find(c => c.num === 114), sun).filter(s => { const h = E.netParts(s.start).h; return h >= 10 && h < 21; });
   const wp = ws.flatMap(s => s.progs);
-  assert.ok(wp.filter(p => ed.progs[p][4] & west).length / wp.length > 0.9, 'Sunday daytime is westerns');
+  assert.ok(wp.filter(p => P(p)[4] & west).length / wp.length > 0.9, 'Sunday daytime is westerns');
   assert.ok(ws.every(s => s.event === 'Sunday Western Marathon'));
   const sat = net.dayIndexAt(iso('2027-01-09T17:00:00Z'));          // a Saturday
   const fs_ = net.day(ed.channels.find(c => c.num === 401), sat).filter(s => { const h = E.netParts(s.start).h; return h >= 6 && h < 12; });
   const fp = fs_.flatMap(s => s.progs);
-  assert.ok(fp.filter(p => ed.progs[p][4] & toon).length / fp.length > 0.8, 'Saturday morning is cartoons');
+  assert.ok(fp.filter(p => P(p)[4] & toon).length / fp.length > 0.8, 'Saturday morning is cartoons');
 });
 
 test('no programme airs twice in one broadcast day on a shuffle channel', () => {
-  for (const c of ed.channels.filter(c => c.strategy === 'shuffle')) {
+  for (const c of ed.channels.filter(c => c.strategy === 'shuffle' && numSet.has(c.num))) {
     const pool = new Set([...c.pool.f, ...c.pool.m, ...c.pool.s]);
     for (let d = 0; d < 7; d++) {
       const seen = new Set();
@@ -191,7 +199,7 @@ test('no programme airs twice in one broadcast day on a shuffle channel', () => 
         if (it.p == null || it.part > 0 || !pool.has(it.p)) continue;
         if (s.kind === 'interlude') continue;
         // a relaxed pick can repeat only on a channel whose pool is under a day
-        assert.ok(!seen.has(it.p) || (c.hours < 30 && c.repeatInDay), `${c.num}: ${ed.progs[it.p][2]}`);
+        assert.ok(!seen.has(it.p) || (c.hours < 30 && c.repeatInDay), `${c.num}: ${P(it.p)[2]}`);
         seen.add(it.p);
       }
     }
@@ -208,7 +216,7 @@ test('a new edition takes over at its broadcast-day boundary without disturbing 
   e2.id = 'test-next'; e2.version = '2.1'; e2.from = from;
   e2.channels = e2.channels.filter(c => c.num !== 213);                 // one channel retired
   m2.editions = [e1, e2];
-  const n2 = E.create(m2);
+  const n2 = create(m2);
   for (const num of nums) {
     // the day before the switch is identical to the single-edition schedule
     // (except the one slot a looping channel has on at the switch, which is cut short)

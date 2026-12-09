@@ -4,8 +4,8 @@
 // followed by `node tools/tv/build-tv.mjs` -- the scheduling engine never needs
 // to change. See docs/TV.md ("Channel management") for the full field reference.
 //
-// A channel's `rules` pick programmes out of data/tv-eligible.json (everything the
-// rights rule has cleared). Tags are the catalogue's own genre keys plus three the
+// A channel's `rules` pick programmes out of data/tv-eligible.json.gz (every
+// technically playable programme in the On Demand catalogue). Tags are the catalogue's own genre keys plus three the
 // TV build derives itself: `cartoon`, `holiday` and `storybook`.
 //
 //   any:   [tags]    at least one must match
@@ -17,7 +17,7 @@
 //   kinds: ['feature','mid','short']   feature >= 40 min, short < 15 min
 //   minSecs / maxSecs
 //   serials: true    include chapter-serial episodes (sequential channels only)
-//   paths:   [pathways]  only programmes authorized by one of these pathways
+//   paths:   [pathways]  only programmes whose recorded rights pathway is one of these
 //   sources: [source ids] only programmes from these source integrations (tools/tv/sources.json)
 //   family:  true    apply the family-safe filter (see build-tv.mjs)
 //
@@ -63,14 +63,14 @@ export const TYPES = ['series', 'mix', 'mixed', 'era', 'specialty', 'performer',
 // repeats is still a channel. A channel may set its own `min`. Total hours and
 // repeat rates are reported in the audit as quality measures, never as gates.
 export const THRESHOLDS = {
-  series:   { count: 3,  why: 'a dedicated series needs three unique eligible episodes' },
-  feature:  { count: 5,  why: 'a feature-film channel needs five unique eligible films' },
-  shorts:   { count: 10, why: 'a cartoon or short-film channel needs ten unique eligible programmes' },
-  doc:      { count: 5,  why: 'a documentary channel needs five unique eligible programmes' },
-  tv:       { count: 5,  why: 'a mixed television channel needs five unique eligible episodes' },
-  mixed:    { count: 8,  why: 'a mixed channel needs eight unique eligible programmes' },
-  retro:    { count: 3,  why: 'a retrospective needs three eligible titles' },
-  specialty:{ count: 5,  why: 'a specialty channel needs five unique eligible programmes' },
+  series:   { count: 3,  why: 'a dedicated series needs three unique playable episodes' },
+  feature:  { count: 5,  why: 'a feature-film channel needs five unique playable films' },
+  shorts:   { count: 10, why: 'a cartoon or short-film channel needs ten unique playable programmes' },
+  doc:      { count: 5,  why: 'a documentary channel needs five unique playable programmes' },
+  tv:       { count: 5,  why: 'a mixed television channel needs five unique playable episodes' },
+  mixed:    { count: 8,  why: 'a mixed channel needs eight unique playable programmes' },
+  retro:    { count: 3,  why: 'a retrospective needs three playable titles' },
+  specialty:{ count: 5,  why: 'a specialty channel needs five unique playable programmes' },
 };
 
 // Network dayparts (ET). A shuffle channel with `dayparts: true` leans each slot
@@ -109,7 +109,7 @@ const DARK = ['horror','exploitation','crime','noir','thriller','war','propagand
 export const CHANNELS = [
   // ------------------------------------------------------------ 100 CINEMA
   { num: 101, id: 'silver-screen', name: 'The Silver Screen', short: 'Silver Screen', cat: 'cinema', type: 'mixed',
-    desc: 'Talking pictures from the 1930s to the 1960s whose American copyright has lapsed: screwball, noir, westerns and melodrama, programmed around the clock.',
+    desc: 'Talking pictures from the 1930s to the 1960s: screwball, noir, westerns and melodrama, programmed around the clock.',
     color: '#c9a227', logo: { mark: 'SS', shape: 'oval' },
     rules: { years: [1931, 1979], kinds: ['feature'], none: ['exploitation'] },
     strategy: 'shuffle', dayparts: true, watershed: ['horror'] },
@@ -248,7 +248,7 @@ export const CHANNELS = [
     strategy: 'sequential' },
 
   { num: 905, was: [205], id: 'laurel-hardy', name: 'Laurel & Hardy', short: 'Laurel & Hardy', cat: 'retro', type: 'performer',
-    desc: 'Stan and Ollie, together and apart, from the silent two-reelers to the talkies that have come out of copyright.',
+    desc: 'Stan and Ollie, together and apart, from the silent two-reelers to the talkies.',
     color: '#9aa5b4', logo: { mark: 'L&H', shape: 'oval' },
     rules: { match: 'stan laurel|oliver hardy|laurel (and|&) hardy|\\blaurel\\b|the flying deuces|utopia|brats|battle of the century|wrong again|putting pants on philip', not: 'andy hardy' },
     strategy: 'sequential' },
@@ -296,7 +296,7 @@ export const CHANNELS = [
     strategy: 'sequential' },
 
   { num: 913, was: [213], id: 'lone-star', name: 'The Lone Star Trail', short: 'Lone Star', cat: 'retro', type: 'performer',
-    desc: 'John Wayne’s 1930s Lone Star westerns — Riders of Destiny, Blue Steel, The Lucky Texan — whose copyrights lapsed, back to back.',
+    desc: 'John Wayne’s 1930s Lone Star westerns — Riders of Destiny, Blue Steel, The Lucky Texan — back to back.',
     color: '#c79a3a', logo: { mark: 'LS', shape: 'shield' },
     rules: { match: 'john wayne|riders of destiny|sagebrush trail|lucky texan|west of the divide|blue steel|man from utah|randy rides alone|star packer|trail beyond|lawless frontier|neath the arizona|paradise canyon|rainbow valley|desert trail|dawn rider|texas terror|lawless range|new frontier|westward ho|winds of the wasteland|angel and the badman|mclintock|the big trail',
              any: ['western'] },
@@ -309,7 +309,7 @@ export const CHANNELS = [
     strategy: 'sequential' },
 
   { num: 915, was: [215], id: 'lang', name: 'Fritz Lang', short: 'Lang', cat: 'retro', type: 'director',
-    desc: 'Dr. Mabuse, Die Nibelungen, Metropolis, Spione, Woman in the Moon — and the Hollywood noirs whose copyrights lapsed.',
+    desc: 'Dr. Mabuse, Die Nibelungen, Metropolis, Spione, Woman in the Moon — and the Hollywood noirs.',
     color: '#5b5f63', logo: { mark: 'FL', shape: 'rect' },
     rules: { match: 'fritz lang|\\blang\\b.*(mabuse|nibelungen|metropolis|spione|spies|frau im mond|woman in the moon|destiny|der m[üu]de tod)|scarlet street|^metropolis' },
     strategy: 'sequential' },
@@ -334,7 +334,7 @@ export const CHANNELS = [
 
   // ------------------------------------------------------------ 300 ANIMATION
   { num: 301, id: 'cartoons', name: 'Cartoon Clubhouse', short: 'Cartoons', cat: 'anim', type: 'mixed',
-    desc: 'Cartoons all day in half-hour blocks: Felix, Oswald, Koko, early Mickey, Popeye, Superman and the wartime Looney Tunes whose copyrights lapsed. Saturday mornings are a marathon.',
+    desc: 'Cartoons all day in half-hour blocks: Felix, Oswald, Koko, early Mickey, Popeye, Superman and the wartime Looney Tunes. Saturday mornings are a marathon.',
     color: '#9b59b6', logo: { mark: '✎', shape: 'circle' },
     rules: { any: ['cartoon'], maxSecs: 30 * 60 },
     strategy: 'shuffle', dayparts: false, events: ['saturday-morning'], mix: { default: { block: 1 } } },
@@ -397,7 +397,7 @@ export const CHANNELS = [
     strategy: 'shuffle', dayparts: true, watershed: ['horror'] },
 
   { num: 505, id: 'forties-fifties', name: 'Forties & Fifties', short: '1940s–50s', cat: 'eras', type: 'era',
-    desc: 'Wartime cartoons, film noir, postwar comedies and 1950s B-pictures — the sound-era titles whose copyrights lapsed.',
+    desc: 'Wartime cartoons, film noir, postwar comedies and 1950s B-pictures from the sound era.',
     color: '#9aa5b4', logo: { mark: '40·50', shape: 'rect' },
     rules: { years: [1940, 1959], none: ['exploitation'] },
     strategy: 'shuffle', dayparts: true, watershed: ['horror'] },
@@ -443,7 +443,7 @@ export const CHANNELS = [
     rules: { paths: ['open-licence-verified'] }, min: { count: 5 },
     strategy: 'shuffle', dayparts: false },
   { num: 808, id: 'ephemeral', name: 'Ephemeral Films', short: 'Ephemeral', cat: 'special', type: 'collection',
-    desc: 'The Prelinger Archives: industrial, educational, advertising and amateur films of the American century, each checked for its copyright status by the collection that holds it.',
+    desc: 'The Prelinger Archives: industrial, educational, advertising and amateur films of the American century.',
     color: '#6d8a3e', logo: { mark: 'EF', shape: 'rect' },
     rules: { sources: ['prelinger'] },
     strategy: 'shuffle', dayparts: true },
@@ -619,7 +619,7 @@ export const CHANNELS = [
     rules: { all: ['documentary'], any: ['history', 'war', 'govt'] },
     strategy: 'shuffle', dayparts: false },
   { num: 603, id: 'government-films', name: 'Government Films', short: 'Gov Films', cat: 'doc', type: 'specialty',
-    desc: 'Films made by the United States government — the Army’s The Big Picture, Why We Fight, Private Snafu — which are in the public domain by law.',
+    desc: 'Films made by the United States government — the Army’s The Big Picture, Why We Fight, Private Snafu.',
     color: '#2d3436', logo: { mark: 'USA', shape: 'shield' },
     rules: { any: ['govt'] },
     strategy: 'shuffle', dayparts: false },

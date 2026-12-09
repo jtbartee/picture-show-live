@@ -60,13 +60,11 @@ export const BASIS = {
 // layer (held, few), or playback (none).
 //   t: { n, established, review, unresolved, restricted, compatible, schedulable, basis }
 export function candidateStatus(t, ch, need) {
+  // Version 4: authorization is metadata, so it never explains why a channel is off the air.
   if (ch && ch.active) return { code: 'on', label: `on the air, channel ${ch.cfg.num}`, num: ch.cfg.num };
-  if (ch && !ch.active && t.schedulable >= need) return { code: 'held', label: 'held: ' + ch.why, why: ch.why };
+  if (ch && !ch.active) return { code: 'held', label: 'held: ' + ch.why, why: ch.why };
   if (!t.compatible) return { code: 'none', label: 'no browser-playable copy identified' };
-  if (t.established > 0) return { code: 'few', label: `${t.schedulable} programme${t.schedulable === 1 ? '' : 's'} with established authorization can be scheduled; a channel needs ${need}` };
-  if (t.restricted && t.restricted >= t.review + t.unresolved) return { code: 'restricted', label: 'restricted: ' + (BASIS[t.basis] || t.basis) };
-  if (t.review && t.review >= t.unresolved) return { code: 'review', label: 'unresolved, under review: ' + (BASIS[t.basis] || t.basis) };
-  return { code: 'evidence', label: 'unresolved: ' + (BASIS[t.basis] || t.basis) };
+  return { code: 'few', label: `${t.schedulable} playable programme${t.schedulable === 1 ? '' : 's'} after duplicates and extras are set aside; a channel needs ${need}` };
 }
 
 export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, progs, used, version, eligibleCount, home }) {
@@ -137,7 +135,7 @@ export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, 
     if (!hits.length) { repRows.push({ label, s: null }); continue; }
     for (const s of hits.slice(0, label === 'Star Trek' || label === 'Doctor Who' || label === 'The Twilight Zone' || label === 'The Outer Limits' ? 4 : 2)) repRows.push({ label, s });
   }
-  const repTable = '| Series (as named in the brief) | Discovered as | Uploads | Unique episodes | Seasons | Duplicate copies | Eligible | Channel status |\n|---|---|---:|---:|---|---:|---:|---|\n' +
+  const repTable = '| Series (as named in the brief) | Discovered as | Uploads | Unique episodes | Seasons | Duplicate copies | Playable | Channel status |\n|---|---|---:|---:|---|---:|---:|---|\n' +
     repRows.map(({ label, s }) => s
       ? `| ${label} | ${s.name} | ${s.n_items} | ${fmt(s.episodes)} | ${s.seasons || '–'} | ${fmt(s.dup_episodes)} | ${s.eligible} | ${seriesStatus(s).label} |`
       : `| ${label} | no episodic series identified (see below) | 0 | 0 | – | – | 0 | – |`).join('\n') + '\n';
@@ -169,7 +167,7 @@ the item title, and from "Series: Episode" titles that recur across separate upl
   matched on season and episode, or on the episode title when the running times agree. Only one copy is kept
   (${fmt(AUDIT.duplicate_episodes)} duplicate episode copies).
 - **Not episodes:** trailers, promos, bumpers, intros, menus, interviews and other extras; segments under five minutes; off-air
-  recordings and marathons; feature-length specials inside a series upload (scheduled as films where eligible).
+  recordings and marathons; feature-length specials inside a series upload (scheduled as films).
 - **Not series:** a performer's or director's films (\`people\` in the aliases file), anthologies of separate films, uploads named for
   what they collect ("Silent Photoplays"), and channel dumps ("GSN Raw Recordings"). Uploads whose title is an identifier or a hash have
   an *unresolved series identity* and are counted, not guessed at.
@@ -188,16 +186,16 @@ the item title, and from "Series: Episode" titles that recur across separate upl
 | Documentary series | ${fmt(AUDIT.documentary_series)} |
 | Unique episodes | ${fmt(AUDIT.unique_episodes)} |
 | Duplicate episode copies set aside | ${fmt(AUDIT.duplicate_episodes)} |
-| Series with at least one eligible episode | ${fmt(S.filter(s => s.eligible > 0).length)} |
-| Series with three or more eligible episodes | ${fmt(elig3)} |
+| Series with at least one playable episode | ${fmt(S.filter(s => s.eligible > 0).length)} |
+| Series with three or more playable episodes | ${fmt(elig3)} |
 | **Dedicated series channels on the air** | **${seriesOn.length}** |
 
 The candidate count includes single-episode uploads that discovery could not tie to a longer run, such as a lone game-show
 episode titled with its date and guests. The figure that matters for television is series with three or more unique episodes.
 
-Discovery is separate from eligibility. Every series above is identified and counted whether or not it can be broadcast, and each one's
-status and reason is in [series-audit.tsv](series-audit.tsv) (one row per series, ${fmt(S.length)} rows). The TV Guide's series directory
-lists every series with three or more episodes. A series that is not on the air says why, and links to where it can be watched On Demand.
+Every series above is identified and counted, and each one's status is in [series-audit.tsv](series-audit.tsv) (one row per series,
+${fmt(S.length)} rows). Every series with three or more playable episodes is a channel in the TV Guide; the guide's series directory
+lists them all A–Z.
 
 ## The Adventures of Pete & Pete
 
@@ -213,19 +211,13 @@ lists every series with three or more episodes. A series that is not on the air 
   on title as well as number, so *Hard Day's Pete* (S01E08 in one upload, S1E13 in the other) is one episode, not two.
 - **Completeness:** ${pete.completeness === 'no-gaps-observed' ? 'no gaps observed in the numbering' : pete.completeness.replace(/-/g, ' ')}. Not described as complete.
 - **On Demand:** every upload is in the On Demand catalogue, where the episode drawer plays each episode.
-- **Eligible episodes:** ${pete.eligible}.
-- **Channel:** ${peteSt.label}.
-- **Candidate channel:** generated, like every series of three or more episodes. Authorization: ${(tallyOf.get(pete.id) || {}).established || 0} established,
-  ${(tallyOf.get(pete.id) || {}).unresolved || 0} unresolved, ${(tallyOf.get(pete.id) || {}).restricted || 0} restricted. Playable in a browser:
-  ${(tallyOf.get(pete.id) || {}).compatible || 0} of ${pete.episodes}. It is listed in the channel directory as discovered, not broadcasting, with
-  its researched availability (\`tools/tv/availability.json\`).
-- **Why it is unresolved, not restricted:** *The Adventures of Pete & Pete* is a Nickelodeon production (1989–1996), owned by
-  Paramount. Its copyright has not expired, and no authorization pathway applies: no licence from the rights holder, no official
-  collection or authorized source, no rights-holder embed of full episodes. Nothing restricts it either. An upload to the Internet
-  Archive is not authorization. The full investigation of every pathway and source is in [PETE-AND-PETE.md](PETE-AND-PETE.md). If
-  authorization is recorded (see [AUTHORIZATION.md](AUTHORIZATION.md)), the next build puts the series on the air automatically,
-  playing these ${pete.episodes} episodes in order; a household can watch its own copies as a channel today with Home television
-  ([HOME.md](HOME.md)).
+- **Playable episodes scheduled:** ${pete.eligible}.
+- **Channel:** ${peteSt.label}. The episodes play in broadcast order (specials first, then season and episode) and the run
+  loops, on the deterministic engine every channel uses.
+- **Source:** the same Internet Archive uploads On Demand plays, streamed from the Archive by the viewer's browser. Nothing is
+  downloaded or rehosted; if the Archive withdraws or restricts an upload, its slot shows the channel's standby card.
+- **Authorization metadata** (recorded, not a gate since version 4): ${(tallyOf.get(pete.id) || {}).established || 0} established,
+  ${(tallyOf.get(pete.id) || {}).unresolved || 0} unresolved, ${(tallyOf.get(pete.id) || {}).restricted || 0} restricted.
 
 `;
   } else sd += 'Not found in the catalogue.\n\n';
@@ -240,14 +232,9 @@ ${repTable}
 *Hey Arnold!* only inside off-air recordings and marathons (one tape of a 2000 marathon, a Halloween VHS backup, tapes shared with
 other programmes), which are not single programmes and cannot be split into episodes.
 
-"Unresolved" means the series is identified and has a candidate channel, but its broadcast authorization is not established: it is
-not in the public domain by age, not on a sourced public-domain list, not a US government work, and no verified licence, authorized
-source or permission is recorded. That is different from *restricted*, which is a confirmed reason not to broadcast. The remedies,
-none of which changes the engine:
-
-1. **An authorization pathway** recorded in \`tools/tv/rights-evidence.json\` (a grant) or \`tools/tv/sources.json\` (an authorized
-   source, such as a rights holder's own collection or embedded player), after which the series goes on the air on the next build.
-2. **A metadata correction**, where a series was misidentified, recorded in \`tools/tv/series-aliases.json\`.
+Since version 4 the On Demand catalogue is the source of truth for the TV Guide: every series with three or more playable
+episodes has a channel, whatever its authorization metadata says. That metadata (*established*, *unresolved*, *restricted*) is
+still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for information.
 
 ## Dedicated series channels on the air
 
@@ -259,8 +246,11 @@ none of which changes the engine:
     sd += `| ${c.num} | ${c.name} | ${c.series.kind} | ${ch.pool.length} | ${ch.hours.toFixed(1)} | ${(ch.hours / 24).toFixed(1)} d | ${c.series.completeness.replace(/-/g, ' ')} | ${first.replace(/\|/g, '/')} |\n`;
   }
   const heldSeries = lineup.filter(ch => ch.cfg.type === 'series' && !ch.active);
-  sd += `\n## Series with eligible episodes but no channel\n\n` + (heldSeries.length ? heldSeries.map(ch => `- **${ch.cfg.name}**: ${ch.why}.`).join('\n') : 'None.') + '\n';
-  sd += `\n## The largest discovered series\n\nThe 150 largest by unique episodes, with their status. All ${fmt(S.length)} are in [series-audit.tsv](series-audit.tsv).\n\n| Series | Kind | Year | Uploads | Episodes | Seasons | Completeness | Eligible | Status |\n|---|---|---:|---:|---:|---|---|---:|---|\n`;
+  sd += `\n## Series with playable episodes but no channel\n\n` + (heldSeries.length ? heldSeries.map(ch => `- **${ch.cfg.name}**: ${ch.why}.`).join('\n') : 'None.') + '\n';
+  const noted = seriesOn.filter(ch => ch.note);
+  sd += `\n## Notes on series channels\n\nOn the air like every other series; discovery's doubts about the name, kept for whoever curates the line-up.\n\n` +
+    (noted.length ? noted.map(ch => `- **${ch.cfg.num} ${ch.cfg.name}**: ${ch.note}.`).join('\n') : 'None.') + '\n';
+  sd += `\n## The largest discovered series\n\nThe 150 largest by unique episodes, with their status. All ${fmt(S.length)} are in [series-audit.tsv](series-audit.tsv).\n\n| Series | Kind | Year | Uploads | Episodes | Seasons | Completeness | Playable | Status |\n|---|---|---:|---:|---:|---|---|---:|---|\n`;
   for (const s of S.slice(0, 150)) sd += `| ${s.name.replace(/\|/g, '/')} | ${s.kind} | ${s.year || ''} | ${s.n_items} | ${fmt(s.episodes)} | ${(s.seasons || '').replace(/\|/g, '/').slice(0, 60)} | ${s.completeness.replace(/-/g, ' ')} | ${s.eligible} | ${seriesStatus(s).code} |\n`;
   fs.writeFileSync(path.join(ROOT, 'docs/SERIES-DISCOVERY.md'), sd);
 
@@ -316,7 +306,7 @@ ${Object.entries(AUDIT.programme_kinds).sort((a, b) => b[1] - a[1]).map(([k, v])
 
 ### By decade (programmes, by the year the upload states)
 
-| Decade | Catalogue | Eligible |
+| Decade | Catalogue | Scheduled |
 |---|---:|---:|
 ${Object.keys({ ...AUDIT.by_decade }).sort().map(d => `| ${d} | ${fmt(AUDIT.by_decade[d])} | ${fmt(AUDIT.eligible_by_decade[d] || 0)} |`).join('\n')}
 
@@ -328,10 +318,10 @@ ${Object.entries(AUDIT.by_language).map(([k, v]) => `${k} ${fmt(v)}`).join(' · 
 
 ${Object.entries(AUDIT.by_genre).map(([k, v]) => `${k} ${fmt(v)}`).join(' · ')}
 
-## Authorization of every programme
+## Authorization metadata of every programme
 
-Every programme was evaluated, including those later set aside for technical reasons (see [AUTHORIZATION.md](AUTHORIZATION.md)).
-Three classes, never interchangeable:
+Recorded for information. Since version 4 it does not decide what is broadcast: every technically playable programme in the
+catalogue is scheduled (see [AUTHORIZATION.md](AUTHORIZATION.md) for what the classes mean).
 
 | Class | Programmes | Share |
 |---|---:|---:|
@@ -349,7 +339,7 @@ The underlying statuses, as \`tools/tv/rights.py\` records them (requires-review
 |---|---:|---:|
 ${Object.entries(PS).sort((a, b) => b[1] - a[1]).map(([k, v]) => `| ${k} | ${fmt(v)} | ${pct(v, AUDIT.programmes_read)} |`).join('\n')}
 
-Programmes eligible by pathway (before collapsing other uploads of the same work):
+Scheduled programmes by recorded pathway (before collapsing other uploads of the same work):
 ${Object.entries(PW).sort((a, b) => b[1] - a[1]).map(([k, v]) => `**${k}** ${fmt(v)}`).join(' · ')}.
 
 Why programmes *require review*: ${Object.entries(AUDIT.requires_review_reasons).map(([k, v]) => `${k.trim()} (${fmt(v)})`).join('; ')}.
@@ -360,49 +350,47 @@ nor the files state a year. For most television this hardly matters, because a 1
 
 ## Where every programme went
 
-Each programme has exactly one primary outcome: eligible, or the first reason it is not, in this order. Technical problems come
-first, then structure (duplicates, extras), then rights. Overlapping reasons are not double-counted: a duplicate episode that also
-lacks evidence is counted once, as a duplicate. Its rights status still appears in the table above.
+Each programme has exactly one primary outcome: scheduled, or the first technical or structural reason it is not (no playable
+file, no measured running time, a disc menu, an extra, a compilation, another copy of an episode already kept). The only other
+reason is an editorial hold. Authorization is not a reason.
 
 | Primary outcome | Programmes | Share |
 |---|---:|---:|
-| **Eligible for broadcast** | **${fmt(eligibleCount)}** | ${pct(eligibleCount, AUDIT.catalogue_programmes)} |
+| **Scheduled (technically playable)** | **${fmt(eligibleCount)}** | ${pct(eligibleCount, AUDIT.catalogue_programmes)} |
 ${order.map(([k, v]) => `| ${k} | ${fmt(v)} | ${pct(v, AUDIT.catalogue_programmes)} |`).join('\n')}
 | **Total** | **${fmt(eligibleCount + excluded)}** | |
 
 - Technical and structural exclusions: ${fmt(sumOf(technical))} (${pct(sumOf(technical), AUDIT.catalogue_programmes)}).
-- Rights and editorial exclusions: ${fmt(sumOf(rightsR))} (${pct(sumOf(rightsR), AUDIT.catalogue_programmes)}).
+- Editorial holds: ${fmt(sumOf(rightsR))} (${pct(sumOf(rightsR), AUDIT.catalogue_programmes)}).
 
-**The largest limit is authorization, not engineering.** Almost all of the catalogue is film and television that is still in
-copyright and was uploaded by members of the public. Picture Show has no evidence that the rights holders permit it, so those
-programmes are identified, counted and kept off the air. The technical exclusions are mostly not programmes at all: compilations,
-off-air recordings, disc menus, extras and duplicate copies.
+The technical exclusions are mostly not programmes at all: compilations, off-air recordings, disc menus, extras and duplicate
+copies of an episode or film that is scheduled from another upload.
 
 ## Candidate channels (channel generation)
 
-Generated from every catalogue programme, before and apart from authorization (\`tools/tv/candidates.py\`):
+Generated from every catalogue programme (\`tools/tv/candidates.py\`); every candidate with three or more playable programmes is on the air:
 
 | | Candidates | On the air |
 |---|---:|---:|
 | Series (three or more unique episodes) | ${fmt(CANDS.series.length)} | ${fmt(seriesOn.length)} |
 | Genre, decade and media-type mixes (eight or more programmes) | ${fmt(CANDS.mixes.length)} | ${fmt(active.filter(ch => ch.cfg.type === 'mix').length)} |
 
-Every candidate is in the channel directory (\`tv-directory.json\`), with its authorization, playability and schedulable counts.
+Every candidate is also in the channel directory (\`tv-directory.json\`).
 
-## Authorized source integrations
+## Source integrations
 
-Programmes from publishers whose own statement establishes their rights (\`tools/tv/sources.json\`). They feed the television network
-only; the On Demand catalogue is unchanged.
+Programmes from publishers' own collections and channels (\`tools/tv/sources.json\`). They feed the television network only; the
+On Demand catalogue is unchanged.
 
 | Source | Items fetched | Established | Unresolved | Restricted | Scheduled programmes |
 |---|---:|---:|---:|---:|---:|
 ${Object.entries(AUDIT.sources || {}).map(([k, v]) => `| ${k} | ${fmt(v.items || 0)} | ${fmt(v.established || 0)} | ${fmt(v.unresolved || 0)} | ${fmt(v.restricted || 0)} | ${fmt(v['scheduled programmes'] || 0)} |`).join('\n')}
 
-## From eligible to scheduled
+## From playable to scheduled
 
 | | |
 |---|---:|
-| Eligible programmes | ${fmt(eligibleCount)} |
+| Technically playable programmes | ${fmt(eligibleCount)} |
 | Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | ${fmt(progs.length)} |
 | Unique programmes actually scheduled on at least one channel | ${fmt(scheduled.length)} |
 | Channel memberships (a programme on five channels counts five times) | ${fmt(memberships)} |

@@ -83,90 +83,70 @@ test('review.json blocks by id and by title, with a stated reason', () => {
 });
 
 // ---------------------------------------------------------------- committed data
-const elig = read('data/tv-eligible.json');
+// Version 4: the rights rule above still runs and its finding is recorded on
+// every title, but it no longer decides what is broadcast.
+import { readEligible, attachAll } from './store.mjs';
+const elig = await readEligible();
 const man = read('data/tv-manifest.json');
 const review = read('tools/tv/review.json');
 
-test('every eligible title records a reason consistent with the cutoff it was judged under', () => {
-  assert.ok(elig.titles.length > 1000);
-  const year = Number(elig.catalogue.slice(0, 4));
-  const ev = read('tools/tv/rights-evidence.json');
-  assert.equal(elig.evidence_version, ev.version, 'built from the committed evidence manifest');
-  const grants = ev.grants.map(g => g.evidence);
-  const sources = new Map(read('tools/tv/sources.json').sources.map(s => [s.id, s]));
-  for (const t of elig.titles) {
-    assert.ok(Object.hasOwn(ev.pathways, t.path), t.id + ': a known pathway, not ' + t.path);
-    if (t.src) {
-      // an authorized source integration: its pathway and its published evidence
-      const src = sources.get(t.src);
-      assert.ok(src, t.id + ': a source in sources.json');
-      assert.equal(t.path, src.pathway, t.id);
-      assert.ok(t.evidence === src.source || (src.videos || []).some(v => v.licence_source === t.evidence), t.id + ': cites its source');
-    } else if (t.path === 'public-domain-age') {
-      assert.match(t.rights, /^published \d{4}, 95\+ years ago$/, t.id);
-      assert.ok(t.year <= elig.rights_cutoff, t.id + ' ' + t.year);
-    } else if (t.path === 'public-domain-listed') assert.equal(t.rights, 'on the sourced US public-domain list', t.id);
-    else if (t.path === 'us-government-work' && /^a work of the US government/.test(t.rights))
-      assert.match(t.evidence, /17 U\.S\.C\. 105/, t.id);           // every credited creator is a federal body
-    else assert.ok(grants.some(g => t.rights.includes(g.slice(0, 60))), t.id + ': a grant in rights-evidence.json, quoted');
-  }
-  assert.equal(elig.rights_cutoff, year - 96);
+test('every scheduled title records its authorization class, as information', () => {
+  assert.ok(elig.titles.length > 50000, String(elig.titles.length));
+  const classes = { established: 0, unresolved: 0, restricted: 0 };
+  for (const t of elig.titles) { assert.ok(t.auth in classes, t.id + ': ' + t.auth); classes[t.auth]++; }
+  assert.ok(classes.unresolved > classes.established, 'most of the catalogue has no established authorization, and is scheduled anyway');
 });
 
-test('the manifest broadcasts only eligible titles, never a held-back one, and plays only Archive files or verified embeds', () => {
+test('the manifest broadcasts catalogue programmes, never an editorial hold, and plays only Archive files or verified embeds', () => {
   const embeds = new Set(read('tools/tv/sources.json').sources.flatMap(s => (s.videos || []).map(v => 'yt:' + v.id)));
-  const ok = new Map(elig.titles.map(t => [t.id, t]));
-  const works = new Set(elig.titles.map(t => t.work));
-  // the same work key as eligible.py: the title without a leading article, and the year
-  const workOf = p => p[2].toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '') + '|' + p[3];
-  // an episode whose series this build broadcasts from another upload's copy
-  const seriesItems = new Set(read('data/tv-audit.json').series.filter(s => s.eligible > 0).flatMap(s => s.items));
-  const held = new Set([...Object.keys(review.no_broadcast || {}), ...Object.keys(review.block || {})]);
-  let n = 0;
+  const held = new Set([...Object.keys(review.no_broadcast || {}), ...Object.keys(review.block || {})].filter(k => !k.startsWith('_')));
+  const ok = new Set(elig.titles.map(t => t.id));
   const latest = man.editions[man.editions.length - 1];
-  for (const ed of man.editions) {
-    assert.equal(ed.rightsCutoff, elig.rights_cutoff);
-    for (const p of ed.progs) {
-      n++;
-      // The newest edition is built from this eligible list. An earlier edition is
-      // history and is never rebuilt (so its days replay exactly); where this build
-      // keeps another upload of the same work instead, that work must still be eligible.
-      if (ed === latest) assert.ok(ok.has(p[0]), p[0] + ' is not on the eligible list');
-      else assert.ok(ok.has(p[0]) || works.has(workOf(p)) || seriesItems.has(p[0]), p[0] + ' (' + workOf(p) + ') is not on the eligible list');
-      assert.ok(!held.has(p[0]), p[0] + ' is held back from broadcast');
-      for (const f of [p[5], ...(p[6] || []), ...((p[7] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))]) {
-        if (!f) continue;
-        // a file is a path inside its Archive item, or the rights holder's own video in sources.json
-        if (/^yt:/.test(f)) assert.ok(embeds.has(f) && f === p[0], 'an embed must be a recorded, verified video: ' + f);
-        else assert.ok(!/^[a-z]+:|^\/\//i.test(f), 'a programme file is a path inside its Archive item: ' + f);
-      }
+  const check = (id, files) => {
+    assert.ok(!held.has(id), id + ' is held back from broadcast');
+    for (const f of files) {
+      if (!f) continue;
+      if (/^yt:/.test(f)) assert.ok(embeds.has(f) && f === id, 'an embed must be a recorded, verified video: ' + f);
+      else assert.ok(!/^[a-z][a-z0-9+.-]*:\/\/|^\/\//i.test(f), 'a programme file is a path inside its Archive item, not a URL: ' + f);
     }
+  };
+  let n = 0;
+  for (const ed of man.editions) {
+    if (ed.store) {
+      for (let k = 0; k * ed.chunk < ed.count; k++) for (const r of read(ed.store + 'r/' + k + '.json')) {
+        n++;
+        if (ed === latest) assert.ok(ok.has(r[0]), r[0] + ' is not in the catalogue list');
+        check(r[0], [r[3], ...(r[4] || []), ...((r[8] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))]);
+      }
+    } else for (const p of ed.progs) { n++; check(p[0], [p[5], ...(p[6] || []), ...((p[7] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))]); }
   }
-  assert.ok(n > 1000);
+  assert.ok(n > 500000, n + ' programmes');
 });
 
 test('every on-air channel has a distinct number in range, and a full day of real programmes', () => {
   const TVEngine = createRequire(import.meta.url)('../../src/js/tv/engine.js');
-  const net = TVEngine.create(man);
-  // each edition's channels, over a day of that edition (or what is left of it before the next)
+  const net = attachAll(TVEngine.create(man), { records: false });
+  // each edition's channels, over a day of that edition (or what is left of it before the next);
+  // every shuffle channel and a sample of the series channels
   man.editions.forEach((ed, k) => {
     const t0 = Math.max(Date.now(), ed.from), next = man.editions[k + 1]?.from ?? Infinity;
     const t1 = Math.min(t0 + 864e5, next);
     if (t1 - t0 < 3600e3) return;
-    for (const c of net.channelsAt(t0)) {
+    net.channelsAt(t0).forEach((c, i) => {
+      if (c.type === 'series' && i % 25) return;
       const slots = net.slotsBetween(c.num, t0, t1);
       const on = slots.filter(s => s.kind !== 'break').reduce((a, s) => a + Math.min(s.end, t1) - Math.max(s.start, t0), 0);
       assert.ok(on > 0.85 * (t1 - t0), c.num + ' is programmed for most of the day: ' + Math.round(on / (t1 - t0) * 100) + '%');
-    }
+    });
   });
   for (const ed of man.editions) {
     const nums = ed.channels.map(c => c.num);
     assert.equal(new Set(nums).size, nums.length);
     for (const c of ed.channels) {
-      assert.ok(Number.isInteger(c.num) && c.num >= 100 && c.num <= 9999, String(c.num));
-      if (c.series) assert.ok(c.num >= 1000 && c.num <= 8999, c.num + ': series channels are numbered 1000-8999');
-      if (c.type === 'mix') assert.ok(c.num >= 9000, c.num + ': generated mixes are numbered from 9000');
-      else assert.ok(c.num < 9000, c.num + ': 9000 and up is only ever a generated mix');
+      assert.ok(Number.isInteger(c.num) && c.num >= 100 && c.num <= 99999, String(c.num));
+      if (c.series) assert.ok((c.num >= 1000 && c.num <= 8999) || c.num >= 10000, c.num + ': series channels are numbered 1000-8999, then from 10000');
+      if (c.type === 'mix') assert.ok(c.num >= 9000 && c.num <= 9999, c.num + ': generated mixes are numbered 9000-9999');
+      else assert.ok(c.num < 9000 || c.num >= 10000, c.num + ': 9000-9999 is only ever a generated mix');
       assert.ok(c.name && c.desc, c.num + ' has a name and description');
     }
   }

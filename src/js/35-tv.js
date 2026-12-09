@@ -145,7 +145,60 @@ var TV=(function(){
     for(var i=0;i<net.editions.length;i++) if(net.editions[i].id===slot.edition) return net.editions[i];
     return net.editionAt(slot.start);
   }
-  function prog(slot,p){ return edOf(slot).progs[p]; }
+  /* A catalogue edition's records load in chunks (see below); until a
+     programme's arrives it reads as a placeholder with its running time. */
+  function prog(slot,p){
+    var ed=edOf(slot), pr=ed.progs[p];
+    if(pr) return pr;
+    ensureRecords(ed.id,[p]);
+    var pt=ed.PT&&ed.PT[p];
+    return ['',ed.S?ed.S[p]:0,'…',0,0,'',0,pt?pt.map(function(x){ return ['',0,x]; }):0,0,0,-1];
+  }
+
+  /* ---------- catalogue editions: loading what a channel needs ----------
+     The whole catalogue is on the air, far too much to put in the page. A
+     shuffle channel's pools (tv/<edition>/c/<num>.json) load when the channel
+     is tuned or comes into view in the guide, and programme records -- titles,
+     files, episode numbers -- in chunks (tv/<edition>/r/<k>.json) when a slot
+     that needs them is shown. The schedule does not depend on load order: the
+     engine computes nothing for a channel until its pools are attached. */
+  var LD={ch:{},rec:{},timer:0,failed:{}};
+  function getJSON(url){
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+  }
+  function ensureChannel(num,t){
+    var n=net.needs(num,t); if(!n) return null;
+    var k=n.edition+'|'+num;
+    if(!LD.ch[k]) LD.ch[k]=getJSON(n.url).then(function(d){ net.attach(n.edition,num,d); loaded(); },
+      function(e){ delete LD.ch[k]; throw e; });
+    return LD.ch[k];
+  }
+  function ensureRecords(edId,ps){
+    var ks=net.chunksFor(edId,ps), ws=[];
+    ks.forEach(function(k){
+      var key=edId+'|'+k;
+      if(!LD.rec[key]) LD.rec[key]=getJSON(net.chunkURL(edId,k)).then(function(r){ net.addRecords(edId,k,r); loaded(); },
+        function(e){ delete LD.rec[key]; throw e; });
+      ws.push(LD.rec[key]);
+    });
+    if(!ws.length) return null;
+    var all=Promise.all(ws); all.catch(function(){});
+    return all;
+  }
+  function ensureSlot(s){ var m=s&&s.missing; return m&&m.length?ensureRecords(s.edition,m):null; }
+  /* channel pools and records for every channel in view, in one pass */
+  function ensureView(nums,ta,tb){
+    nums.forEach(function(num){ var w=ensureChannel(num,ta)||ensureChannel(num,tb); if(w) w.catch(function(){}); });
+  }
+  function loaded(){
+    if(LD.timer) return;
+    LD.timer=setTimeout(function(){
+      LD.timer=0; if(!visible) return;
+      shown.key=''; renderNow(); scheduleRender();
+      if(view==='list') renderList();
+      if(!miniEl.hidden) Array.prototype.forEach.call(miniList.querySelectorAll('.mp[data-wait]'),function(mp){ delete mp.dataset.done; delete mp.dataset.wait; miniFill(mp.parentNode); });
+    },80);
+  }
   /* [id, secs, title, year, tags, file, alts, parts, chapter or episode, series, season (-1: none)] */
   function slotLabel(s){
     if(s.series&&s.ep) return s.series+' — '+s.title;
@@ -343,8 +396,13 @@ var TV=(function(){
 
   function load(tok){
     if(tok!==S.token||!visible) return;
+    /* a catalogue channel's pools, then the records of what is on */
+    var wc=ensureChannel(S.num,clock.now());
+    if(wc){ spin(true); wc.then(function(){ load(tok); },function(){ if(tok===S.token) standby('unavailable'); }); return; }
     var now=net.nowAt(S.num,clock.now());
     if(!now){ offAir(); return; }
+    var wr=ensureSlot(now.slot);
+    if(wr){ S.slot=now.slot; S.item=now.item; renderNow(); spin(true); wr.then(function(){ load(tok); },function(){ if(tok===S.token) standby('unavailable'); }); return; }
     var changed=!S.slot||S.slot.start!==now.slot.start;
     S.slot=now.slot; S.item=now.item;
     renderNow(); if(changed) markTuned();
@@ -592,14 +650,15 @@ var TV=(function(){
 
   /* ---------- typing a channel number ---------- */
   var entry='';
-  /* Up to four digits. Three tune at once unless a four-digit channel starts
-     with them (series channels are numbered from 1001). */
+  /* Up to five digits. Three or four tune at once unless a longer channel
+     number starts with them (series channels are numbered from 1001, and past
+     8999 from 10001). */
   function longer(e){ var n=+e*10; return chans().some(function(c){ return c.num>=n&&c.num<n+10; }); }
   function digit(d){
-    entry=(entry+d).slice(-4);
+    entry=(entry+d).slice(-5);
     entryEl.textContent=entry.length>3?entry.split('').join(' '):(entry+'___').slice(0,3).split('').join(' ');
     entryEl.classList.add('show');
-    if(entry.length===4||(entry.length===3&&!longer(entry))) commitEntry(); else later('entry',commitEntry,1700);
+    if(entry.length===5||(entry.length>=3&&!longer(entry))) commitEntry(); else later('entry',commitEntry,1700);
   }
   function commitEntry(){
     clearTimeout(S.timers.entry);
@@ -687,8 +746,12 @@ var TV=(function(){
   }
   function miniFill(li,now){
     var mp=li.querySelector('.mp'); if(!mp||mp.dataset.done) return;
-    var n=net.nowAt(+li.id.slice(3),now||clock.now());
-    mp.textContent=n?slotLabel(n.slot)+' · until '+tf(n.slot.end):''; mp.dataset.done='1';
+    var num=+li.id.slice(3), t=now||clock.now();
+    var w=ensureChannel(num,t);
+    var n=w?null:net.nowAt(num,t);
+    if(n&&ensureSlot(n.slot)) w=true;
+    mp.textContent=n?slotLabel(n.slot)+' · until '+tf(n.slot.end):w?'…':''; mp.dataset.done='1';
+    if(w){ mp.dataset.wait='1'; if(w.catch) w.catch(function(){}); }
   }
   var miniIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ miniFill(e.target); miniIO.unobserve(e.target); } });
@@ -743,6 +806,7 @@ var TV=(function(){
         title=slotLabel(s);
         meta=slotMeta(s);
         nxt=nextOf(s);
+        if(nxt) ensureSlot(nxt);
       }
       nowEl.querySelector('.nKick').textContent=kick;
       $('#tvNowTitle').textContent=title||'—';
@@ -794,6 +858,8 @@ var TV=(function(){
   var info=$('#tvInfo');
   function openInfo(num,slot){
     var c=chan(num); if(!c||!slot) return;
+    var wr=ensureSlot(slot);
+    if(wr){ wr.then(function(){ openInfo(num,slot); },function(){}); return; }
     var now=clock.now(), onNow=slot.start<=now&&now<slot.end;
     info.style.setProperty('--c',c.color);
     info.querySelector('.iKick').textContent=c.num+' '+c.name+' · '+dayWord(slot.start)+' '+span(slot.start,slot.end)+(slot.event?' · '+slot.event:'');
@@ -882,7 +948,9 @@ var TV=(function(){
     var hay=hayCache[c.num]||(hayCache[c.num]=fold([c.num,c.name,c.short,c.desc,catLabel(c.cat),c.type,c.series&&c.series.kind].join(' ')));
     var rest=words.filter(function(w){ return hay.indexOf(w)<0; });
     if(!rest.length) return true;
-    var n=net.nowAt(c.num,now); if(!n) return false;
+    /* what is on now, where it is already known: a search does not fetch every channel's records */
+    if(!net.ready(c.num,now)) return false;
+    var n=net.nowAt(c.num,now); if(!n||n.slot.missing) return false;
     var on=fold(slotLabel(n.slot)+' '+n.slot.progs.map(function(p){ var pr=prog(n.slot,p); return pr[2]+' '+(pr[9]||''); }).join(' '));
     return rest.every(function(w){ return on.indexOf(w)>=0; });
   }
@@ -995,7 +1063,9 @@ var TV=(function(){
     var x0=epg.scrollLeft, w=epg.clientWidth-G.chw, y0=epg.scrollTop, h=epg.clientHeight-40;
     var tA=Math.max(G.start,tOf(x0)-45*MIN), tB=Math.min(G.end,tOf(x0+w)+45*MIN);
     var r0=Math.max(0,Math.floor(y0/G.row)-3), r1=Math.min(G.rows.length,Math.ceil((y0+h)/G.row)+3);
-    var keepCh={}, keepCell={}, keepT={}, act=document.activeElement;
+    var keepCh={}, keepCell={}, keepT={}, act=document.activeElement, want={}, wantAny=false;
+    var inView=[]; for(var rv=r0;rv<r1;rv++) inView.push(G.rows[rv].num);
+    ensureView(inView,tA,tB);
     for(var r=r0;r<r1;r++){
       var c=G.rows[r], hk=String(c.num);
       keepCh[hk]=1;
@@ -1004,8 +1074,19 @@ var TV=(function(){
       he.style.top=(r*G.row)+'px';
       he.classList.toggle('on',c.num===S.num);
       var slots=net.slotsBetween(c.num,tA,tB);
+      if(!net.ready(c.num,tA)||!net.ready(c.num,tB)){
+        /* the channel's pools are on their way: hold its row */
+        var lk=c.num+'|loading';
+        keepCell[lk]=1;
+        var le=G.cellEls[lk];
+        if(!le){ le=G.cellEls[lk]=el('div','gc card'); le.appendChild(el('span','gt','Tuning…')); le.dataset.r=r; le.dataset.n=c.num; epgCells.appendChild(le); }
+        var la=slots.length?slots[slots.length-1].end:tA;
+        le.style.left=xOf(Math.max(la,G.start))+'px'; le.style.width=Math.max(2,xOf(tB)-xOf(Math.max(la,G.start))-1)+'px'; le.style.top=(r*G.row)+'px';
+      }
       for(var i=0;i<slots.length;i++){
         var s=slots[i], k=c.num+'|'+s.start;
+        var miss=s.missing;
+        if(miss){ (want[s.edition]||(want[s.edition]=[])).push.apply(want[s.edition],miss); wantAny=true; }
         keepCell[k]=1;
         var ce=G.cellEls[k];
         var a=Math.max(s.start,G.start), b=Math.min(s.end,G.end);
@@ -1019,6 +1100,8 @@ var TV=(function(){
           epgCells.appendChild(ce);
         }
         ce.dataset.r=r;
+        var lab=slotLabel(s);
+        if(ce.firstChild.textContent!==lab){ ce.firstChild.textContent=lab; ce.lastChild.textContent=tf(s.start)+(slotMeta(s)?' · '+slotMeta(s):''); }
         ce.style.left=xOf(a)+'px'; ce.style.width=Math.max(2,xOf(b)-xOf(a)-1)+'px'; ce.style.top=(r*G.row)+'px';
         /* a programme that began off the left edge keeps its title in view */
         var lead=x0-xOf(a);
@@ -1031,6 +1114,7 @@ var TV=(function(){
         ce.setAttribute('aria-label',cellLabel(c,s,now));
       }
     }
+    if(wantAny) for(var ek in want) ensureRecords(ek,want[ek]);
     for(var k1 in G.chEls) if(!keepCh[k1]&&!G.chEls[k1].contains(act)){ G.chEls[k1].remove(); delete G.chEls[k1]; }
     for(var k2 in G.cellEls) if(!keepCell[k2]&&G.cellEls[k2]!==act){ G.cellEls[k2].remove(); delete G.cellEls[k2]; }
     /* the time ruler: every half hour, the date at midnight */
@@ -1344,9 +1428,24 @@ var TV=(function(){
     var now=clock.now(), act=document.activeElement, actId=act&&act.dataset&&act.dataset.lid;
     gList.textContent='';
     var si=rowOf(S.num); if(si>=listShown) listShown=Math.ceil((si+1)/LIST_STEP)*LIST_STEP;
-    G.rows.slice(0,listIO?listShown:G.rows.length).forEach(function(c){
-      var n=net.nowAt(c.num,now); if(!n) return;
+    var rows=G.rows.slice(0,listIO?listShown:G.rows.length);
+    ensureView(rows.map(function(c){ return c.num; }),now,now);
+    rows.forEach(function(c){
+      var n=net.nowAt(c.num,now);
+      if(!n){
+        if(net.ready(c.num,now)) return;
+        /* pools on their way: the channel is listed, and filled in when they arrive */
+        var wl=el('li'); wl.style.setProperty('--c',c.color);
+        var wb=el('button','lb'); wb.type='button'; wb.dataset.lid='t'+c.num;
+        wb.setAttribute('aria-label','Channel '+c.num+', '+c.name+'. Tune in.');
+        wb.appendChild(el('span','lc',c.name)); wb.appendChild(el('span','lp','…'));
+        wb.addEventListener('click',function(){ tune(c.num); scrollToSet(); });
+        var wn=el('span','ln',String(c.num)); wn.setAttribute('aria-hidden','true');
+        wl.appendChild(wn); wl.appendChild(wb); gList.appendChild(wl);
+        return;
+      }
       var nx=net.after(c.num,now,1)[0];
+      ensureSlot(n.slot); if(nx) ensureSlot(nx);
       var li=el('li'); li.style.setProperty('--c',c.color);
       if(c.num===S.num) li.classList.add('on');
       var b=el('button','lb'); b.type='button'; b.dataset.lid='t'+c.num;
@@ -1494,7 +1593,17 @@ var TV=(function(){
       currentTime:vid.currentTime,expected:liveOffset(),view:view,filter:filter,favs:prefs.favs.slice()}; },
     tune:function(n){ tune(n,{immediate:true}); }, surf:surf, prev:prevChannel, surprise:surprise,
     returnToLive:returnToLive, openInfo:openInfo, setView:setView, get video(){ return vid; }, prefsKey:PK,
-    setMedia:function(fn){ mediaMap=typeof fn==='function'?fn:null; }};
+    setMedia:function(fn){ mediaMap=typeof fn==='function'?fn:null; },
+    /* load what the engine needs to answer for these channels between ta and tb:
+       their pools, then the records of every programme scheduled in that span */
+    preload:function(nums,ta,tb){
+      tb=tb||ta;
+      return Promise.all(nums.map(function(num){ return Promise.all([ensureChannel(num,ta),ensureChannel(num,tb)]); })).then(function(){
+        var by={};
+        nums.forEach(function(num){ net.slotsBetween(num,ta,tb).forEach(function(s){ (by[s.edition]=by[s.edition]||[]).push.apply(by[s.edition],s.progs); }); });
+        return Promise.all(Object.keys(by).map(function(e){ return ensureRecords(e,by[e]); }));
+      }).then(function(){ return true; });
+    }};
 
   return {available:true,show:show,hide:hide,isOn:function(){ return visible; },lastMode:function(){ return prefs.mode; }};
 })();

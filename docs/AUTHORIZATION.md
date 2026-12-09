@@ -1,5 +1,15 @@
 # Version 3: five layers, and what each one decides
 
+> **Version 4 (December 2026): the On Demand catalogue is the source of truth for the TV Guide.**
+> Authorization is no longer a requirement for channel generation, scheduling or playback. Every
+> technically playable programme in the catalogue is scheduled, every series with three or more playable
+> episodes has a channel, and every mixed-media candidate with three or more playable programmes is on the
+> air. The classes below are still computed and recorded (the catalogue audit, `series-audit.tsv` and the
+> channel directory report them) as information only. Programmes stream from the same Internet Archive
+> items, with the same player, as On Demand; nothing is downloaded or rehosted, and an item the Archive
+> restricts or withdraws simply fails over to the channel's standby card. The only programmes kept off the
+> air on purpose are the ten editorial holds in `tools/tv/review.json`. See [TV.md](TV.md).
+
 Picture Show Television answers five questions about every programme, in five separate layers. No layer answers another's
 question: being in the catalogue does not make a programme broadcastable, a file that plays is not therefore authorized, and a
 programme without authorization still gets a candidate channel, a place in the directory and its availability.

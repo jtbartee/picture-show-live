@@ -2,7 +2,7 @@
 
 How the whole Picture Show catalogue was processed for television, measured by `python3 tools/tv/eligible.py` and
 `node tools/tv/build-tv.mjs`. Catalogue of 2026-11-03, public-domain cutoff 1930, rights-evidence manifest
-version 2, schedule version 2.2, edition `e1adro97`. Every number below is counted from the data.
+version 2, schedule version 2.2, edition `e1a2gd6c`. Every number below is counted from the data.
 None is estimated.
 
 ## The catalogue
@@ -51,24 +51,24 @@ None is estimated.
 
 ### By decade (programmes, by the year the upload states)
 
-| Decade | Catalogue | Eligible |
+| Decade | Catalogue | Scheduled |
 |---|---:|---:|
-| 1880s | 5 | 0 |
-| 1890s | 103 | 32 |
-| 1900s | 4,784 | 876 |
-| 1910s | 1,937 | 1,723 |
-| 1920s | 3,252 | 2,770 |
-| 1930s | 7,283 | 1,731 |
-| 1940s | 6,702 | 2,448 |
-| 1950s | 11,655 | 1,249 |
-| 1960s | 17,651 | 741 |
-| 1970s | 23,046 | 393 |
-| 1980s | 56,053 | 247 |
-| 1990s | 72,707 | 636 |
-| 2000s | 88,550 | 1,094 |
-| 2010s | 52,232 | 44 |
-| 2020s | 28,841 | 2 |
-| unknown | 684,798 | 5,166 |
+| 1880s | 5 | 3 |
+| 1890s | 103 | 96 |
+| 1900s | 4,784 | 1,378 |
+| 1910s | 1,937 | 1,880 |
+| 1920s | 3,252 | 3,627 |
+| 1930s | 7,283 | 7,388 |
+| 1940s | 6,702 | 8,211 |
+| 1950s | 11,655 | 11,491 |
+| 1960s | 17,651 | 13,407 |
+| 1970s | 23,046 | 17,930 |
+| 1980s | 56,053 | 43,030 |
+| 1990s | 72,707 | 51,691 |
+| 2000s | 88,550 | 58,627 |
+| 2010s | 52,232 | 34,710 |
+| 2020s | 28,841 | 19,027 |
+| unknown | 684,798 | 557,516 |
 
 ### By language (programmes, first language the item states; top 25)
 
@@ -78,10 +78,10 @@ unk 666,540 · eng 371,303 · spa 5,438 · jpn 5,371 · ger 2,990 · tur 910 · 
 
 completeseries 834,230 · animation 405,642 · anime 310,995 · television 70,888 · comedy 63,099 · family 58,280 · classictv 52,321 · gameshows 45,862 · homevideo 43,873 · documentary 41,919 · drama 32,819 · scifi 30,682 · horror 28,662 · vault 25,550 · crime 19,602 · tv90s 17,886 · adventure 16,549 · action 16,162 · musical 15,979 · satmorning 15,789 · mystery 13,900 · tv80s 12,979 · history 12,220 · fantasy 11,735 · british 11,017 · religious 10,790 · western 10,413 · japanese 9,454 · war 8,860 · thriller 7,736 · romance 7,423 · silent 4,322 · serial 4,298 · spanish 4,151 · hindi 4,091 · short 3,460 · argentine 3,431 · experimental 3,354 · noir 2,990 · eastchina 2,816 · french 2,728 · silentcomedy 2,678 · german 2,442 · colorized 2,175 · propaganda 2,010 · povertyrow 1,548 · italian 1,463 · restored 1,423 · sports 1,410 · soviet 1,308 · turkish 1,258 · brazil 932 · precode 862 · exploitation 843 · greek 783 · eastereuro 605 · pioneers 531 · nordic 343 · dutch 228 · mexican 220
 
-## Authorization of every programme
+## Authorization metadata of every programme
 
-Every programme was evaluated, including those later set aside for technical reasons (see [AUTHORIZATION.md](AUTHORIZATION.md)).
-Three classes, never interchangeable:
+Recorded for information. Since version 4 it does not decide what is broadcast: every technically playable programme in the
+catalogue is scheduled (see [AUTHORIZATION.md](AUTHORIZATION.md) for what the classes mean).
 
 | Class | Programmes | Share |
 |---|---:|---:|
@@ -114,78 +114,73 @@ The underlying statuses, as `tools/tv/rights.py` records them (requires-review a
 | eligible | 7,349 | 0.69% |
 | restricted | 2,587 | 0.24% |
 
-Programmes eligible by pathway (before collapsing other uploads of the same work):
-**public-domain-age** 6,408 · **public-domain-listed** 571 · **us-government-work** 77 · **public-domain-verified** 41 · **open-licence-verified** 1.
+Scheduled programmes by recorded pathway (before collapsing other uploads of the same work):
+**null** 821,387 · **public-domain-age** 6,408 · **public-domain-listed** 571 · **us-government-work** 77 · **public-domain-verified** 41 · **open-licence-verified** 1.
 
-Why programmes *require review*: a licence is declared by the uploader (77,966); credits a government body alongside others; needs review (110); review (18); a 2008 release of older films (8); a 2014 release of older films (2).
+Why programmes *require review*: a licence is declared by the uploader (98,024); credits a government body alongside others; needs review (216); review (21); a 2008 release of older films (8); a 2014 release of older films (2); a 2019 release of older films (1).
 
 Why there is *insufficient evidence* (the public-domain rule's finding, when no other pathway applies):
-undated (525,826); published after 1930 (213,715); names a year after 1930 (775); a multi-programme item without its own year (583); names a later year than its listing (21); implausible year (6). "Undated" means neither the title
+undated (664,115); published after 1930 (282,305); names a year after 1930 (3,934); a multi-programme item without its own year (1,007); names a later year than its listing (24); implausible year (6). "Undated" means neither the title
 nor the files state a year. For most television this hardly matters, because a 1990s series is not public domain whatever its date.
 
 ## Where every programme went
 
-Each programme has exactly one primary outcome: eligible, or the first reason it is not, in this order. Technical problems come
-first, then structure (duplicates, extras), then rights. Overlapping reasons are not double-counted: a duplicate episode that also
-lacks evidence is counted once, as a duplicate. Its rights status still appears in the table above.
+Each programme has exactly one primary outcome: scheduled, or the first technical or structural reason it is not (no playable
+file, no measured running time, a disc menu, an extra, a compilation, another copy of an episode already kept). The only other
+reason is an editorial hold. Authorization is not a reason.
 
 | Primary outcome | Programmes | Share |
 |---|---:|---:|
-| **Eligible for broadcast** | **19,152** | 1.8% |
-| insufficient authorization evidence | 740,926 | 69.9% |
+| **Scheduled (technically playable)** | **830,012** | 78.3% |
 | compilation or off-air recording (not one programme) | 104,144 | 9.8% |
-| requires review | 78,104 | 7.4% |
 | duplicate episode (another copy is kept) | 71,590 | 6.8% |
 | disc image (menus and extras, not a programme) | 22,741 | 2.1% |
 | missing essential duration | 18,174 | 1.7% |
 | extra, trailer, promo or clip | 14,455 | 1.4% |
-| duplicate work (another upload is kept) | 3,214 | 0.30% |
-| restricted | 2,357 | 0.22% |
-| unreliable shape (alternate prints or parts) | 155 | 0.01% |
+| duplicate work (another upload is kept) | 14,217 | 1.3% |
+| unreliable shape (alternate prints or parts) | 8,369 | 0.79% |
 | editorial hold | 10 | 0.00% |
-| **Total** | **1,075,022** | |
+| **Total** | **1,083,712** | |
 
-- Technical and structural exclusions: 234,473 (22.1%).
-- Rights and editorial exclusions: 821,397 (77.5%).
+- Technical and structural exclusions: 253,690 (23.9%).
+- Editorial holds: 10 (0.00%).
 
-**The largest limit is authorization, not engineering.** Almost all of the catalogue is film and television that is still in
-copyright and was uploaded by members of the public. Picture Show has no evidence that the rights holders permit it, so those
-programmes are identified, counted and kept off the air. The technical exclusions are mostly not programmes at all: compilations,
-off-air recordings, disc menus, extras and duplicate copies.
+The technical exclusions are mostly not programmes at all: compilations, off-air recordings, disc menus, extras and duplicate
+copies of an episode or film that is scheduled from another upload.
 
 ## Candidate channels (channel generation)
 
-Generated from every catalogue programme, before and apart from authorization (`tools/tv/candidates.py`):
+Generated from every catalogue programme (`tools/tv/candidates.py`); every candidate with three or more playable programmes is on the air:
 
 | | Candidates | On the air |
 |---|---:|---:|
-| Series (three or more unique episodes) | 9,194 | 15 |
-| Genre, decade and media-type mixes (eight or more programmes) | 916 | 245 |
+| Series (three or more unique episodes) | 9,194 | 9,115 |
+| Genre, decade and media-type mixes (eight or more programmes) | 916 | 913 |
 
-Every candidate is in the channel directory (`tv-directory.json`), with its authorization, playability and schedulable counts.
+Every candidate is also in the channel directory (`tv-directory.json`).
 
-## Authorized source integrations
+## Source integrations
 
-Programmes from publishers whose own statement establishes their rights (`tools/tv/sources.json`). They feed the television network
-only; the On Demand catalogue is unchanged.
+Programmes from publishers' own collections and channels (`tools/tv/sources.json`). They feed the television network only; the
+On Demand catalogue is unchanged.
 
 | Source | Items fetched | Established | Unresolved | Restricted | Scheduled programmes |
 |---|---:|---:|---:|---:|---:|
 | blender-open-movies | 9 | 9 | 0 | 0 | 9 |
 | fedflix | 13,556 | 13,556 | 0 | 0 | 13,507 |
-| prelinger | 10,577 | 1,914 | 8,663 | 0 | 1,907 |
+| prelinger | 10,577 | 1,914 | 8,663 | 0 | 10,597 |
 
-## From eligible to scheduled
+## From playable to scheduled
 
 | | |
 |---|---:|
-| Eligible programmes | 19,152 |
-| Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | 18,653 |
-| Unique programmes actually scheduled on at least one channel | 16,661 |
-| Channel memberships (a programme on five channels counts five times) | 145,062 |
-| Unique scheduled programming hours | 6476 |
-| Enabled channels | 348 |
-| Dedicated television series channels | 15 |
-| Disabled candidate channels | 712 |
+| Technically playable programmes | 830,012 |
+| Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | 811,355 |
+| Unique programmes actually scheduled on at least one channel | 757,158 |
+| Channel memberships (a programme on five channels counts five times) | 10,672,547 |
+| Unique scheduled programming hours | 459694 |
+| Enabled channels | 10121 |
+| Dedicated television series channels | 9115 |
+| Disabled candidate channels | 4391 |
 
-Channels by category: cinema 29 · retro 18 · anim 7 · family 3 · eras 12 · doc 5 · arts 3 · special 8 · tv 3 · series 15 · mixes 245.
+Channels by category: cinema 30 · retro 18 · anim 8 · family 4 · eras 12 · doc 6 · arts 3 · special 8 · tv 4 · series 9115 · mixes 913.

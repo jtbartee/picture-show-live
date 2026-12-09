@@ -15,6 +15,8 @@ const BASE = 'http://localhost:8734/index.html';
 // The interface tests run in the newest edition of the schedule (version 2: series
 // and retrospective channels), a few hours after it takes over if it has not yet.
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const TVE = createRequire(import.meta.url)('../src/js/tv/engine.js');
 const MANIFEST = JSON.parse(fs.readFileSync(new URL('../data/tv-manifest.json', import.meta.url), 'utf8'));
 const V2 = () => Math.max(0, MANIFEST.editions[MANIFEST.editions.length - 1].from + 3 * 3600e3 - Date.now());
 const FIX = 'http://localhost:8734/tests/fixtures/broadcast-3h.mp4';
@@ -115,10 +117,30 @@ const playing = 'PICTURE_SHOW_TV.state().state==="playing"&&!PICTURE_SHOW_TV.vid
 
 // A moment at which channel `num` is 20 minutes into a programme that is not in a break.
 async function momentInto(p, num, minutes) {
+  await p.eval(`PICTURE_SHOW_TV.preload([${num}],Date.now()+86400000,Date.now()+86400000+200*2700000)`);
   return p.eval(`(()=>{const net=PICTURE_SHOW_TV.net; let t=Date.now()+86400000;
     for(let k=0;k<200;k++,t+=2700000){ const n=net.nowAt(${num},t); if(!n||n.item.card) continue;
       const it=n.item; if(it.end-it.start>(${minutes}+6)*60000&&it.end-it.start<170*60000) return it.start+${minutes}*60000; }
     return 0; })()`);
+}
+
+// channels of the newest edition that schedule an embedded (yt:) programme, read from its store files
+function ytChannels() {
+  const ed = MANIFEST.editions[MANIFEST.editions.length - 1], E = TVE;
+  if (!ed.store) return ed.channels.map(c => c.num);
+  const dir = new URL('../' + ed.store, import.meta.url), yt = new Set();
+  for (const f of fs.readdirSync(new URL('r/', dir))) {
+    const k = +f.replace('.json', '');
+    JSON.parse(fs.readFileSync(new URL('r/' + f, dir), 'utf8')).forEach((r, i) => { if (/^yt:/.test(r[3] || '')) yt.add(k * ed.chunk + i); });
+  }
+  const out = [];
+  for (const c of ed.channels) {
+    let ids = [];
+    if (c.range) ids = Array.from({ length: c.range[1] }, (_, i) => c.range[0] + i);
+    else if (c.ext) { const d = JSON.parse(fs.readFileSync(new URL('c/' + (c.file || c.num) + '.json', dir), 'utf8')); ids = d.ids ? E.dec(d.ids, true) : d.seqx ? E.dec(d.seqx) : []; }
+    if (ids.some(i => yt.has(i))) out.push(c.num);
+  }
+  return out.slice(0, 8);
 }
 
 console.log('\nPicture Show TV — browser tests\n');
@@ -156,6 +178,7 @@ console.log('\nPicture Show TV — browser tests\n');
   await p.eval('PICTURE_SHOW_TV.tune(101)');
   ok('S2 back on channel A', await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===101'));
   s = await p.st();
+  await p.eval('PICTURE_SHOW_TV.preload([101],PICTURE_SHOW_TV.clock.now())');
   const want = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(101,PICTURE_SHOW_TV.clock.now()); return {start:n.item.start, off:n.offset};})()`);
   ok('S2 channel A progressed independently (7 minutes on)', s.item.start === want.start && near(s.currentTime, want.off, 3) && s.currentTime > before.currentTime + 400,
      `${s.currentTime.toFixed(0)} s now, ${before.currentTime.toFixed(0)} s before`);
@@ -168,7 +191,6 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('S5 ...and is playing (or showing its station break)', await p.waitFor(`(${playing})||PICTURE_SHOW_TV.state().state==="card"`, 9000), s.state);
 
   // ---------- Scenario 9: pause, the broadcast moves on, resume rejoins live
-  await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net; let t=PICTURE_SHOW_TV.clock.now(); return 0;})()`);
   await p.eval('PICTURE_SHOW_TV.tune(110)');
   await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===110');
   await p.click('#tvScreen');
@@ -193,9 +215,11 @@ console.log('\nPicture Show TV — browser tests\n');
   await p.eval('PICTURE_SHOW_TV.clock.advance(11*60000)').catch(() => {});
   await sleep(500);
   await p.c.send('Page.setWebLifecycleState', { state: 'active' });
+  await p.c.send('Page.bringToFront');   // restoring the lifecycle can leave the tab hidden, and a hidden tab's video is held
   await p.eval('PICTURE_SHOW_TV.clock.advance(0)');
   await sleep(2500);
   s = await p.st();
+  await p.eval('PICTURE_SHOW_TV.preload([110],PICTURE_SHOW_TV.clock.now())');
   const now10 = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(110,PICTURE_SHOW_TV.clock.now()); return {start:n.item.start, off:n.offset, card:!!n.item.card};})()`);
   ok('S10 after restore, the current broadcast is resolved', s.item.start === now10.start, `${new Date(s.item.start).toISOString()} vs ${new Date(now10.start).toISOString()}`);
   ok('S10 ...at its live offset', now10.card || (await p.waitFor(`Math.abs(PICTURE_SHOW_TV.video.currentTime-PICTURE_SHOW_TV.state().expected)<3`, 9000)));
@@ -206,9 +230,11 @@ console.log('\nPicture Show TV — browser tests\n');
   await sleep(200);
   const final = (await p.st()).num;
   const settled = await p.waitFor(`(${playing}||PICTURE_SHOW_TV.state().state==="card")&&PICTURE_SHOW_TV.state().num===${final}`);
-  ok('S8 settles on the channel last asked for', settled, settled ? '' : JSON.stringify(await p.eval('(()=>{const s=PICTURE_SHOW_TV.state(); return {num:s.num,state:s.state,si:s.si,n:s.srcs.length,ct:s.currentTime,rs:PICTURE_SHOW_TV.video.readyState,err:PICTURE_SHOW_TV.video.error&&PICTURE_SHOW_TV.video.error.code,item:s.item};})()')));
+  if (!settled && process.env.TVDBG) { const tr = []; for (let i = 0; i < 12; i++) { tr.push(await p.eval('(()=>{const s=PICTURE_SHOW_TV.state(),v=PICTURE_SHOW_TV.video; return [s.num,s.state,v.paused,v.currentTime.toFixed(1),v.readyState,s.paused,s.needsGesture,document.visibilityState].join(" ");})()')); await sleep(250); } console.log(tr.join('\n')); }
+  ok("S8 settles on the channel last asked for", settled, settled ? "" : final + " asked; " + JSON.stringify(await p.eval('(()=>{const s=PICTURE_SHOW_TV.state(); return {num:s.num,state:s.state,si:s.si,n:s.srcs.length,ct:s.currentTime,rs:PICTURE_SHOW_TV.video.readyState,err:PICTURE_SHOW_TV.video.error&&PICTURE_SHOW_TV.video.error.code,item:s.item};})()')));
   await sleep(1500);
   s = await p.st();
+  await p.eval(`PICTURE_SHOW_TV.preload([${final}],PICTURE_SHOW_TV.clock.now())`);
   const finalItem = await p.eval(`(()=>{const n=PICTURE_SHOW_TV.net.nowAt(${final},PICTURE_SHOW_TV.clock.now()); return n.item.card?'':PICTURE_SHOW_TV.net.prog(n.slot.start,n.item.p)[0];})()`);
   ok('S8 no stale load overrode it: the picture is the final channel\'s programme', s.num === final && (finalItem === '' || s.src.includes(encodeURIComponent(finalItem))), `${final}: ${s.src.split('?')[1]}`);
   ok('S8 the address says the same', (await p.eval('location.hash')) === '#/tv/channel/' + final);
@@ -228,6 +254,7 @@ console.log('\nPicture Show TV — browser tests\n');
   const [sa, sb] = [await a.st(), await b.st()];
   ok('S4 both contexts resolve the same programme', sa.item.start === sb.item.start && sa.item.p === sb.item.p && sa.slot.title === sb.slot.title, sa.slot.title);
   ok('S4 ...and play it in step', near(sa.currentTime, sb.currentTime, 2.5), `${sa.currentTime.toFixed(1)} / ${sb.currentTime.toFixed(1)}`);
+  for (const x of [a, b]) await x.eval('PICTURE_SHOW_TV.preload([110],PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+86400000)');
   const ga = await a.eval('JSON.stringify(PICTURE_SHOW_TV.net.slotsBetween(110,PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+86400000).map(s=>[s.start,s.progs]))');
   const gb = await b.eval('JSON.stringify(PICTURE_SHOW_TV.net.slotsBetween(110,PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+86400000).map(s=>[s.start,s.progs]))');
   ok('S4 their next 24 hours on channel 110 are identical', ga === gb);
@@ -238,8 +265,10 @@ console.log('\nPicture Show TV — browser tests\n');
   // ---------- Scenario 6: the preferred encoding fails, another takes over at the same moment
   const probe = await openPage(); await probe.go('#/');
   // a programme with a second encoding, 25 minutes in
+  const S6 = MANIFEST.editions[MANIFEST.editions.length - 1].channels.filter(c => c.num < 1000).slice(0, 12).map(c => c.num);
+  await probe.eval(`PICTURE_SHOW_TV.preload(${JSON.stringify(S6)},Date.now()+3600000,Date.now()+61*3600000)`);
   const pick = await probe.eval(`(()=>{const net=PICTURE_SHOW_TV.net;
-    for(const c of net.editions[0].channels){ let t=Date.now()+3600000;
+    for(const num of ${JSON.stringify(S6)}){ const c={num}; let t=Date.now()+3600000;
       for(let k=0;k<60;k++,t+=3600000){ const ed=net.editionAt(t), n=net.nowAt(c.num,t); if(!n||n.item.card||n.item.part>=0) continue;
         const pr=ed.progs[n.item.p], f=PICTURE_SHOW.byId[pr[0]];
         const alts=pr[5]?(pr[6]||[]):(f?f.alts:[]);
@@ -295,8 +324,10 @@ console.log('\nPicture Show TV — browser tests\n');
   // ---------- an authorized embedded player: same live offset, same controls
   const probe = await openPage({ inject: inject({ offset: V2() }) });
   await probe.go('#/tv');
+  const YT = ytChannels();
+  await probe.eval(`PICTURE_SHOW_TV.preload(${JSON.stringify(YT)},PICTURE_SHOW_TV.clock.now(),PICTURE_SHOW_TV.clock.now()+3*864e5)`);
   const when = await probe.eval(`(()=>{const T=PICTURE_SHOW_TV, ed=T.net.editionAt(T.clock.now()), t0=T.clock.now();
-    for(let t=t0;t<t0+3*864e5;t+=5*60e3) for(const c of T.net.channelsAt(t)){ const n=T.net.nowAt(c.num,t); if(n&&n.item&&!n.item.card&&n.item.p!=null){ const pr=T.net.editionAt(t).progs[n.item.p]; if(pr&&/^yt:/.test(pr[5])&&t-n.item.start>60e3&&n.item.end-t>120e3) return [c.num,t,pr[2]]; } }
+    for(let t=t0;t<t0+3*864e5;t+=5*60e3) for(const c of ${JSON.stringify(YT)}.map(num=>({num}))){ const n=T.net.nowAt(c.num,t); if(n&&n.item&&!n.item.card&&n.item.p!=null){ const pr=T.net.editionAt(t).progs[n.item.p]; if(pr&&/^yt:/.test(pr[5])&&t-n.item.start>60e3&&n.item.end-t>120e3) return [c.num,t,pr[2]]; } }
     return null;})()`);
   await probe.close();
   ok('an embedded programme is scheduled within three days', !!when, when ? when.join(' / ') : 'none found');
@@ -330,6 +361,7 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('guide renders rows and programmes', await p.waitFor('document.querySelectorAll("#epgCells .gc").length>20&&document.querySelectorAll("#epgChans .gch").length>4'));
   ok('a now-line is drawn', await p.eval('parseFloat(getComputedStyle(document.getElementById("epgNowLine")).left)>0'));
   ok('one tab stop into the grid', (await p.eval('document.querySelectorAll("#epgCells .gc[tabindex=\\"0\\"]").length')) === 1);
+  await p.eval('PICTURE_SHOW_TV.preload([101],Date.now(),Date.now()+25*3600000)');
   ok('the guide covers at least 24 hours ahead', await p.eval('PICTURE_SHOW_TV.net.slotsBetween(101,Date.now(),Date.now()+25*3600000).length>3'));
 
   // cell widths follow running time
@@ -387,6 +419,7 @@ console.log('\nPicture Show TV — browser tests\n');
      await p.eval('[...document.querySelectorAll("#epgChans .gch .t")].map(e=>e.textContent).join(", ")'));
   await setQ('#gQ', '903');
   ok('search by number: the channel, then the channels whose numbers start with it', await p.waitFor('/903/.test(document.getElementById("gCount").textContent)&&(n=>n[0]==="903"&&n.every(x=>x.startsWith("903")))([...document.querySelectorAll("#epgChans .gch .n")].map(e=>e.textContent))', 4000), await guideNums());
+  await p.eval('PICTURE_SHOW_TV.preload([101],PICTURE_SHOW_TV.clock.now())');
   const onNow = await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.nowAt(101,PICTURE_SHOW_TV.clock.now()); return n&&n.slot.kind==="program"?n.slot.title:"";})()');
   if (onNow) {
     const words = onNow.replace(/[^\p{L}\d ]+/gu, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
@@ -405,14 +438,12 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('it lists thousands of series but draws only the rows in view', await p.eval('(()=>{const n=+document.querySelector("#tvDir .dCount").textContent.replace(/[^\\d]/g,""); const d=document.querySelectorAll("#tvDir .dRow").length; return n>1000&&d<80;})()'),
      await p.eval('document.querySelector("#tvDir .dCount").textContent+" / "+document.querySelectorAll("#tvDir .dRow").length+" drawn"'));
   await setQ('#dQ', 'pete & pete');
-  ok('The Adventures of Pete & Pete is found as discovered, unresolved (not restricted), playable, and links On Demand',
-     await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)); const a=r&&r.querySelector("a[href]"); return !!a&&/not broadcasting — unresolved: in copyright; no authorization on record/.test(r.textContent)&&/0 established · 39 unresolved/.test(r.textContent)&&/playable in a browser: all/.test(r.textContent)&&!/restricted:/.test(r.textContent)&&a.getAttribute("href").startsWith("#/f/");})()', 4000),
+  ok('The Adventures of Pete & Pete is on the air from the catalogue: authorization shown as metadata, playable, and links On Demand',
+     await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)); const a=r&&[...r.querySelectorAll("a[href]")].find(x=>x.getAttribute("href").startsWith("#/f/")); return !!a&&r.classList.contains("on")&&/On the air · channel \\d{4,5}/.test(r.textContent)&&/39 episodes/.test(r.textContent)&&/0 established · 39 unresolved/.test(r.textContent)&&/playable in a browser: all/.test(r.textContent);})()', 4000),
      await p.eval('[...document.querySelectorAll("#tvDir .dRow")].map(e=>e.textContent).join(" | ").slice(0,400)'));
-  await p.eval('[...document.querySelectorAll("#tvDir .dRow")].find(e=>/Adventures of Pete & Pete/.test(e.textContent)).querySelector("button.btn").click()');
-  ok('its researched availability opens, with legitimate source links', await p.waitFor('(()=>{const a=document.querySelector("#tvDir .dAvail"); return !a.hidden&&/Paramount/.test(a.textContent)&&[...a.querySelectorAll("a")].length>=3&&[...a.querySelectorAll("a")].every(x=>/^https:/.test(x.href)&&x.target==="_blank");})()', 3000));
-  await setQ('#dQ', 'bill');
-  ok('a series with no researched entry offers a licensed-services search', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>[...e.querySelectorAll("a")].some(a=>/justwatch\\.com\\/us\\/search/.test(a.href)))', 4000),
-     await p.eval('document.querySelector("#tvDir .dCount").textContent+" / "+document.querySelector("#tvDir .dList").clientHeight+"px / "+[...document.querySelectorAll("#tvDir .dRow")].slice(0,3).map(e=>e.textContent.slice(0,90)+" ["+[...e.querySelectorAll("a")].map(a=>a.href.slice(0,40))+"]").join(" | ")'));
+  await setQ('#dQ', 'barbie as rapunzel');
+  ok('a series that cannot broadcast says why, and offers where to watch it', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>/Barbie as Rapunzel/.test(e.textContent)&&/not broadcasting — held back/.test(e.textContent)&&([...e.querySelectorAll("a")].some(a=>/justwatch\\.com\\/us\\/search/.test(a.href))||!!e.querySelector("button.btn:not(.primary)")))', 4000),
+     await p.eval('[...document.querySelectorAll("#tvDir .dRow")].slice(0,3).map(e=>e.textContent.slice(0,160)).join(" | ")'));
   await setQ('#dQ', 'pete & pete');
   await p.click('#tvDir .dF .chip:nth-child(2)');
   ok('"On the air" lists only series with a channel', await p.waitFor('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow")]; return /^[\\d,]+ series/.test(document.querySelector("#tvDir .dCount").textContent)&&r.every(e=>e.classList.contains("on"));})()', 4000));
@@ -422,7 +453,10 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('the mixes list loads, with mixes on the air and mixes that cannot broadcast', await p.waitFor('/^[\\d,]+ mixes\\.$/.test(document.querySelector("#tvDir .dCount").textContent)', 4000) &&
      await p.eval('(()=>{const d=document.querySelectorAll("#tvDir .dRow"); return d.length>5&&d.length<80;})()'), await p.eval('document.querySelector("#tvDir .dCount").textContent'));
   await setQ('#dQ', 'anime');
-  ok('a mix with nothing authorized is listed as discovered, with its reason', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>/Anime/.test(e.textContent)&&/not broadcasting — unresolved/.test(e.textContent))', 4000));
+  ok('mixes are on the air whatever their authorization', await p.waitFor('(r=>r.length>3&&r.every(e=>e.classList.contains("on")))([...document.querySelectorAll("#tvDir .dRow")].filter(e=>/Anime/.test(e.textContent)))', 4000));
+  await setQ('#dQ', 'colorized 1980s');
+  ok('a mix with too little to schedule is listed as discovered, with its reason', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow")].some(e=>/Colorized, 1980s/.test(e.textContent)&&/not broadcasting — held back/.test(e.textContent))', 4000),
+     await p.eval('[...document.querySelectorAll("#tvDir .dRow")].slice(0,2).map(e=>e.textContent.slice(0,160)).join(" | ")'));
   await setQ('#dQ', 'comedy 1920s');
   ok('an active mix tunes from the directory', await p.waitFor('[...document.querySelectorAll("#tvDir .dRow.on")].some(e=>/Comedy, 1920s/.test(e.textContent)&&/channel 9\\d{3}/.test(e.textContent))', 4000));
   await p.click('#tvDir .dTabs .btn:nth-child(1)');
@@ -430,14 +464,15 @@ console.log('\nPicture Show TV — browser tests\n');
   await p.waitFor('[...document.querySelectorAll("#tvDir .dRow.on")].some(e=>/Private Snafu/.test(e.textContent))', 4000);
   const snafuNum = await p.eval('(()=>{const r=[...document.querySelectorAll("#tvDir .dRow.on")].find(e=>/Private Snafu/.test(e.textContent)); const b=r&&r.querySelector(".btn.primary"); if(!b) return 0; const n=+b.textContent.replace(/\\D/g,""); b.click(); return n;})()');
   ok('tuning from the directory', snafuNum >= 1000 && await p.waitFor(`PICTURE_SHOW_TV.state().num===${snafuNum}&&!document.getElementById("tvDir").open`), String(snafuNum));
-  const numbered = await p.eval(`(()=>{const T=PICTURE_SHOW_TV, now=T.clock.now(); for(const c of T.net.channelsAt(now)){ if(c.num<1000) continue; const n=T.net.nowAt(c.num,now); if(!n||n.slot.kind!=='program') continue; const ed=T.net.editionAt(now); const pr=ed.progs[n.slot.progs[0]]; if(pr&&pr[8]>0){ T.tune(c.num); return c.num; } } return 0;})()`);
+  const SER = MANIFEST.editions[MANIFEST.editions.length - 1].channels.filter(c => c.type === 'series').slice(0, 20).map(c => c.num);
+  await p.eval(`PICTURE_SHOW_TV.preload(${JSON.stringify(SER)},PICTURE_SHOW_TV.clock.now())`);
+  const numbered = await p.eval(`(()=>{const T=PICTURE_SHOW_TV, now=T.clock.now(); for(const c of ${JSON.stringify(SER)}.map(num=>({num}))){ if(c.num<1000) continue; const n=T.net.nowAt(c.num,now); if(!n||n.slot.kind!=='program') continue; const ed=T.net.editionAt(now); const pr=ed.progs[n.slot.progs[0]]; if(pr&&pr[8]>0){ T.tune(c.num); return c.num; } } return 0;})()`);
   if (numbered) ok('a series channel shows its episode number', await p.waitFor('/Episode [0-9]+|S[0-9]+ E[0-9]+/.test(document.querySelector("#tvNow .nMeta").textContent)||/Episode|S[0-9]+ E/.test(document.getElementById("tvNowTitle").textContent)', 3000),
      await p.eval('document.getElementById("tvNowTitle").textContent+" / "+document.querySelector("#tvNow .nMeta").textContent'));
   await p.click('#tvFav');
   const favNum = (await p.st()).num;
   ok('favouriting the current channel', (await p.st()).favs.includes(favNum) && (await p.eval('document.getElementById("tvFav").getAttribute("aria-pressed")')) === 'true');
-  await sleep(400);
-  ok('favourites are saved under a versioned key', (await p.eval('JSON.parse(localStorage.getItem("pictureshow.tv.v1")).favs')).includes(favNum));
+  ok('favourites are saved under a versioned key', await p.waitFor(`JSON.parse(localStorage.getItem("pictureshow.tv.v1")).favs.includes(${favNum})`, 4000));
   await p.click('.gFilters .chip[data-f="fav"]'); await sleep(300);
   ok('Favourites filter lists just them', await p.eval(`[...document.querySelectorAll("#epgChans .gch .n")].map(e=>+e.textContent).join()==="${favNum}"`));
   await p.click('.gFilters .chip[data-f="all"]'); await sleep(200);
@@ -481,15 +516,15 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('the focused cell is visibly outlined', await p.eval('getComputedStyle(document.activeElement).outlineStyle!=="none"'));
 
   // larger text
-  await p.click('#tvBig'); await sleep(400);
-  ok('larger text toggles and is remembered', await p.eval('document.body.classList.contains("tvBig")&&JSON.parse(localStorage.getItem("pictureshow.tv.v1")).big===true'));
+  await p.click('#tvBig');
+  ok('larger text toggles and is remembered', await p.waitFor('document.body.classList.contains("tvBig")&&JSON.parse(localStorage.getItem("pictureshow.tv.v1")).big===true', 4000));
   await p.click('#tvBig');
 
   // list view
   await p.click('#gListBtn'); await sleep(300);
   ok('Now & next list starts with a batch of channels, reaching the one being watched', await p.eval('(()=>{const n=PICTURE_SHOW_TV.net.channelsAt(PICTURE_SHOW_TV.clock.now()).length, l=document.querySelectorAll("#gList li:not(.more)").length; return l===n||(l>=80&&l%80===0&&l<n&&!!document.querySelector("#gList li.on"));})()'),
      await p.eval('document.querySelectorAll("#gList li").length'));
-  for (let i = 0; i < 60; i++) {
+  for (const t0 = Date.now(); Date.now() - t0 < 180000;) {
     if (!await p.eval('(()=>{const m=document.querySelector("#gList li.more"); if(m) m.scrollIntoView(); return !!m;})()')) break;
     await sleep(250);
   }

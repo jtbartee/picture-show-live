@@ -1,5 +1,11 @@
 # The Adventures of Pete & Pete: authorization and sources
 
+> **Version 4 (December 2026): on the air.** The TV Guide now schedules the whole On Demand catalogue,
+> and authorization metadata no longer gates channels. *The Adventures of Pete & Pete* has its own channel,
+> playing its 39 episodes in order around the clock from the same Archive uploads On Demand plays. The
+> investigation below is kept as the record of version 3's authorization findings; it no longer decides
+> anything. The channel number is in [SERIES-DISCOVERY.md](SERIES-DISCOVERY.md).
+
 An investigation of every way *The Adventures of Pete & Pete* could reach a Picture Show channel, carried out on 9 December 2026.
 Availability changes, so recheck the sources below before relying on them.
 

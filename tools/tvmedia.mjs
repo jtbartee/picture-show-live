@@ -22,6 +22,7 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { sleep } from './cdp.mjs';
+import { attachChannel } from '../tests/tv/store.mjs';
 
 const require = createRequire(import.meta.url);
 const TVEngine = require('../src/js/tv/engine.js');
@@ -39,8 +40,11 @@ const now = Date.now(), start = Math.max(now, newest) + 30 * 60e3, end = start +
 const want = ['series', 'feature', 'short', 'episode', 'multipart', 'serial', 'alternates', 'sparse', 'catalogue'];
 const picked = Object.fromEntries(want.map(k => [k, []]));
 const seen = new Set();
-for (const ch of net.channelsAt(start)) {
-  for (const slot of net.slotsBetween(ch.num, start, end)) {
+// a catalogue edition has thousands of channels, loaded from tv/<edition>/ as the
+// page loads them: sample the configured channels and an even spread of the rest
+const all = net.channelsAt(start);
+for (const ch of all.filter((c, i) => c.num < 1000 || i % 97 === 0)) {
+  for (const slot of attachChannel(net, ch.num, start, end)) {
     for (const it of slot.items) {
       if (it.card || it.end - it.start < 6 * 60e3) continue;
       const pr = net.prog(slot.start, it.p), id = pr[0];

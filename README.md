@@ -8,10 +8,11 @@ Picture Show has two modes, switched from the top of every page:
 
 - **On Demand** — the original repertory cinema: 107,118 titles from the Internet Archive,
   filed by genre, chosen by you, played from the beginning behind velvet curtains.
-- **TV Guide** — Picture Show Television: 102 channels broadcasting around the clock
-  from the part of that collection with evidence it may be broadcast, including 15
-  dedicated television-series channels, with an interactive programme guide. Tune in
-  and you join whatever is on, already under way, exactly where everyone else is.
+- **TV Guide** — Picture Show Television: the On Demand catalogue on the air. 10,121
+  channels broadcast around the clock: 9,115 dedicated television-series channels, 913
+  genre, decade and media-type mixes and 93 programmed channels, scheduling 757,158
+  programmes, with an interactive programme guide. Tune in and you join whatever is on,
+  already under way, exactly where everyone else is.
 
 This repository extends [jtbartee/picture-show](https://github.com/jtbartee/picture-show)
 (<https://jtbartee.github.io/picture-show/>), which is unchanged. On Demand here is that
@@ -26,18 +27,20 @@ site with a mode switch added; everything below the TV section describes it as i
   lands at the live position: if a film began twenty minutes ago, you join twenty minutes in.
   Refreshing, surfing away and back, or waking a sleeping laptop never restarts a
   programme.
-- **102 channels in ten bands.** Movies (100s), Mixed Television (200s), Animation
+- **Ten bands of programmed channels.** Movies (100s), Mixed Television (200s), Animation
   (300s), Kids & Family (400s), Nostalgia (500s), Documentary (600s), Music & Arts (700s),
   Specialty (800s), Retrospectives (900s: Chaplin, Keaton, Lloyd, Laurel & Hardy,
   Fairbanks, Pickford, Méliès, Hitchcock's British silents, Lang, Murnau, Lubitsch and
-  more), and Television Series (1000s).
-- **A channel for every series that qualifies.** Version 2 reads every programme in the
-  catalogue and finds 14,444 series, 9,194 of them with three or more episodes. Every
-  series with three or more episodes that have evidence they may be broadcast gets its own
-  channel, with no cap, playing the episodes in order and looping. Examples are Looney
-  Tunes, Mickey Mouse, Oswald the Lucky Rabbit, Popeye, Private Snafu, The Big Picture,
-  Why We Fight, Les Vampires, Judex and The Perils of Pauline. Channel numbers are stable:
-  old numbers keep working, and a new series never renumbers another.
+  more), Genre, decade and media mixes (9000s) and Television Series (1000s and 10000s).
+- **A channel for every series.** The network reads every programme in the catalogue and
+  finds 14,444 series, 9,194 of them with three or more episodes. Every series with three
+  or more unique playable episodes gets its own channel, with no cap, playing the episodes
+  in order and looping: 9,115 channels, from Looney Tunes, Popeye and Private Snafu to The
+  Adventures of Pete & Pete (all 39 episodes). Channel numbers are stable: old numbers
+  keep working, and a new series never renumbers another.
+- **A channel for every genre, decade and media type.** 913 of the 916 mixes have enough
+  to schedule (three or more programmes) and are on the air, with no minimum of hours and
+  no historical cutoff.
   [docs/CHANNEL-AUDIT.md](docs/CHANNEL-AUDIT.md) gives every channel's contents and repeat
   rates, and [docs/SERIES-DISCOVERY.md](docs/SERIES-DISCOVERY.md) every series.
 - **Programmed like television.** Dayparts (morning, daytime, afternoon, prime time, late
@@ -77,27 +80,21 @@ site with a mode switch added; everything below the TV section describes it as i
   - reduced-motion and forced-colours support;
   - phone layouts that never scroll sideways.
 
-**Only material whose broadcast authorization is established goes on the air.** That can be:
+**The On Demand catalogue is the source of truth.** Version 4 schedules everything in it
+that plays in a browser, from the same Archive files (and the same embedded players) On
+Demand uses; nothing is downloaded or rehosted, and each source's own access controls
+apply. Authorization is recorded as metadata (*established*, *unresolved* or
+*restricted*, shown in the channel directory) and gates nothing. A programme stays off the
+air only for a technical reason (no browser-playable file, a running time that cannot be
+read, another copy of the same episode or print already scheduled) or an editorial hold:
+a handful of cartoons built on racist caricature are kept out of unattended scheduling
+but remain in On Demand.
 
-- publication 95 or more years ago (currently 1930 and earlier);
-- Wikipedia's sourced lists of American public-domain films, matched on title and year;
-- US government authorship;
-- an authorized source integration: a collection whose publisher states its rights (the
-  Prelinger Archives, FedFlix), or a rights holder's own embedded player (Blender Studio's
-  open movies, on its YouTube channels);
-- a cited, versioned grant in `tools/tv/rights-evidence.json`.
-
-Discovery, channel generation, authorization, playback compatibility and scheduling are
-separate layers. Every series with three or more episodes (9,194) and every genre, decade
-and media type has a candidate channel; those that cannot broadcast stay in the **channel
-directory**, which says whether their authorization is *unresolved* (most often: in
-copyright, with no authorization on record) or *restricted*, how much of each plays in a
-browser, and where to find them legitimately. An upload to the Archive is not permission,
-and the uploader's licence field is not evidence. See
-**[docs/AUTHORIZATION.md](docs/AUTHORIZATION.md)** and
-**[docs/PETE-AND-PETE.md](docs/PETE-AND-PETE.md)**. A handful of cleared cartoons built on
-racist caricature are kept out of unattended scheduling but remain in On Demand. The
-broader On Demand catalogue is unchanged.
+Discovery, channel generation, playback compatibility and scheduling are separate layers.
+The **channel directory** lists every candidate, on the air or not, with the reason for
+any that are not. The few left off have fewer than three playable programmes once
+duplicate copies are set aside. See [docs/TV.md](docs/TV.md) and
+[docs/CATALOGUE-AUDIT.md](docs/CATALOGUE-AUDIT.md). The On Demand catalogue is unchanged.
 
 **Home television** builds the same kind of network from your own media library, played
 from your own computer for household viewing: **[docs/HOME.md](docs/HOME.md)**.
@@ -294,11 +291,13 @@ Only `tvmedia` touches the Archive.
 
 ## Limitations
 
-- **Authorization limits the line-up.** Almost all of the catalogue's television is still
-  in copyright and was uploaded by the public, so most of the 9,194 series stay off the
-  air until evidence is added. Examples are The Adventures of Pete & Pete, Doctor Who and
-  Star Trek. [docs/CATALOGUE-AUDIT.md](docs/CATALOGUE-AUDIT.md) accounts for every
-  programme.
+- **The catalogue decides what is on.** The network plays what the catalogue's uploads
+  play, with no rights research of its own; if an upload is taken down at its source, its
+  slot shows a standby card until the next programme.
+  [docs/CATALOGUE-AUDIT.md](docs/CATALOGUE-AUDIT.md) accounts for every programme.
+- **Data loads as you watch.** The guide holds 10,000+ channels, so each channel's pools
+  and programme titles load when the channel is tuned or comes into view. A row reads
+  *Tuning…* for a moment the first time.
 - **Some channels repeat often.** Several shuffle channels have less than a week of
   material, and the series channels loop every one to seven days. The audit gives the
   figures.

@@ -1,5 +1,15 @@
 # Eligibility: what Picture Show Television may broadcast
 
+> **Version 4 (December 2026): the On Demand catalogue is the source of truth for the TV Guide.**
+> Authorization is no longer a requirement for channel generation, scheduling or playback. Every
+> technically playable programme in the catalogue is scheduled, every series with three or more playable
+> episodes has a channel, and every mixed-media candidate with three or more playable programmes is on the
+> air. The classes below are still computed and recorded (the catalogue audit, `series-audit.tsv` and the
+> channel directory report them) as information only. Programmes stream from the same Internet Archive
+> items, with the same player, as On Demand; nothing is downloaded or rehosted, and an item the Archive
+> restricts or withdraws simply fails over to the channel's standby card. The only programmes kept off the
+> air on purpose are the ten editorial holds in `tools/tv/review.json`. See [TV.md](TV.md).
+
 > Version 3 makes authorization one of five separate layers and groups these statuses into three
 > classes: **established** (`eligible`), **unresolved** (`requires-review`, `insufficient-evidence`)
 > and **restricted**. It adds authorized source integrations and rights holders' embedded players as

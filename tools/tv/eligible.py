@@ -74,7 +74,9 @@ PART_WORD = re.compile(r'\b(?:part|parte|teil|reel|cd|disc|disk|episode|épisode
 DISC_SET = re.compile(r'\bISOs?\b|\b\d-disc\b|disc set|dvd set', re.I)
 SERIAL_TITLE = re.compile(r'\bserial\b|\bles vampires\b|\bjudex\b|\bperils of pauline\b|\bhouse of mystery\b|\btih?n? minh\b', re.I)
 
-def shape(item_title, progs, overrides):
+EPISODIC = {'episode', 'episode-unresolved', 'special', 'segment'}
+
+def shape(item_title, progs, overrides, episodic=False):
     """-> (kind, [programme dicts]) where kind is single|parts|anthology|serial.
     Alternate prints, extras and DVD splits of the main picture are dropped: the
     same picture must never be scheduled twice as if it were two programmes."""
@@ -87,7 +89,8 @@ def shape(item_title, progs, overrides):
         rows.append({'f': enc[0]['n'], 'alts': [c['n'] for c in enc[1:3]], 's': s, 'l': label_of(enc[0]['n'])})
     rows = [r for r in rows if r['s'] >= 20]
     if not rows: return None, []
-    rows = [r for r in rows if not COLORIZED.search(r['l'])] or rows[:0]
+    # an original print is preferred to a colorized one; a colorized print alone is still a programme
+    rows = [r for r in rows if not COLORIZED.search(r['l'])] or rows
     if not rows: return None, []
     # extras: a trailer, a sample, a "cut footage" reel, a one-minute stills gallery
     if len(rows) > 1:
@@ -105,30 +108,47 @@ def shape(item_title, progs, overrides):
         # A DVD rip sitting beside the whole picture: VTS_01_1..4 add up to it.
         if main['s'] >= 40*60 and abs(sum(r['s'] for r in others) - main['s']) <= main['s']*0.06:
             rows = [main]
-    if len(rows) > 1:
+    if len(rows) > 1 and not episodic:
+        # (An upload of episodes is not checked for alternate prints: discovery
+        # has already set aside duplicate encodings and duplicate episodes, and
+        # two episodes of one show often share a name and a running time.)
         # Alternate prints of one picture: labels that say the same thing once
         # version noise is gone, and a running time within 3% (12% when a label
         # admits to being a "V2", "x265", "smaller"...). Distinct cartoons of the
         # same length are not prints of each other, and nor are "Part 1" and
         # "Part 2". Keep the first, which has the best encode.
-        out = []
+        # Only prints within 12% of each other's running time can match, so the
+        # kept rows are indexed by running time: an upload of a thousand
+        # episodes is checked in n log n, not n squared.
+        import bisect
+        out = []; keys = []; kept = []
+        for r in rows:
+            r['_tok'] = _tokens(r['l']); r['_num'] = re.sub(r'\d+', '#', r['l'].lower()); r['_v'] = bool(VERSIONY.search(r['l']))
         for r in rows:
             dup = False
-            for o in out:
-                tol = 0.12 if VERSIONY.search(r['l']+' '+o['l']) else 0.03
+            lo = bisect.bisect_left(keys, r['s'] / 1.14 - 16)
+            hi = bisect.bisect_right(keys, r['s'] * 1.14 + 16)
+            for o in kept[lo:hi]:
+                tol = 0.12 if (r['_v'] or o['_v'] or VERSIONY.search(r['l']+' '+o['l'])) else 0.03
                 close = abs(r['s'] - o['s']) <= max(15, o['s']*tol)
                 # "TheScarletCar1917" / "TheScarletCar19174" differ only in a
                 # number and run to the second: two prints, not two parts
-                twin = len(rows) == 2 and _same_but_number(r['l'], o['l']) and abs(r['s'] - o['s']) <= max(5, o['s']*0.01)
-                if twin or (similar_labels(r['l'], o['l']) and not _same_but_number(r['l'], o['l']) and close):
+                same_num = r['_num'] == o['_num'] and r['l'].lower() != o['l'].lower()
+                twin = len(rows) == 2 and same_num and abs(r['s'] - o['s']) <= max(5, o['s']*0.01)
+                if twin or (close and not same_num and _similar_tok(r['_tok'], o['_tok'])):
                     dup = True; break
-            if not dup: out.append(r)
+            if not dup:
+                out.append(r)
+                at = bisect.bisect_right(keys, r['s']); keys.insert(at, r['s']); kept.insert(at, r)
+        for r in rows:
+            del r['_tok'], r['_num'], r['_v']
         rows = out
     if len(rows) == 1: return 'single', rows
     kind = overrides.get('kind')
     if kind == 'first': return 'single', rows[:1]
     if not kind:
         if SERIAL_TITLE.search(item_title): kind = 'serial'
+        elif episodic: kind = 'anthology'          # episodes are programmes of their own, not parts of one
         elif len(rows) <= 4 and all(PART_WORD.search(r['l']) for r in rows) and min(r['s'] for r in rows) >= 10*60:
             kind = 'parts'
         else: kind = 'anthology'
@@ -137,6 +157,13 @@ def shape(item_title, progs, overrides):
 VERSIONY = re.compile(r'\bv\.?\s*\d\b|version|x26[45]|\bnew\b|smaller|24fps|\bbw\b|\d{3,4}p|\d+x\d+|ipod|iphone|criterion|kino|\bcg\b', re.I)
 LABEL_NOISE = re.compile(r'\b(?:v\.?\s*\d|version|x26[45]|new|smaller|24fps|bw|\d{3,4}p|\d+x\d+|ipod|iphone|'
                          r'hd|sd|dvd|bluray|blu ray|remux|mp4|m4v|webm|flv|mkv|mov|full|movie|criterion|kino|cg)\b|\d+', re.I)
+
+def _tokens(a):
+    return frozenset(re.findall(r'[a-z]+', LABEL_NOISE.sub(' ', a.lower())))
+
+def _similar_tok(ta, tb):
+    if not ta or not tb: return True
+    return len(ta & tb) / min(len(ta), len(tb)) >= 0.8
 
 def similar_labels(a, b):
     ta = set(re.findall(r'[a-z]+', LABEL_NOISE.sub(' ', a.lower())))
@@ -324,12 +351,14 @@ def main():
             elif kind in ('compilation', 'recording'): why = 'compilation or off-air recording (not one programme)'
             elif kind == 'extra': why = 'extra, trailer, promo or clip'
             elif kind == 'episode' and k not in uniq: why = 'duplicate episode (another copy is kept)'
-            elif ev['status'] == 'restricted': why = 'restricted'
-            elif ev['status'] == 'requires-review': why = 'requires review'; review_why[ev['reason'].split('(')[0].split(':')[0][:70]] += 1
-            elif ev['status'] == 'insufficient-evidence':
-                why = 'insufficient authorization evidence'; insuff_why[ev['reason'].replace('no authorization evidence: ', '')[:50]] += 1
+            # Version 4: the On Demand catalogue is the source of truth for the TV
+            # Guide. Authorization status is recorded (the audit and the directory
+            # report it) but never gates scheduling: every technically playable
+            # programme is scheduled. Only editorial holds stay off the air.
             elif fid in NO_BROADCAST: why = 'editorial hold'
             else: why = None
+            if ev['status'] == 'requires-review': review_why[ev['reason'].split('(')[0].split(':')[0][:70]] += 1
+            elif ev['status'] == 'insufficient-evidence': insuff_why[ev['reason'].replace('no authorization evidence: ', '')[:50]] += 1
             if why: primary[why] += 1
             else: elig_prog.add(k); pathway[ev['pathway']] += 1
 
@@ -338,8 +367,7 @@ def main():
         if not mine: continue
         base = {'id': fid, 'title': title, 'year': year, 'dl': dl, 'cats': [cats[c] for c in cs if c < len(cats)],
                 'creator': (creator or row['creator'])[:120], 'lang': list(row['lang']),
-                'rights': prog_status[mine[0]]['reason'][:200], 'path': prog_status[mine[0]]['pathway'],
-                'evidence': prog_status[mine[0]]['evidence']}
+                'path': prog_status[mine[0]]['pathway'], 'auth': prog_status[mine[0]]['auth']}
         if shapes.get(fid, {}).get('kind') == 'exclude':
             for k in mine: elig_prog.discard(k); primary['unreliable shape (alternate prints or parts)'] += 1
             continue
@@ -350,7 +378,7 @@ def main():
                 lab = label_of(name)
                 progs.append({'f': name, 'alts': palts, 's': psecs, 'l': lab, 'sid': pr[3], 'se': pr[4], 'ep': pr[5],
                               'ep2': pr[6], 'ept': pr[7], 'y': prog_year_of(lab), 'pk': pr[2],
-                              'path': prog_status[k]['pathway'], 'why': prog_status[k]['reason'][:160]})
+                              'path': prog_status[k]['pathway']})
             rec = dict(base, kind='episodes', progs=progs, s=sum(p['s'] for p in progs), work='ser|' + fid)
             out.append(rec); continue
         # films, shorts, anthologies, serials: the version-1 shaping, on the eligible programmes only
@@ -362,7 +390,8 @@ def main():
         for k in mine:
             name, palts, psecs, ndup, orig = ps[P[k][1]]
             enc.append([{'n': name, 'len': psecs}] + [{'n': a} for a in palts])
-        kind, srows = shape(title, enc, ov)
+        episodic = sum(1 for k in mine if P[k][2] in EPISODIC) * 2 > len(mine)
+        kind, srows = shape(title, enc, ov, episodic)
         if not kind:
             for k in mine: elig_prog.discard(k); primary['unreliable shape (alternate prints or parts)'] += 1
             continue
@@ -395,7 +424,6 @@ def main():
             sa['items'] += 1
             ev = rights.evaluate_source(it)
             sa[ev['auth']] += 1
-            if ev['auth'] != 'established': sa['why: ' + ev['basis']] += 1; continue
             files = [c for c in it.get('c') or [] if rights.compatibility(c.get('n')) in ('browser', 'embed')]
             if not files: sa['no browser-compatible encoding'] += 1; continue
             enc = programmes({'c': files})
@@ -406,8 +434,7 @@ def main():
             sa['scheduled programmes'] += 1 if kind == 'single' else len(srows)
             meta = rights.SOURCES[it['src']]
             rec = {'id': it['id'], 'title': it['title'], 'year': it.get('year') or 0, 'dl': it.get('dl') or 0, 'cats': list(meta.get('cats') or []),
-                   'creator': (it.get('creator') or '')[:120], 'lang': [], 'rights': ev['reason'][:200], 'path': ev['pathway'],
-                   'evidence': ev['evidence'], 'src': it['src'], 'kind': kind, 'work': work_title(it['title']) + '|' + str(it.get('year') or 0)}
+                   'creator': (it.get('creator') or '')[:120], 'lang': [], 'path': ev['pathway'], 'auth': ev['auth'], 'src': it['src'], 'kind': kind, 'work': work_title(it['title']) + '|' + str(it.get('year') or 0)}
             if it.get('provider'): rec['provider'] = it['provider']
             if kind == 'single': rec['s'] = srows[0]['s']; rec['f'] = srows[0]['f']; rec['alts'] = srows[0]['alts']
             else: rec['progs'] = srows; rec['s'] = sum(r['s'] for r in srows)
@@ -436,8 +463,12 @@ def main():
     eligible_n = sum(len(r['progs']) if r.get('progs') else 1 for r in keep)
     res = {'catalogue': R['cat']['generated'], 'rights_cutoff': rights.PD_YEAR, 'evidence_version': rights.EVIDENCE['version'],
            'titles': keep}
-    with open(D + 'tv-eligible.json', 'w') as fh:
+    # The whole catalogue is far larger than GitHub's file limit as plain JSON,
+    # so it is committed gzipped (build-tv.mjs reads either form).
+    import gzip
+    with gzip.open(D + 'tv-eligible.json.gz', 'wt', encoding='utf-8', compresslevel=9) as fh:
         json.dump(res, fh, ensure_ascii=False, separators=(',', ':'))
+    if os.path.exists(D + 'tv-eligible.json'): os.remove(D + 'tv-eligible.json')
 
     # ---------------------------------------------------------------- the audit
     kept_ids = {r['id'] for r in keep}
@@ -516,8 +547,8 @@ def main():
     print('  candidates: %d series channels, %d mixed-media channels' % (len(cand['series']), len(cand['mixes'])))
     print('  series: %d discovered, %d with 3+ episodes, %d with eligible episodes' % (
         len(SER), audit['series_3plus'], sum(1 for r in ser_rows if r['eligible'])))
-    print('  wrote data/tv-eligible.json (%.0f KB) and data/tv-audit.json (%.0f KB)' % (
-        os.path.getsize(D + 'tv-eligible.json') / 1024, os.path.getsize(D + 'tv-audit.json') / 1024))
+    print('  wrote data/tv-eligible.json.gz (%.0f KB) and data/tv-audit.json (%.0f KB)' % (
+        os.path.getsize(D + 'tv-eligible.json.gz') / 1024, os.path.getsize(D + 'tv-audit.json') / 1024))
 
 if __name__ == '__main__':
     main()

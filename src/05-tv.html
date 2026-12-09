@@ -133,7 +133,7 @@
     <p id="gHelp" class="sr">Tab into the grid, then use the arrow keys to move between channels and programmes. Enter on a programme that is on now tunes to it; on a later one it shows its details. The Now &amp; next layout lists the same channels as a simple list.</p>
     <ul id="gList" hidden aria-label="On now and next, by channel"></ul>
     <p id="gEmpty" hidden>No favourite channels yet. Use the ☆ beside a channel to keep it here.</p>
-    <p id="gNone" hidden>No channel matches that search. A series or mix that is not on the air may still be in the
+    <p id="gNone" hidden>No channel matches that search. Every series and mix is also listed A–Z in the
       <button class="btn" id="gNoneDir" type="button">channel directory</button> <button class="btn" id="gClear" type="button">Clear the search</button></p>
   </section>
 
@@ -142,24 +142,20 @@
       out the same schedule from the same published programme, and only the channel you are watching is streamed —
       directly from the <a href="https://archive.org" target="_blank" rel="noopener noreferrer">Internet Archive</a>,
       which hosts every film. Picture Show stores no video.</p>
-    <p>Television carries only programmes whose broadcast authorization is established: published at least 95 years
-      ago, on Wikipedia's sourced lists of American public-domain films, works of the United States government, an
-      open licence or permission documented with its source, or a collection whose publisher states its rights
-      (the Prelinger Archives, FedFlix), including a rights holder's own embedded player. Whether a file plays is a
-      separate question, and so is whether a programme is in the catalogue: everything discovered stays in On Demand
-      and in the channel directory, which says, for each series and mix, what authorization found. An upload to the
-      Archive is not by itself permission. Rights differ by country, and each title's source page is the authority.</p>
+    <p>Television is programmed from the whole Picture Show On Demand catalogue: every programme that plays in a
+      browser is on a channel, every series with three or more playable episodes has a channel of its own, and every
+      genre, decade and media type has a mix. Programmes stream from the same Archive items On Demand plays; if the
+      Archive restricts or withdraws an item, its slot shows a standby card. Each title's source page is the
+      authority on its rights.</p>
     <p id="tvStamp"></p>
   </footer>
 
   <dialog id="tvDir" aria-labelledby="tvDirH">
     <form method="dialog" class="iClose"><button class="btn" aria-label="Close the channel directory">✕</button></form>
     <h2 id="tvDirH">Channel directory</h2>
-    <p class="dIntro">Every channel the catalogue generates: a channel for each series with three or more episodes,
-      and a mix for every genre, decade and media type. Those with enough programmes whose broadcast authorization is
-      established are on the air. Every other one is listed as discovered, with what stands in the way: an
-      <em>unresolved</em> rights question (usually a work still in copyright with no authorization on record) or a
-      confirmed <em>restriction</em>, and how much of it plays in a browser, kept separate.</p>
+    <p class="dIntro">Every channel the catalogue generates, A to Z: a channel for each series with three or more
+      episodes, and a mix for every genre, decade and media type. A channel on the air tunes; the counts beside each
+      one are what discovery found, including the authorization metadata recorded for information.</p>
     <div class="dTabs" role="group" aria-label="Kind of channel"></div>
     <div class="dBar">
       <label class="sr" for="dQ">Search the directory</label>

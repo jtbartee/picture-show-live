@@ -1,5 +1,6 @@
-// The version-3 architecture: discovery, channel generation, scheduling,
-// playback compatibility and public authorization are separate layers.
+// The version-4 network: the On Demand catalogue is the source of truth for the
+// TV Guide. Discovery, channel generation, playback compatibility and scheduling
+// are separate layers; authorization is recorded as metadata and gates nothing.
 //
 //   node --test tests/tv/layers.test.mjs      (after eligible.py and build-tv.mjs)
 //
@@ -8,23 +9,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { attachChannel, readEligible } from './store.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = f => JSON.parse(fs.readFileSync(ROOT + f, 'utf8'));
 const AUDIT = read('data/tv-audit.json'), CANDS = read('data/tv-candidates.json'), DIR = read('tv-directory.json');
-const MAN = read('data/tv-manifest.json'), ELIG = read('data/tv-eligible.json');
+const MAN = read('data/tv-manifest.json'), ELIG = await readEligible();
 const latest = MAN.editions[MAN.editions.length - 1];
+const TV = createRequire(import.meta.url)(ROOT + 'src/js/tv/engine.js');
 
 test('channel generation: a candidate for every series with three or more unique episodes, whatever its rights', () => {
   assert.equal(CANDS.series.length, AUDIT.series_3plus, 'one series candidate per discovered series of 3+ episodes');
   assert.equal(AUDIT.series_3plus, AUDIT.series.filter(s => s.episodes >= 3).length);
   assert.ok(CANDS.series.length > 9000, String(CANDS.series.length));
-  // most candidates have nothing authorized: generation did not ask
-  assert.ok(CANDS.series.filter(c => c.established === 0).length > 0.9 * CANDS.series.length);
   for (const c of CANDS.series) {
     assert.ok(c.n >= 3, c.id);
-    assert.equal(c.established + c.review + c.unresolved + c.restricted, c.n, c.id + ': every episode has exactly one authorization class');
-    assert.ok(c.schedulable <= c.established && c.schedulable <= c.compatible, c.id + ': schedulable needs both established authorization and a playable file');
+    assert.equal(c.established + c.review + c.unresolved + c.restricted, c.n, c.id + ': every episode has exactly one authorization class (metadata)');
+    assert.ok(c.schedulable <= c.compatible, c.id + ': schedulable needs a playable file, and nothing else');
   }
 });
 
@@ -35,59 +36,71 @@ test('channel generation: mixed-media candidates for every genre, decade and med
   const genres = Object.keys(AUDIT.by_genre).filter(g => AUDIT.by_genre[g] >= 8);
   const missing = genres.filter(g => !ids.has('mix:g:' + g));
   assert.deepEqual(missing, [], 'every catalogue genre with programmes has a candidate');
-  for (const m of CANDS.mixes) {
-    assert.ok(m.n >= 8, m.id);
-    assert.equal(m.established + m.review + m.unresolved + m.restricted, m.n, m.id);
-  }
 });
 
-test('authorization: established, unresolved and restricted are distinct, and in copyright is not restricted', () => {
+test('authorization is metadata: most of what is scheduled has none established, and nothing is held for it', () => {
   const A = AUDIT.authorization;
-  assert.ok(A.established > 1000 && A.unresolved > 100000 && A.restricted > 0, JSON.stringify(A));
   assert.equal(A.established + A.unresolved + A.restricted, AUDIT.programmes_read);
-  const B = AUDIT.authorization_basis;
-  assert.ok(B['in-copyright-no-authorization'] > 100000, 'a work in copyright with no authorization on record is unresolved');
-  assert.ok(!('in-copyright-no-authorization' in B) || B['in-copyright-no-authorization'] < A.unresolved);
-  const pete = CANDS.series.find(c => c.id === 'adventures of pete and pete');
-  assert.ok(pete, 'Pete & Pete is a candidate');
-  assert.equal(pete.restricted, 0, 'Pete & Pete is not restricted: its authorization is unresolved');
-  assert.equal(pete.unresolved, pete.n);
-  assert.equal(pete.basis, 'in-copyright-no-authorization');
-  assert.equal(pete.compatible, pete.n, 'and every episode plays in a browser: compatibility is a separate finding');
+  const PO = AUDIT.primary_outcome;
+  for (const k of ['insufficient authorization evidence', 'requires review', 'restricted']) assert.ok(!PO[k], k + ' is not a reason to stay off the air');
+  assert.ok(AUDIT.eligible_programmes > 500000, AUDIT.eligible_programmes + ' programmes scheduled from the catalogue');
+  assert.ok((PO['editorial hold'] || 0) <= 20);
 });
 
-test('the directory lists every candidate with its status, and only active channels are "on"', () => {
-  assert.equal(DIR.format, 3);
-  assert.equal(DIR.series.length, CANDS.series.length, 'every series candidate is in the directory');
-  assert.equal(DIR.mixes.length, CANDS.mixes.length, 'every mix candidate is in the directory');
-  const onAir = new Set(latest.channels.map(c => c.num));
-  for (const r of [...DIR.series, ...DIR.mixes]) {
+test('every series candidate with three playable episodes is on the air, and so is every mix with three programmes', () => {
+  const onAir = new Map(latest.channels.map(c => [c.num, c]));
+  // the only way off the air: fewer than three playable programmes once other copies of the same
+  // episode or print are set aside (the candidate counts are taken before that)
+  const tooFew = r => r[3] === 'held' && /^only [012] playable programmes?\b/.test(DIR.reasons[r[6]]);
+  for (const r of DIR.series) {
+    const sched = r[12];
+    if (sched >= 3) assert.ok(r[3] === 'on' || tooFew(r), r[0] + ' has ' + sched + ' playable episodes but is ' + r[3] + ': ' + DIR.reasons[r[6]]);
     if (r[3] === 'on') assert.ok(onAir.has(r[4]), r[0] + ' says it is on channel ' + r[4]);
-    else assert.equal(r[4], 0, r[0]);
-    assert.ok(['on', 'held', 'few', 'review', 'restricted', 'evidence', 'none'].includes(r[3]), r[0] + ' ' + r[3]);
-    if (r[3] !== 'on') assert.ok(DIR.reasons[r[6]], r[0] + ': a reason');
   }
+  for (const r of DIR.mixes) if (r[12] >= 3) assert.ok(r[3] === 'on' || tooFew(r), r[0] + ': ' + DIR.reasons[r[6]]);
   const pete = DIR.series.find(r => r[0] === 'The Adventures of Pete & Pete');
-  assert.equal(pete[3], 'evidence');
-  assert.match(DIR.reasons[pete[6]], /in copyright; no authorization on record/);
-  assert.ok(DIR.availability[pete[13]], 'researched availability for Pete & Pete');
-  assert.ok(DIR.availability[pete[13]].links.every(l => /^https:\/\//.test(l[1])));
+  assert.equal(pete[3], 'on');
+  const ch = onAir.get(pete[4]);
+  assert.equal(ch.type, 'series');
+  assert.equal(ch.count, 39, 'all 39 episodes of Pete & Pete');
+  assert.ok(DIR.series.filter(r => r[3] === 'on').length > 9000);
+  assert.ok(DIR.mixes.filter(r => r[3] === 'on').length >= 900);
 });
 
-test('scheduling and playback: every scheduled programme is established and plays (file or verified embed)', () => {
-  const ok = new Map(ELIG.titles.map(t => [t.id, t]));
-  for (const p of latest.progs) {
-    const t = ok.get(p[0]);
-    assert.ok(t, p[0]);
-    for (const f of [p[5], ...((p[7] || []).map(pt => pt[0]))].filter(Boolean))
-      assert.ok(/\.(mp4|m4v|webm)$/i.test(f) || /^yt:/.test(f), 'browser-playable: ' + f);
+test('Pete & Pete plays its 39 episodes in order, around the clock, from the Archive uploads On Demand plays', () => {
+  const pete = latest.channels.find(c => c.id === 'series:adventures of pete and pete');
+  const net = TV.create(MAN), t0 = Math.max(Date.now(), latest.from);
+  const loop = TV.dec(pete.secs).reduce((a, s) => a + Math.ceil(s / 300) * 300, 0) * 1000;
+  const slots = attachChannel(net, pete.num, t0, t0 + loop + 864e5);
+  const eps = slots.flatMap(s => s.progs);
+  assert.equal(new Set(eps).size, 39);
+  const ed = net.editionAt(t0 + 3600e3);
+  for (const p of eps) {
+    const pr = ed.progs[p];
+    assert.ok(/pete/i.test(pr[0]), pr[0] + ' is a Pete & Pete upload');
+    assert.ok(/\.(mp4|m4v|webm)$/i.test(pr[5]), pr[5]);
+  }
+  for (let i = 1; i < slots.length; i++) assert.equal(slots[i].start, slots[i - 1].end);
+});
+
+test('scheduling and playback: sampled records play (Archive file or verified embed) and come from the catalogue', () => {
+  const ok = new Set(ELIG.titles.map(t => t.id));
+  const R = TV.rng('layers-sample');
+  for (let i = 0; i < 40; i++) {
+    const k = Math.floor(R() * Math.ceil(latest.count / latest.chunk));
+    for (const r of read(latest.store + 'r/' + k + '.json')) {
+      assert.ok(ok.has(r[0]), r[0]);
+      const files = [r[3], ...((r[8] || []).map(pt => pt[0]))].filter(Boolean);
+      for (const f of files) assert.ok(/\.(mp4|m4v|webm)$/i.test(f) || /^yt:/.test(f), 'browser-playable: ' + f);
+    }
   }
   const mixes = latest.channels.filter(c => c.type === 'mix');
-  assert.ok(mixes.length > 50, mixes.length + ' generated mixes on the air');
   for (const c of mixes) assert.ok(c.num >= 9001 && c.num <= 9999 && c.cat === 'mixes', c.num + ' ' + c.name);
-  const TV = createRequire(import.meta.url)(ROOT + 'src/js/tv/engine.js');
   const net = TV.create(MAN), t = Math.max(Date.now(), latest.from) + 3600e3;
-  for (const c of mixes.slice(0, 40)) assert.ok(net.nowAt(c.num, t), c.num + ' has something on');
+  for (const c of mixes.filter((_, i) => i % 23 === 0)) {
+    attachChannel(net, c.num, t, t + 1);
+    assert.ok(net.nowAt(c.num, t), c.num + ' has something on');
+  }
 });
 
 test('source integrations feed only the network, never the On Demand catalogue', () => {
@@ -97,4 +110,5 @@ test('source integrations feed only the network, never the On Demand catalogue',
   assert.ok(fromSources.length > 0);
   for (const t of fromSources.filter(t => /^yt:/.test(t.id))) assert.ok(!od.has(t.id), t.id);
   assert.equal(cinema.films.length, AUDIT.catalogue_titles, 'the On Demand catalogue is unchanged in size');
+  assert.equal(cinema.films.length, 107118);
 });

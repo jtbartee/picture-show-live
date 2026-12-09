@@ -10,7 +10,16 @@ Version 2 is **catalogue-first**: every programme in the catalogue is discovered
 classified before anything decides what may air, and series channels are generated from what
 discovery finds rather than configured by hand.
 
-Version 3 separates the layers completely: **discovery**, **channel generation**, **authorization**,
+**Version 4 is the whole catalogue.** The On Demand catalogue is the source of truth for the TV Guide:
+every technically playable programme in it is scheduled, every series with three or more playable episodes has
+its own channel, and every genre, decade and media-type mix with three or more playable programmes is on the air.
+Authorization is no longer a requirement for channel generation, scheduling or playback; it is still computed
+and recorded as information. Programmes stream from the same Internet Archive items, through the same player
+mechanics, as On Demand, and nothing is downloaded or rehosted. Because that is far too much to inline in the
+page, a version-4 edition is a **catalogue edition** (below): the guide loads each channel's programming as it
+needs it.
+
+Version 3 separated the layers completely: **discovery**, **channel generation**, **authorization**,
 **playback compatibility** and **scheduling** each answer one question
 ([AUTHORIZATION.md](AUTHORIZATION.md)). Every series with three or more episodes, and every genre,
 decade and media type, is a candidate channel whatever its rights. Authorization has three classes
@@ -34,9 +43,9 @@ sources.json ─►     episodes,      for every       class, pathway;  data/tv-
 | Discovery | `tools/tv/discover.py` | Every programme of every item → films, episodes (series, season, number, title), specials, segments, extras, compilations; duplicate copies across uploads |
 | Series identity | `tools/tv/series-aliases.json` | Variant names of one series, people (never a series), non-series words, editorial holds — each with a reason |
 | Rights rule | `tools/tv/rights.py`, `tools/tv/rights-evidence.json` | One status and pathway per programme, from versioned evidence ([ELIGIBILITY.md](ELIGIBILITY.md)) |
-| Eligibility | `tools/tv/eligible.py` | Discovery + rights → broadcastable programmes, with files, fallbacks and measured runtimes; the catalogue and series audits |
+| Playability | `tools/tv/eligible.py` | Discovery → every technically playable programme, with files, fallbacks and measured runtimes (written gzipped: `data/tv-eligible.json.gz`); rights recorded as metadata; the catalogue and series audits |
 | Lineup | `tools/tv/channels.mjs` | Every configured channel, event, daypart, category and threshold |
-| Manifest build | `tools/tv/build-tv.mjs` | Generates series channels, pools every channel, applies thresholds, numbers channels (`registry.mjs`), writes the manifest, directory and audits (`reports.mjs`) |
+| Manifest build | `tools/tv/build-tv.mjs` | Generates series channels, pools every channel, applies thresholds, numbers channels (`registry.mjs`), writes the manifest, the catalogue edition's files (`tv/<edition>/`), the directory and audits (`reports.mjs`) |
 | Engine | `src/js/tv/engine.js` | Pure, deterministic schedule: `(manifest, channel, time) → programme + offset`. Runs in the page and in Node |
 | Page | `src/js/35-tv.js`, `src/05-tv.html`, `src/03b-tv-style.html` | Player, guide, surfing, preferences |
 | Routes | `src/js/40-routes.js` | `#/tv`, `#/tv/channel/N`; On Demand routes unchanged |
@@ -102,6 +111,25 @@ the uploads number them, then production year, then title. Specials (season 0) c
 channel with under 30 hours of material may repeat within a day (`algorithm: 2`); a larger one
 never does.
 
+## Catalogue editions (manifest format 4)
+
+Version 4 schedules some 800,000 programmes on over ten thousand channels. The page cannot inline that, so an
+edition with a `store` keeps in the page only what every viewer needs at once, and publishes the rest as static
+files beside `index.html`:
+
+| Where | What | Loaded |
+|---|---|---|
+| `index.html` (inline) | every channel's name, number, category, description and look; a sequential channel's order and running times (a series' episodes have consecutive ids, so its channel carries only `range: [first id, count]` and `secs`) | with the page |
+| `tv/<edition>/c/<num>.json` | a shuffle channel's pools: its programme ids (delta-coded), running times and tag bits, its strides (`W`), minimum pads and lanes | when the channel is tuned, comes into view in the guide or the Now & Next list, or appears in the mini-guide |
+| `tv/<edition>/r/<k>.json` | programme records, 256 ids a file: Archive item, title, year, file, alternate encodings, episode and season, series, part files | when a slot that shows them is drawn, tuned or opened |
+
+The engine is unchanged in what it computes. Running times and tags live in typed arrays filled as files arrive
+(`net.attach`, `net.addRecords`); until a shuffle channel's pools are attached `net.ready()` is false and the channel
+has no slots rather than wrong ones; a slot's title, lineup and episode are read from the records whenever they are
+asked for, so a guide cell drawn before its records arrive fills in when they do. Files are pure functions of the
+build, so the schedule is identical whatever order they load in (`tests/tv/catalogue.test.mjs` builds one network
+both ways and compares them). The build removes a store directory once no edition in the manifest uses it.
+
 ## Editions: changing the schedule without rewriting the past
 
 The manifest is the broadcast. Rebuilding from unchanged inputs reproduces it byte for
@@ -147,12 +175,12 @@ in the manifest until then.
 ## Routes, keys and preferences
 
 - `#/tv` opens the last channel watched, or 101. `#/tv/channel/N` tunes N directly (one to
-  four digits). An old number tunes the channel's current number and says so ("Channel 205
+  five digits). An old number tunes the channel's current number and says so ("Channel 205
   is now channel 905"). A channel that is not on the air explains itself and tunes 101. Back and Forward retrace
   channels; a bare visit returns to the mode used last.
 - Keys (TV mode only, never while typing in a field): `↑`/`↓` or `PgUp`/`PgDn` change
-  channel · digits tune directly (three digits tune at once unless a four-digit channel starts
-  with them; four always do) · `P` last channel · `R` surprise · `G` guide · `L`
+  channel · digits tune directly (three or four digits tune at once unless a longer channel number
+  starts with them; five always do) · `P` last channel · `R` surprise · `G` guide · `L`
   return to live · `Space` pause or rejoin · `M` mute · `F` fullscreen · `Esc` close.
   Inside the guide grid, arrow keys move between cells and `Enter` tunes a current
   programme or opens a later one's details.
@@ -162,13 +190,14 @@ in the manifest until then.
   follows the chips, never the search.
 - **Channel directory**: every candidate channel — the 9,194 series of three or more
   episodes and every genre, decade and media-type mix — on the air or not, with A–Z,
-  search, filters (on the air, not broadcasting, favourites). A row on the air tunes. Any
-  other row is *discovered, not broadcasting*, with its reason and the layers kept apart:
-  how many programmes have established, unresolved or restricted authorization, and how
-  many play in a browser. It links to the catalogue On Demand and to legitimate sources: a
-  researched availability panel where one exists (`tools/tv/availability.json`), otherwise
-  a JustWatch search of licensed services. It loads `tv-directory.json` only when opened,
-  and draws only the rows in view.
+  search, filters (on the air, not broadcasting, favourites). A row on the air tunes and
+  links to the catalogue On Demand. Each row shows its authorization classes (established,
+  unresolved, restricted) as metadata, and how many of its programmes play in a browser.
+  The few rows not on the air are *discovered, not broadcasting*, with their reason
+  (almost always fewer than three playable programmes once duplicate copies are set
+  aside), and link to legitimate sources: a researched availability panel where one exists
+  (`tools/tv/availability.json`), otherwise a JustWatch search of licensed services. It
+  loads `tv-directory.json` only when opened, and draws only the rows in view.
 - Preferences live in `localStorage["pictureshow.tv.v1"]`: last and previous channel,
   favourites, mode, guide view, text size, volume, mute and filter. The record is
   versioned and sanitised on read, so malformed data falls back to defaults. No TV
@@ -184,10 +213,11 @@ in the manifest until then.
 | 900–999 | Retrospectives: a performer's or director's films (version 1's 201–218, which keep their old numbers as aliases) |
 | 1000–8999 | dedicated television series channels, generated automatically |
 | 9000–9999 | generated mixed-media channels (Catalogue Mixes): a genre, a decade, a media type, or a pairing of two |
+| 10000 and up | more dedicated series channels: the catalogue has more series than 1000–8999 holds |
 
 `tools/tv/channel-registry.json` is the record of every number ever given. A configured
 channel takes its number from `channels.mjs` (with `was: [old numbers]`). A new series
-channel takes the next free number from 1001, in alphabetical order among those added in
+channel takes the next free number from 1001 (then from 10001), in alphabetical order among those added in
 the same build, so a new series never renumbers another. A number is never reused. A
 channel that goes off the air keeps its number in the registry with the reason, and gets
 it back if it returns. Old numbers are kept in the manifest as `aliases`, so saved
@@ -196,13 +226,11 @@ favourites, links and muscle memory still work.
 ### Series channels
 
 `build-tv.mjs` creates a channel for every discovered series that has at least three
-unique eligible episodes (`THRESHOLDS.series`). There is no cap on the number of channels.
-A series is not given a channel if:
-
-- it is held in `series-aliases.json` with a reason;
-- its name is really a collection (films, compilations, holidays, propaganda and the
-  like);
-- half or more of its episodes are already on a larger series channel.
+unique playable episodes (`THRESHOLDS.series`), specials included (season 0 plays first). There is no cap on the
+number of channels, and no series with three playable episodes is left off. What discovery suspects about a
+name (an upload named for a collection of films, a run of feature-length instalments, a series whose episodes
+mostly also air on a larger series' channel) is kept as a note in `SERIES-DISCOVERY.md`; it never keeps the
+series off the air.
 
 Each series channel shows the series' real name. It plays every unique eligible episode
 once per loop, in order. Completeness is never claimed. Each series records one of
@@ -222,6 +250,7 @@ minimum by kind (`THRESHOLDS` in `channels.mjs`):
 | documentary, mixed television, specialty | 5 programmes |
 | mixed | 8 |
 | cartoon and short-film channels | 10 |
+| generated mixes (9000s) | 3, whatever their kind |
 
 Hours and repeat rates are reported in the audit as quality measures, not gates. A channel
 may set its own `min`.
@@ -285,20 +314,20 @@ newly public-domain year.
 
 ## Rights
 
-The TV Guide schedules a programme only when its broadcast authorization is established:
-public-domain age, Wikipedia's sourced public-domain lists, US government authorship, an
-authorized source integration (a collection or a rights holder's own channel), or a cited
-grant in `tools/tv/rights-evidence.json`. An Archive upload or an uploader's licence field is
-never enough. The layers, classes and pathways are in [AUTHORIZATION.md](AUTHORIZATION.md);
-the public-domain rule, its safeguards and how to add a grant are in [ELIGIBILITY.md](ELIGIBILITY.md).
+Since version 4 authorization is not a requirement for scheduling. Every programme's authorization class
+(established, unresolved, restricted) is still computed by `tools/tv/rights.py` and recorded in the audits,
+`series-audit.tsv` and the directory, as information ([AUTHORIZATION.md](AUTHORIZATION.md)). The TV Guide plays
+the same Archive items On Demand plays, from the Archive, at the viewer's request; it never downloads, proxies or
+rehosts media, and where the Archive restricts or withdraws an item the channel's standby card covers that slot.
+Ten titles are held off unattended broadcast on editorial grounds (`tools/tv/review.json` `no_broadcast`) and stay
+On Demand.
 
 ### Generated mixes
 
 `build-tv.mjs` turns every mix candidate into a shuffle channel (category *Catalogue Mixes*,
-numbered from 9001) whose pool is the scheduled programmes sharing its facets. It goes on the
-air when the pool meets its kind's threshold (a mix of shorts needs 10, of features or episodes
-5, any other 8). A generated mix that carries 85% of the same programming as a configured channel
-gives way to it, and of two such mixes the smaller gives way. Horror and exploitation never start
+numbered from 9001) whose pool is every scheduled programme sharing its facets, from every decade, with
+no cut-off. It goes on the air with three playable programmes. Heavy overlaps with other channels are
+reported in the audit; no generated channel gives way. Horror and exploitation never start
 between 6 AM and 9 PM ET on a mix that is not about them.
 
 ### Playback providers
@@ -316,7 +345,8 @@ rehosted or proxied.
 
 | Command | Kind | What |
 |---|---|---|
-| `node --test tests/tv/layers.test.mjs` | built data | the layers stay apart: a candidate for every series of 3+ episodes and every genre/decade/media type; the three authorization classes add up and *in copyright* is unresolved, not restricted; the directory lists every candidate and only active channels as on the air; every scheduled programme is established and playable |
+| `node --test tests/tv/layers.test.mjs` | built data | a candidate for every series of 3+ episodes and every genre/decade/media type; authorization is metadata and holds nothing back; every series with 3+ playable episodes and every mix with 3+ programmes is on the air; Pete & Pete's 39 episodes play in order; sampled records are playable catalogue programmes |
+| `node --test tests/tv/catalogue.test.mjs` | unit, **synthetic** | catalogue editions: the codec; a series schedules from its inline range; a shuffle channel waits for its pools, then matches the inline engine exactly; records fill titles in any order; an inline edition hands over to a catalogue edition seamlessly |
 | `node --test tests/tv/home.test.mjs` | unit, **synthetic library** | Home television: file-name parsing, container probes, scanning, the home build, and a server that refuses paths outside the library |
 | `node --test tests/tv/*.test.mjs` | unit (injected clock) | DST and broadcast-day maths, continuity across DST, month, year and leap day; determinism; live offset; sequential loop; far-future performance; watershed; events; repeat control; edition switch; rights and evidence on every scheduled programme; registry ranges; per-edition day coverage |
 | `node --test tests/tv/scale.test.mjs` | unit, **synthetic** | 100, 500, 1,000 and 5,000 channels: distinct numbers, a programme on every channel, per-channel cost, guide-window cost, determinism; and that no synthetic channel is in the committed manifest |
@@ -347,13 +377,14 @@ computes that during idle time after the guide opens.
 
 ## Known limitations
 
-- **Authorization, not engineering, limits the line-up.** The catalogue holds 9,194
-  series with three or more episodes, and each is a candidate channel. Only those with
-  established authorization air, and few have it: almost all television in the catalogue
-  is still in copyright and was uploaded by the public, so its authorization is
-  unresolved. Each series is in the channel directory with its counts, reason and
-  availability, ready to go on the air when a pathway is recorded. Home television plays
-  a household's own copies without that limit.
+- **The guide loads as it goes.** A shuffle channel's pools load the first time it is tuned or scrolled into
+  view (a few kilobytes for most; a few megabytes for the largest mixes, such as *All Episodes*), and titles
+  load in small chunks as slots are drawn, so a row can read "Tuning…" or show its channel's name for a moment.
+  Searching for what is on *now* matches only channels whose programming has loaded; searching names, numbers,
+  categories and series always covers every channel.
+- **The Archive is the source.** Every programme streams from its Internet Archive item. An item the Archive
+  restricts, darkens or removes fails over to another encoding, then to the channel's standby card, and the
+  next programme still starts on time.
 - **Embedded players depend on their host.** A rights holder can remove a video or turn
   embedding off. The fetch step (`tools/tv/sources.mjs`) drops such videos, and between
   fetches the channel shows its standby card for that slot.
