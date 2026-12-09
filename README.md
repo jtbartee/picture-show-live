@@ -1,6 +1,83 @@
 # Picture Show
 
-**A repertory cinema for the Internet Archive.**
+**An archival repertory cinema and a continuously programmed virtual television network.**
+
+**Live at https://jtbartee.github.io/picture-show-live/**
+
+Picture Show has two modes, switched from the top of every page:
+
+- **On Demand** — the original repertory cinema: 107,118 titles from the Internet Archive,
+  filed by genre, chosen by you, played from the beginning behind velvet curtains.
+- **TV Guide** — Picture Show Television: 48 channels broadcasting around the clock from
+  the public-domain part of that collection, with an interactive programme guide. Tune in
+  and you join whatever is on, already under way, exactly where everyone else is.
+
+This repository extends [jtbartee/picture-show](https://github.com/jtbartee/picture-show)
+(<https://jtbartee.github.io/picture-show/>), which is unchanged. On Demand here is that
+site with a mode switch added; everything below the TV section describes it as it was.
+
+![the TV Guide](docs/tv.png)
+
+## Picture Show Television
+
+- **Always on.** Every channel has a schedule computed from a published manifest by a
+  deterministic engine, so every browser agrees on what is on without a server. Tuning
+  lands at the live position: if a film began twenty minutes ago, you join twenty minutes in.
+  Refreshing, surfing away and back, or waking a sleeping laptop never restarts a
+  programme.
+- **48 channels in eight bands.** These are Cinema (100s), Series & Stars (200s: Chaplin,
+  Keaton, Lloyd, Laurel & Hardy, Fairbanks, Pickford, Méliès, Hitchcock's British silents,
+  Lang, Murnau, Lubitsch, the chapter serials and more), Animation (300s), Kids & Family
+  (400s), Nostalgia (500s, one decade per channel), Documentary (600s), Music & Arts (700s)
+  and Specialty (800s). Five more are configured and held back until they have a week of
+  material. [docs/CHANNEL-AUDIT.md](docs/CHANNEL-AUDIT.md) gives every channel's measured
+  contents and repeat rates.
+- **Programmed like television.** Dayparts (morning, daytime, afternoon, prime time, late
+  night) shape the schedule, and horror waits for the 9 PM watershed. Special programming
+  includes Saturday morning cartoons, Friday fright night, a Sunday western marathon, an
+  October Halloween season and December holiday programming. Programmes start on the
+  5-minute grid, shorts come in half-hour blocks, and station breaks take real time.
+  Repeats are controlled so a title does not come round again the same day.
+- **The guide.** A grid with a sticky channel column and time bar, scrolling both ways,
+  with cell widths proportional to runtime and a red now-line. Navigate with Earlier,
+  Now, Later or a day picker, up to a week ahead, filter by band or favourites, or switch
+  to a simple Now & Next list. Click what is on to tune to it, or click a later programme
+  for its details, its Archive description and a clearly separate *Watch from the
+  beginning in On Demand* link.
+- **The set.** Pause (the broadcast carries on, and resuming rejoins it live), mute,
+  volume, channel up and down, last channel, Surprise channel, typed channel numbers,
+  favourites, and fullscreen with an on-screen mini-guide. There is no scrubbing, because
+  it is television.
+- **Resilient.** If an encoding fails, another encoding of the same programme takes over
+  at the live position. If every encoding fails, a standby card carries the channel until
+  the next programme, which still starts on time. A print that runs short holds a card
+  until its slot ends; one that runs long is cut at the boundary. Drift is corrected,
+  stale requests from rapid surfing are ignored, and a *Watch live* button appears when
+  the browser refuses autoplay.
+- **Links and keys.** `#/tv` and `#/tv/channel/205` are shareable, and Back and Forward
+  retrace your channels. The page remembers your last mode, last channel, favourites and
+  volume, and nothing else. The keys, which work only in TV mode and never while you are
+  typing, are: `↑/↓` or `PgUp/PgDn` change channel · digits tune · `P` last channel · `R`
+  surprise · `G` guide · `L` live · `Space` pause or rejoin · `M` mute · `F` fullscreen ·
+  `Esc` close.
+- **Accessible.** Built and checked against WCAG 2.2 AA:
+  - keyboard operation throughout, including a roving-focus guide grid;
+  - labelled controls and live status announcements;
+  - a larger-text mode;
+  - reduced-motion and forced-colours support;
+  - phone layouts that never scroll sideways.
+
+**Only reasonably verified public-domain material is broadcast.** The TV Guide schedules
+titles published 95 or more years ago (currently 1930 and earlier), or on Wikipedia's
+sourced lists of American public-domain films, matched on title and year. It does not
+trust the uploader's licence field, and anything uncertain stays off the air. A handful of
+cleared cartoons built on racist caricature are kept out of unattended scheduling but
+remain in On Demand. The broader On Demand catalogue is unchanged.
+
+How it works, how to add or change channels, and how schedule changes take effect without
+rewriting a day already on the air: see **[docs/TV.md](docs/TV.md)**.
+
+## On Demand
 
 The Archive's [Feature Films](https://archive.org/details/feature_films) collection holds
 tens of thousands of public-domain features — and browsing it is a chore. Picture Show
@@ -32,7 +109,7 @@ Television gets a board section of its own rather than being mixed in among the 
 
 ![a genre](docs/genre.png)
 
-## What it does
+### What it does
 
 - **A real programme.** Every title is filed under headings — genres, television, world
   cinemas, forms and decades — derived from the Archive's own metadata by hand-written
@@ -59,7 +136,7 @@ Television gets a board section of its own rather than being mixed in among the 
   minute) · `↑/↓` volume · `f` fullscreen · `m` mute · `e` episodes · `n` next · `r` random ·
   `esc` lights up.
 
-## Where the films come from
+### Where the films come from
 
 Everything streams **directly from archive.org**. This page stores no video, hosts nothing,
 and proxies nothing — it is a menu with a projector attached. Each title links back to its
@@ -76,12 +153,31 @@ Posters, stills and metadata are the Archive's.
 
 ## Running it
 
-`index.html` is a single self-contained file — the catalogue is baked in. Open it by
-double-clicking, or serve the folder:
+`index.html` is a single self-contained file — the catalogue and the TV manifest are baked
+in. Open it by double-clicking, or serve the folder:
 
 ```sh
-python3 -m http.server 8733
+python3 -m http.server 8733        # or: node tools/tv/serve.mjs 8734 (adds byte ranges, for the TV tests)
 ```
+
+After changing anything in `src/`, rebuild with `node build.mjs` (needs Node 18+; no
+dependencies).
+
+## Changing the television schedule
+
+The lineup is configuration in `tools/tv/channels.mjs`. After editing it:
+
+```sh
+node tools/tv/build-tv.mjs --check   # what would each channel hold? (writes nothing)
+node tools/tv/build-tv.mjs           # new manifest + docs/CHANNEL-AUDIT.md
+node build.mjs
+```
+
+A changed schedule becomes a new **edition**, which takes over at the next broadcast day
+(6:00 AM Eastern), or at `--activate=YYYY-MM-DD`. The day already on the air never changes.
+After an On Demand catalogue refresh, `python3 tools/tv/eligible.py` re-runs the rights
+rule before `build-tv`. `node tools/tv/pdlist.mjs` refreshes the public-domain lists.
+[docs/TV.md](docs/TV.md) has the field reference.
 
 ## Rebuilding the catalogue
 
@@ -151,8 +247,40 @@ node tools/progtest.mjs   # splitting an item's files into programmes
 node tools/duptest.mjs    # a duplicates audit of the catalogue that was actually built
 ```
 
+Television has its own tests:
+
+```sh
+node --test tests/tv/*.test.mjs   # engine (injected clock), rights rule, manifest audit — no browser, no network
+node tools/tv/serve.mjs 8734 &
+"$CHROME" --headless=new --remote-debugging-port=9333 --autoplay-policy=no-user-gesture-required --mute-audio &
+node tools/tvtest.mjs             # the ten live-playback scenarios + the interface, on fixture media
+node tools/tvmedia.mjs            # a sample of real Archive programmes, played at the live offset
+node tools/tvshots.mjs /tmp/shots # screenshots at five viewport sizes
+```
+
+`tvtest` points every programme at `tests/fixtures/broadcast-3h.mp4`, a 3-hour, 808 KB
+H.264 fixture made by `tools/tv/make-fixture.swift`, so failures and timing can be forced.
+Only `tvmedia` touches the Archive.
+
+## Limitations
+
+- **48 channels, not more.** Strict rights leave about 5,000 broadcastable titles, most of
+  them silent. Channels without a week of material are held back rather than padded.
+- **Some channels repeat often.** Several shuffle channels have less than a week of
+  material, and the series channels loop every one to seven days. The audit gives the
+  figures.
+- **Sync is approximate.** Viewers are within a few seconds of each other, not
+  frame-locked.
+- **The Archive is the transmitter.** If a print is slow or gone, the channel waits on a
+  standby card and moves on at the next programme.
+- The schedule is in US Eastern network time. The guide shows your own time zone.
+
 ## Credits
 
 Built by [jtbartee](https://github.com/jtbartee). Films, posters and metadata courtesy of
-the [Internet Archive](https://archive.org). The code here is MIT; the films are not mine
-to license.
+the [Internet Archive](https://archive.org); every film streams from the Archive and none
+is stored or proxied here. The public-domain lists are from Wikipedia's *List of films in
+the public domain in the United States* and *List of animated films in the public domain in
+the United States* (CC BY-SA). Channel names and logos are Picture Show's own. The code here
+is MIT; the films are not mine to license, and each title's Archive page is the authority on
+its rights.
