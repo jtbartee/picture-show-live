@@ -40,8 +40,8 @@ the item title, and from "Series: Episode" titles that recur across separate upl
 | Documentary series | 583 |
 | Unique episodes | 323,737 |
 | Duplicate episode copies set aside | 72,220 |
-| Series with at least one eligible episode | 53 |
-| Series with three or more eligible episodes | 31 |
+| Series with at least one eligible episode | 51 |
+| Series with three or more eligible episodes | 30 |
 | **Dedicated series channels on the air** | **15** |
 
 The candidate count includes single-episode uploads that discovery could not tie to a longer run, such as a lone game-show
@@ -172,12 +172,10 @@ is recorded. These are the two remedies, and the engine needs neither changed:
 - **Silent Era Sci-Fi**: an anthology of separate films, not a series.
 - **Silent Movies 300**: a collection of separate films, not a series.
 - **Sleuth's**: an anthology of separate films, not a series.
-- **The Adventures of Young Indiana Jones**: only 1 eligible programme (0.4 h); a dedicated series needs three unique eligible episodes.
 - **The Bob Hope Show, Christmas In Vietnam**: a collection on a subject, not a series.
 - **The CAN YOU NOT SCRUB THE DAMN HORSES**: the joke title of a mixed cartoon collection (the Tee-Hee Collection), not a series.
 - **The Christmas Flix**: a collection on a subject, not a series.
 - **The Lodger**: feature-length instalments: a film collection, not a series.
-- **USA Experience**: an anthology of separate films, not a series.
 - **Van Beuren's Rainbow Parade**: only 1 eligible programme (0.1 h); a dedicated series needs three unique eligible episodes.
 - **War propaganda**: a collection on a subject, not a series.
 - **Wizard of Oz**: a collection of separate Oz films by different companies, not a series.

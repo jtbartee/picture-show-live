@@ -2,7 +2,7 @@
 
 How the whole Picture Show catalogue was processed for television, measured by `python3 tools/tv/eligible.py` and
 `node tools/tv/build-tv.mjs`. Catalogue of 2026-11-03, public-domain cutoff 1930, rights-evidence manifest
-version 2, schedule version 2.2, edition `e14r8gkt`. Every number below is counted from the data.
+version 2, schedule version 2.2, edition `ea8vb9j`. Every number below is counted from the data.
 None is estimated.
 
 ## The catalogue
@@ -68,7 +68,7 @@ None is estimated.
 | 2000s | 88,550 | 0 |
 | 2010s | 52,232 | 0 |
 | 2020s | 28,841 | 0 |
-| unknown | 684,798 | 1,028 |
+| unknown | 684,798 | 1,024 |
 
 ### By language (programmes, first language the item states; top 25)
 
@@ -84,18 +84,18 @@ Every programme was evaluated, including those later set aside for technical rea
 
 | Status | Programmes | Share |
 |---|---:|---:|
-| insufficient-evidence | 951,363 | 89.8% |
+| insufficient-evidence | 951,367 | 89.8% |
 | requires-review | 98,270 | 9.3% |
-| eligible | 7,353 | 0.69% |
+| eligible | 7,349 | 0.69% |
 | restricted | 2,613 | 0.25% |
 
 Programmes eligible by pathway (before collapsing other uploads of the same work):
-**public-domain-age** 6,412 · **public-domain-listed** 571 · **us-government-work** 77 · **public-domain-verified** 41 · **open-licence-verified** 1.
+**public-domain-age** 6,408 · **public-domain-listed** 571 · **us-government-work** 77 · **public-domain-verified** 41 · **open-licence-verified** 1.
 
 Why programmes *require review*: a licence is declared by the uploader (77,964); credits a government body alongside others; needs review (110); review (18); a 2008 release of older films (8); a 2014 release of older films (2).
 
 Why there is *insufficient evidence* (the public-domain rule's finding, when no other pathway applies):
-undated (525,822); published after 1930 (213,715); names a year after 1930 (775); a multi-programme item without its own year (583); implausible year (6). "Undated" means neither the title
+undated (525,826); published after 1930 (213,715); names a year after 1930 (775); a multi-programme item without its own year (583); implausible year (6). "Undated" means neither the title
 nor the files state a year. For most television this hardly matters, because a 1990s series is not public domain whatever its date.
 
 ## Where every programme went
@@ -106,8 +106,8 @@ lacks evidence is counted once, as a duplicate. Its rights status still appears 
 
 | Primary outcome | Programmes | Share |
 |---|---:|---:|
-| **Eligible for broadcast** | **6,600** | 0.62% |
-| insufficient authorization evidence | 740,901 | 69.9% |
+| **Eligible for broadcast** | **6,596** | 0.62% |
+| insufficient authorization evidence | 740,905 | 69.9% |
 | compilation or off-air recording (not one programme) | 104,144 | 9.8% |
 | requires review | 78,102 | 7.4% |
 | duplicate episode (another copy is kept) | 71,590 | 6.8% |
@@ -121,7 +121,7 @@ lacks evidence is counted once, as a duplicate. Its rights status still appears 
 | **Total** | **1,059,599** | |
 
 - Technical and structural exclusions: 231,606 (21.9%).
-- Rights and editorial exclusions: 821,393 (77.5%).
+- Rights and editorial exclusions: 821,397 (77.5%).
 
 **The largest limit is authorization, not engineering.** Almost all of the catalogue is film and television that is still in
 copyright and was uploaded by members of the public. Picture Show has no evidence that the rights holders permit it, so those
@@ -132,13 +132,13 @@ off-air recordings, disc menus, extras and duplicate copies.
 
 | | |
 |---|---:|
-| Eligible programmes | 6,600 |
-| Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | 6,227 |
-| Unique programmes actually scheduled on at least one channel | 5,608 |
-| Channel memberships (a programme on five channels counts five times) | 33,294 |
-| Unique scheduled programming hours | 3393 |
+| Eligible programmes | 6,596 |
+| Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | 6,223 |
+| Unique programmes actually scheduled on at least one channel | 5,604 |
+| Channel memberships (a programme on five channels counts five times) | 33,268 |
+| Unique scheduled programming hours | 3390 |
 | Enabled channels | 102 |
 | Dedicated television series channels | 15 |
-| Disabled candidate channels | 42 |
+| Disabled candidate channels | 40 |
 
 Channels by category: cinema 29 · retro 18 · anim 7 · family 3 · eras 12 · doc 6 · arts 3 · special 6 · tv 3 · series 15.
