@@ -1,0 +1,65 @@
+{
+ "_comment": "Hand review of TV eligibility. 'block' and 'clear' are keyed by Archive identifier, 'block_titles' by title; every entry states its reason. Blocking always wins.",
+ "block": {},
+ "block_titles": {
+  "It's a Wonderful Life": "the film's US copyright lapsed in 1974, but the underlying story and score are still enforced by the rights holder; not safe to rebroadcast",
+  "Debbie Does Dallas": "out of copyright, but hardcore -- not on a general television programme"
+ },
+ "clear": {},
+ "shape": {
+  "_comment": "Per-item broadcast shape, keyed by Archive identifier: single|first|parts|anthology|serial|exclude. 'first' keeps only the item's first programme.",
+  "the_life_and_passion_of_jesus_christ": {
+   "kind": "first",
+   "why": "the same 1903 film twice, French and English titles"
+  },
+  "civilization_1916": {
+   "kind": "first",
+   "why": "two prints of one picture"
+  },
+  "body-and-soul-1925": {
+   "kind": "first",
+   "why": "Criterion and Kino prints of one picture"
+  },
+  "a-film-johnnie-1914-directed-by-george-nichols": {
+   "kind": "first",
+   "why": "two prints of one short"
+  },
+  "ThePassionOfJoanOfArc1928": {
+   "kind": "first",
+   "why": "one picture under three language titles"
+  },
+  "a_gun_fightin_gentleman_1919": {
+   "kind": "first",
+   "why": "three restorations of one short"
+  },
+  "the_phantom_of_the_opera_1925": {
+   "kind": "first",
+   "why": "two cuts of one picture"
+  },
+  "tumbleweeds-1925": {
+   "kind": "first",
+   "why": "the picture, a second print, and a 1939 prologue"
+  },
+  "linferno_1911": {
+   "kind": "exclude",
+   "why": "three tints of the feature mixed with unrelated shorts; another upload of L'Inferno is on the programme"
+  },
+  "JesusOfNazareth1916": {
+   "kind": "parts",
+   "why": "ten reels of one 1916 feature, played in order"
+  }
+ },
+ "no_broadcast": {
+  "_comment": "Cleared for rights but kept off the TV schedule on editorial grounds. Still available On Demand.",
+  "TheBirthOfANationP1": "glorifies the Ku Klux Klan; stays On Demand, not broadcast unattended",
+  "birth-of-a-nation-1915": "glorifies the Ku Klux Klan; stays On Demand, not broadcast unattended",
+  "mammy_1930": "blackface minstrel musical; stays On Demand with its own context, but is not broadcast unattended",
+  "hittin-the-trail-for-hallelujah-land-1931_202305": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "jungle-jitters-1938_202305": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "all-this-and-rabbit-stew-1941": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "japoteurs-1942": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "the-ducktators-1942": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "jungle-drums-1943": "racist caricature; stays On Demand with its own context, but is not broadcast unattended",
+  "tokio-jokio-1943_202304": "racist caricature; stays On Demand with its own context, but is not broadcast unattended"
+ }
+}

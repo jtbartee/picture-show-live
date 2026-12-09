@@ -1,0 +1,505 @@
+#!/usr/bin/env node
+// Builds the television network: data/tv-eligible.json (what the rights rule has
+// cleared) + tools/tv/channels.mjs (the lineup) -> data/tv-manifest.json (what the
+// page broadcasts) and docs/CHANNEL-AUDIT.md (what each channel actually holds,
+// measured by running the real scheduling engine over two weeks of broadcast days).
+//
+//   node tools/tv/build-tv.mjs                 build; a changed lineup activates tomorrow (ET)
+//   node tools/tv/build-tv.mjs --activate=2027-01-04   ...or at the start of that broadcast day
+//   node tools/tv/build-tv.mjs --check         audit only, write nothing
+//   node tools/tv/build-tv.mjs --fresh         ignore the published manifest: one edition from the epoch
+//                                              (only before launch -- it rewrites days already broadcast)
+//
+// Schedules are a pure function of the manifest, so the manifest is the
+// broadcast: rebuilding from unchanged inputs reproduces it byte for byte, and a
+// changed one never rewrites a day already on the air -- it becomes a new
+// *edition* that takes over at a broadcast-day boundary (6:00 AM ET), with the
+// previous edition kept alongside until then.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { NETWORK, CATEGORIES, DAYPARTS, EVENTS, CHANNELS } from './channels.mjs';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const TVEngine = require(path.join(ROOT, 'src/js/tv/engine.js'));
+const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
+const SIM_DAYS = +(args.days || 14);
+
+const eligible = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/tv-eligible.json'), 'utf8'));
+const review = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/review.json'), 'utf8'));
+const NO_BROADCAST = Object.fromEntries(Object.entries(review.no_broadcast || {}).filter(([k]) => !k.startsWith('_')));
+
+// ------------------------------------------------------------ derived tags
+const CARTOON = /\b(cartoons?|animated|animation|felix the cat|oswald|koko|out of the inkwell|inkwell imps|popeye|betty boop|bimbo|looney tunes|merrie melodies|mickey|silly symphon|flip the frog|willie whopper|comicolor|color classics|color rhapsod|aesop|terrytoon|van beuren|krazy kat|mutt and jeff|bobby bumps|colonel heeza|gertie|little nemo|winsor mccay|ub iwerks|fleischer|bugs bunny|daffy|porky|superman|raggedy ann|casper|little lulu|noveltoon|screen song|car-?tune|tom and jerry \(van beuren\)|cubby bear|scrappy|krazy|dinky doodle|julius|alice comedies|alice'?s)\b/i;
+const HOLIDAY = /christmas|xmas|santa ?claus|\bsanta\b|night before christmas|scrooge|yuletide|noel\b|nativity|thanksgiving|new year|\bholiday|snowman|jingle|toyland|babes in toyland/i;
+const STORYBOOK = /\boz\b|wizard of|alice in wonderland|alice'?s|wonderland|cinderella|peter pan|aladdin|jack and the bean|beanstalk|gulliver|snow white|sleeping beauty|fairy|red riding hood|hansel|puss in boots|pinocchio|ali baba|beauty and the beast|rumpelstiltskin|tom thumb|mother goose|grimm|andersen|little mermaid|ugly duckling|toyland|heidi|little princess|thief of bagdad|arabian nights|sinbad|goldilocks|three little pigs|three bears|pied piper|aesop|fable|rip van winkle|robin hood|treasure island|tom sawyer|huckleberry|black beauty|little lord fauntleroy|rebecca of sunnybrook|pollyanna|princess|magic lamp|enchanted|the blue bird|raggedy ann|frog prince|bluebird|water babies|baron munchausen|wonderful|tin man|scarecrow/i;
+const DARK = ['horror', 'exploitation', 'crime', 'noir', 'thriller', 'war', 'propaganda', 'precode'];
+const FAMILY_NOT = /murder|kill|blood|dead|death|devil|satan|vampire|monster|ghoul|corpse|gangster|drug|opium|cocaine|reefer|vice|sin\b|sinner|seduc|nude|naked|burlesque|lingerie|strip|hell|frankenstein|dracula|zombie|werewolf|torture|lynch|ku klux|white slave|scarface|faust/i;
+
+const kindOf = s => s >= 2400 ? 'feature' : s >= 900 ? 'mid' : 'short';
+const KEY = { feature: 'f', mid: 'm', short: 's' };
+
+function cleanLabel(l) {
+  return l.replace(/\.(ia\.)?(mp4|ogv|webm|avi|mpe?g|mkv|m4v|mov)$/i, '')
+    .replace(/_/g, ' ')
+    .replace(/^\s*\d{1,2}[-.]\d{1,2}(?=[A-Za-z])/, '')
+    .replace(/^\s*(?:\d{1,3}|[a-z]\d{1,3})(?:\s*[-.)]\s*|\s+)(?=\D)/i, '')
+    .replace(/^(?=\S{9,}$)(?=.*[a-z][A-Z])\S+$/, w => w.replace(/([a-z])(?=[A-Z])|([A-Z])(?=[A-Z][a-z])/g, '$1$2 '))
+    .replace(/\s*[\[(]\s*(1[89]\d\d)\s*[\])]\s*$/, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function cleanTitle(t) {
+  return t.replace(/\s*\((18|19)\d\d\)\s*$/, '').replace(/\s+/g, ' ').trim();
+}
+const STOP = new Set(['the', 'a', 'an', 'le', 'la', 'les', 'der', 'die', 'das', 'of', 'and', 'in']);
+const workKey = t => cleanTitle(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/\b(18|19)\d\d\b/g, '').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).join('');
+
+// ------------------------------------------------------------ display titles
+// Archive uploads are titled by whoever uploaded them ("THE SAWMILL ( 1922) Larry
+// Semon, Oliver Hardy"). The guide shows the film's own title, taken from that
+// text and nothing else; the upload's full title stays one click away, with its
+// Archive page, in the programme information.
+const STAR = /^(?:charlie chaplin|chaplin|buster keaton|harold lloyd|alfred hitchcock|erich von stroheim|d\.?\s?w\.?\s?griffith|georges m[ée]li[èe]s|laurel (?:and|&) hardy|fritz lang|f\.?\s?w\.?\s?murnau|lon chaney|douglas fairbanks|mary pickford|william s\.? hart|john wayne|ernst lubitsch|mack sennett|mabel normand|roscoe arbuckle|fatty arbuckle)(?:'s|’s)?\s*[-.:|–]?\s+(?=\S)/i;
+const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'de', 'la', 'le', 'les', 'du', 'des', 'et', 'from', 'with', 'vs']);
+const titleCase = t => t.toLowerCase().replace(/[\p{L}\d'’]+/gu, (w, i) => (i && SMALL.has(w)) ? w : w[0].toUpperCase() + w.slice(1));
+function display(raw) {
+  let t = raw.normalize('NFC').replace(/_/g, ' ');
+  const q = t.match(/[“"]([^"”]{2,})[”"]|''([^']{2,})''/);
+  if (q) t = q[1] || q[2];
+  else {
+    t = t.replace(/^\s*\d{4}(?:\.\d\d\.\d\d)?\s*[-–:☆|.]*\s*(?=\D)/, '');
+    const m = t.match(/^(.*?)\s*[\[(]\s*(?:1[89]\d\d)\b[^\])]*[\])]?/);
+    if (m && m[1].replace(/[^\p{L}]/gu, '').length > 1) t = m[1];
+    t = t.split(/\s+(?:--|—|\||☆)\s*|\s+-\s+(?:de|by|dir\.?|director)\s|\s+(?:directed by|director|starring|featuring)\s/i)[0];
+  }
+  t = t.replace(STAR, '')
+    .replace(/\[[^\]]*\]|\((?:english|eng|subtitled|subtitles|restored|remastered|hd|vhs|silent|full|complete|tinted|colou?r|b&w|\d+\s*min)[^)]*\)/gi, '')
+    .replace(/\s+(?:1[89]\d\d)\s*$/, '')
+    .replace(/\s{2,}/g, ' ').replace(/^[\s\-–:.,|]+|[\s\-–:.,|]+$/g, '').trim();
+  if (/\p{Lu}{3}/u.test(t) && t === t.toUpperCase()) t = titleCase(t);
+  return t || raw.trim();
+}
+const EXTRA_PROG = /additional scenes|alternate (?:scenes|ending|version)|deleted scenes|outtakes?|\btrailers?\b|\bexcerpts?\b|\bclips?\b|behind the scenes|making of|\bteaser\b|\bpromo\b/i;
+
+// ------------------------------------------------------------ programmes
+// A *programme* is one thing in a schedule slot: a film (perhaps in several
+// files, played back to back), one short from an anthology upload, or one
+// chapter of a serial. Serial chapters only go to channels that ask for them,
+// which play them in order.
+const all = [];
+const dropped = [];
+for (const t of eligible.titles) {
+  if (NO_BROADCAST[t.id]) { dropped.push({ id: t.id, title: t.title, why: NO_BROADCAST[t.id] }); continue; }
+  const base = { id: t.id, creator: t.creator || '', cats: t.cats, item: t.title, year: t.year, dl: t.dl || 0 };
+  if (EXTRA_PROG.test(t.title)) { dropped.push({ id: t.id, title: t.title, why: 'a trailer, clip or extra, not a programme' }); continue; }
+  if (t.kind === 'single') {
+    all.push({ ...base, title: display(t.title), secs: t.s, file: t.f || '', alts: t.f ? t.alts : 0, parts: 0 });
+  } else if (t.kind === 'parts') {
+    all.push({ ...base, title: display(t.title), secs: t.s, file: '', alts: 0, parts: t.progs.map(p => [p.f, p.alts, p.s]) });
+  } else {
+    const series = display(t.title.replace(/\s*[|:]\s*(short films|complete|collection).*$/i, '').replace(/\s*\(\d{4}\s*-\s*\d{4}\)\s*/, ' '));
+    const sk = workKey(series);
+    t.progs.forEach((p, i) => {
+      if (EXTRA_PROG.test(p.l)) return;
+      const y = (p.l.match(/\b(18[89]\d|19[0-7]\d)\b/) || [])[1];
+      let title = display(cleanLabel(p.l));
+      if (t.kind === 'serial') {
+        // "THE PERILS OF PAULINE (1914) - 03" is chapter 3; keep a chapter's own name if it has one
+        let rest = title;
+        if (sk && workKey(rest).startsWith(sk)) rest = '';
+        rest = rest.replace(/^(?:ep(?:isode)?|ch(?:apter)?|part|pt)?\.?\s*\d+\s*[-:.]?\s*/i, '').trim();
+        title = `Chapter ${i + 1}` + (rest && /\p{L}{3}/u.test(rest) && !/^(?:episode|chapter|part)\b/i.test(rest) ? `: ${rest}` : '');
+      }
+      all.push({ ...base, title: title || `${series}, part ${i + 1}`, secs: p.s, file: p.f, alts: p.alts, parts: 0,
+                 year: y ? +y : t.year, series, ep: t.kind === 'serial' ? i + 1 : 0, serial: t.kind === 'serial' });
+    });
+  }
+}
+// The same short can arrive both alone and inside an anthology: keep one.
+const byWork = new Map();
+for (const p of all) {
+  const k = workKey(p.title) + '|' + p.year;
+  if (!k.split('|')[0] || p.serial) { byWork.set(Symbol(), [p]); continue; }
+  if (!byWork.has(k)) byWork.set(k, []);
+  byWork.get(k).push(p);
+}
+const progs = [];
+let dupes = 0;
+for (const g of byWork.values()) {
+  const keep = [];
+  for (const p of g.sort((a, b) => (!!a.series - !!b.series))) {
+    if (keep.some(q => Math.abs(q.secs - p.secs) <= Math.max(30, q.secs * 0.15))) { dupes++; continue; }
+    keep.push(p);
+  }
+  progs.push(...keep);
+}
+progs.sort((a, b) => a.year - b.year || (a.series || '').localeCompare(b.series || '') || (a.ep || 0) - (b.ep || 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+
+for (const p of progs) {
+  p.tags = new Set(p.cats.filter(c => !/^d\d{4}$/.test(c)));
+  const text = `${p.title} ${p.item} ${p.series || ''}`;
+  if (p.tags.has('animation') || CARTOON.test(text)) p.tags.add('cartoon');
+  if (HOLIDAY.test(text)) p.tags.add('holiday');
+  if (STORYBOOK.test(text) && !p.tags.has('horror')) p.tags.add('storybook');
+  if (p.serial) p.tags.add('serial');
+  p.text = `${p.title} ${p.creator} ${p.item !== p.title ? p.item : ''}`;
+  p.kind = kindOf(p.secs);
+  p.family = !DARK.some(t => p.tags.has(t)) && !FAMILY_NOT.test(text);
+}
+
+// ------------------------------------------------------------ channels
+const rx = s => new RegExp(s, 'i');
+function matches(p, r) {
+  if (r.onlySerials && !p.serial) return false;
+  if (p.serial && !r.serials) return false;
+  if (r.family && !p.family) return false;
+  if (r.years && (p.year < r.years[0] || p.year > r.years[1])) return false;
+  if (r.kinds && !r.kinds.includes(p.kind)) return false;
+  if (r.minSecs && p.secs < r.minSecs) return false;
+  if (r.maxSecs && p.secs > r.maxSecs) return false;
+  if (r.none && r.none.some(t => p.tags.has(t))) return false;
+  if (r.all && !r.all.every(t => p.tags.has(t))) return false;
+  if (r.not && rx(r.not).test(p.text)) return false;
+  if (r.any || r.or) {   // `or` is a title/creator alternative to the `any` tags
+    if (!((r.any && r.any.some(t => p.tags.has(t))) || (r.or && rx(r.or).test(p.text)))) return false;
+  }
+  if (r.match && !rx(r.match).test(p.text)) return false;
+  return true;
+}
+
+// The same film often arrives as several uploads with different titles
+// ("Nosferatu re-scored", "Nosferatu, eine Symphonie des Grauens"). Within a
+// channel, keep the most-watched print of each: same or adjacent year, similar
+// running time, and titles that agree once names and print notes are set aside.
+const NAMES = new Set(('charlie charles chaplin buster keaton harold lloyd stan laurel oliver hardy d w griffith lon chaney douglas fairbanks mary pickford georges melies william s hart john wayne alfred hitchcock fritz lang f murnau ernst lubitsch erich von stroheim roscoe arbuckle fatty mabel normand mack sennett al st john snub pollard bebe daniels ford sterling chester conklin billy bitzer florence lawrence tod browning patsy ruth miller mildred davis edna purviance larry semon ' +
+  'restored remastered rescored re scored score music new newer version vhs hd 4k 1080p 720p english subtitles subtitled intertitles silent film movie full complete extended reconstruction min director directed starring featuring with by cinematographer written aka colorized tinted edition original uncut print copy upscaled soundtrack orchestral organ piano accompaniment').split(' '));
+const sig = p => (p._sig ||= p.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w) && !NAMES.has(w) && !/^\d+$/.test(w)));
+function samePrint(a, b) {
+  if (a.serial || b.serial || Math.abs(a.year - b.year) > 1) return false;
+  const tol = Math.max(a.secs, b.secs) >= 2400 ? 0.35 : 0.2;
+  if (Math.abs(a.secs - b.secs) > Math.max(30, tol * Math.max(a.secs, b.secs))) return false;
+  const x = sig(a), y = sig(b);
+  if (!x.length || !y.length) return false;
+  const [sm, lg] = x.length <= y.length ? [x, new Set(y)] : [y, new Set(x)];
+  const inter = sm.filter(w => lg.has(w)).length;
+  return inter === sm.length || (x[0] === y[0] && inter / sm.length >= 0.6);
+}
+function onePrintEach(pool) {
+  const keep = [], byYear = new Map();
+  for (const p of [...pool].sort((a, b) => b.dl - a.dl || a.id.localeCompare(b.id))) {
+    const near = [p.year - 1, p.year, p.year + 1].flatMap(y => byYear.get(y) || []);
+    if (near.some(q => samePrint(p, q))) continue;
+    keep.push(p);
+    if (!byYear.has(p.year)) byYear.set(p.year, []);
+    byYear.get(p.year).push(p);
+  }
+  const k = new Set(keep);
+  return pool.filter(p => k.has(p));
+}
+
+const LIMITS = { shuffle: { hours: 72, count: 25 }, sequential: { hours: 6, count: 4 } };
+const hrs = list => list.reduce((s, p) => s + p.secs, 0) / 3600;
+const warnings = {};
+const warn = (num, w) => (warnings[num] ||= []).push(w);
+
+const lineup = CHANNELS.map(c => {
+  const all = progs.filter(p => matches(p, c.rules || {})), pool = onePrintEach(all);
+  const ch = { cfg: c, pool, hours: hrs(pool), active: true, prints: all.length - pool.length };
+  const lim = LIMITS[c.strategy];
+  if (!pool.length) { ch.active = false; ch.why = 'no eligible programmes'; }
+  else if (ch.hours < lim.hours || pool.length < lim.count) {
+    ch.active = false;
+    ch.why = `only ${pool.length} programmes / ${ch.hours.toFixed(1)} h eligible (needs ${lim.count} / ${lim.hours} h for a ${c.strategy} channel)`;
+  }
+  return ch;
+});
+// Two shuffle channels drawing on nearly the same pool are one channel twice.
+const overlaps = [];
+for (let i = 0; i < lineup.length; i++) for (let j = i + 1; j < lineup.length; j++) {
+  const a = lineup[i], b = lineup[j];
+  if (!a.active || !b.active) continue;
+  const sa = new Set(a.pool);
+  const shared = hrs(b.pool.filter(p => sa.has(p)));
+  // A genre channel is naturally a subset of the everything-channel: that is
+  // fine. Two channels are duplicates when the shared hours are most of *both*.
+  const r = shared / Math.min(a.hours, b.hours), both = shared / Math.max(a.hours, b.hours);
+  if (r >= 0.8 && both >= 0.4) overlaps.push({ a: a.cfg.num, b: b.cfg.num, r, both, shared });
+  if (both >= 0.85 && a.cfg.strategy === 'shuffle' && b.cfg.strategy === 'shuffle') {
+    const loser = a.hours < b.hours ? a : b, winner = loser === a ? b : a;
+    loser.active = false;
+    loser.why = `${Math.round(both * 100)}% of its programming is already on ${winner.cfg.num} ${winner.cfg.name}`;
+  }
+}
+
+// ------------------------------------------------------------ the manifest
+const used = new Map();
+const use = p => { if (!used.has(p)) used.set(p, used.size); return used.get(p); };
+const active = lineup.filter(c => c.active);
+// Network interludes: a minute or two from the first decade of film, family-safe,
+// for the last few minutes of a broadcast day that no programme fits.
+const filler = progs.filter(p => p.secs >= 20 && p.secs <= 240 && p.year <= 1912 && p.family && !p.serial && !p.parts)
+  .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title)).slice(0, 160);
+
+const TAGS = [...new Set([...DAYPARTS.flatMap(d => [...d.prefer, ...d.avoid]), ...EVENTS.flatMap(e => [...(e.prefer || []), ...(e.only || [])]),
+  ...CHANNELS.flatMap(c => c.watershed || [])])].sort();
+if (TAGS.length > 31) throw new Error('too many scheduling tags for a 32-bit mask: ' + TAGS.length);
+const bitsOf = p => TAGS.reduce((b, t, i) => p.tags.has(t) ? b | (1 << i) : b, 0);
+
+function channelOut(ch, plan) {
+  const c = ch.cfg;
+  const evs = EVENTS.filter(e => (c.events || []).includes(e.id) || (e.channels || []).includes(c.num)).map(e => e.id);
+  const out = { num: c.num, id: c.id, name: c.name, short: c.short, cat: c.cat, type: c.type, desc: c.desc,
+    color: c.color, logo: c.logo, strategy: c.strategy, seed: c.seed || c.id,
+    hours: Math.round(ch.hours * 10) / 10, count: ch.pool.length };
+  if (c.audience) out.audience = c.audience;
+  if (c.blockTitle) out.blockTitle = c.blockTitle;
+  else out.blockTitle = c.cat === 'anim' || c.num === 401 ? 'Cartoon Carnival' : c.num === 501 ? 'Nickelodeon Program' : 'Short Subjects';
+  if (c.strategy === 'sequential') {
+    const order = [...ch.pool].sort((a, b) => c.rules?.onlySerials
+      ? (a.serialYear - b.serialYear || a.series.localeCompare(b.series) || a.ep - b.ep)
+      : (a.year - b.year || (a.series || '').localeCompare(b.series || '') || (a.ep || 0) - (b.ep || 0) || a.title.localeCompare(b.title)));
+    out.seq = order.map(use);
+    return out;
+  }
+  out.dayparts = !!c.dayparts;
+  if (c.watershed) out.watershed = c.watershed;
+  if (evs.length) out.events = evs;
+  if (c.timeline) out.timeline = c.timeline;
+  // the channel's lanes: its whole pool, each `only` event's share of it, and
+  // each timeline hour-range's years (see the engine's Stream)
+  const lanes = { '': ch.pool };
+  for (const id of evs) {
+    const e = EVENTS.find(e => e.id === id);
+    if (e.only) lanes['ev:' + id] = ch.pool.filter(p => e.only.some(t => p.tags.has(t)));
+  }
+  (c.timeline || []).forEach((w, i) => { lanes['tl:' + i] = ch.pool.filter(p => p.year >= w.years[0] && p.year <= w.years[1]); });
+  const pad = s => Math.max(5, Math.ceil(s / 300) * 5) * 60000;
+  const laneOut = (key, list) => {
+    const L = { pool: { f: [], m: [], s: [] } };
+    for (const p of list) L.pool[KEY[p.kind]].push(use(p));
+    const of = k => list.filter(p => KEY[p.kind] === k);
+    L.minPad = { f: Math.min(...of('f').map(p => pad(p.secs)), 864e5), m: Math.min(...of('m').map(p => pad(p.secs)), 864e5) };
+    const w = plan?.W?.[c.num]?.[key];
+    L.W = {};
+    for (const k of 'fms') L.W[k] = Math.max(1, Math.min(L.pool[k].length, w?.[k] || Math.ceil(L.pool[k].length / 7)));
+    return L;
+  };
+  Object.assign(out, laneOut('', ch.pool));
+  for (const key of Object.keys(lanes)) if (key) {
+    if (!lanes[key].length) { warn(c.num, `${key} has no programmes; that part of the day draws on the whole channel`); continue; }
+    (out.lanes ||= {})[key] = laneOut(key, lanes[key]);
+  }
+  const H = k => ch.pool.filter(p => KEY[p.kind] === k);
+  const avg = k => { const l = H(k); return l.length ? l.reduce((s, p) => s + p.secs, 0) / l.length : 1; };
+  if (c.mix) out.mix = c.mix;
+  else {
+    // Pick slot kinds in proportion to what the pool holds, by time.
+    const f = hrs(H('f')) / (avg('f') / 3600), m = hrs(H('m')) / (avg('m') / 3600), b = hrs(H('s')) / 0.5;
+    const tot = f + m + b || 1;
+    out.autoMix = { feature: +(f / tot).toFixed(3), mid: +(m / tot).toFixed(3), block: +(b / tot).toFixed(3) };
+  }
+  return out;
+}
+for (const p of progs) if (p.serial) p.serialYear = Math.min(...progs.filter(q => q.series === p.series && q.serial).map(q => q.year));
+
+const probe = TVEngine.create({ network: NETWORK, editions: [{ id: 'probe', from: 0, channels: [], progs: [] }] });
+const dayOf = ymd => probe.dayIndexAt(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10), 17));
+const EPOCH_DAY = dayOf(NETWORK.epoch);
+const version = `${NETWORK.scheduleVersion}.${NETWORK.algorithm}`;
+
+function makeEdition(plan) {
+  used.clear();
+  const chans = active.map(ch => channelOut(ch, plan));
+  filler.forEach(use);
+  const table = [...used.keys()].map(p => [p.id, p.secs, p.title, p.year || 0, bitsOf(p), p.file, p.alts && p.alts.length ? p.alts : 0,
+    p.parts || 0, p.ep || 0, p.series || 0]);
+  return { version, catalogue: eligible.catalogue, rightsCutoff: eligible.rights_cutoff, channels: chans,
+           progs: table, filler: filler.map(p => used.get(p)) };
+}
+const header = () => ({
+  format: 1,
+  network: { ...NETWORK, epochDay: EPOCH_DAY },
+  categories: CATEGORIES,
+  tags: TAGS,
+  dayparts: DAYPARTS.map(d => ({ id: d.id, label: d.label, from: d.from, to: d.to, prefer: d.prefer, avoid: d.avoid, features: !!d.features })),
+  events: EVENTS.map(({ channels, ...e }) => e),
+});
+
+// ------------------------------------------------------------ simulate
+function simulate(ed, days, from, measuring) {
+  const net = TVEngine.create({ ...header(), editions: [{ ...ed, id: 'sim', from: probe.dayStart(from) }] });
+  net.measuring = !!measuring;
+  const stats = {};
+  for (const c of ed.channels) {
+    const s = { airings: new Map(), picks: { f: 0, m: 0, s: 0 }, breakMs: 0, fillerMs: 0, totalMs: 0, slots: 0, errors: [] };
+    const kindOfP = {}; if (c.pool) for (const k of 'fms') for (const p of c.pool[k]) kindOfP[p] = k;
+    const t0 = net.dayStart(from), t1 = net.dayStart(from + days);
+    const slots = net.slotsBetween(c.num, t0, t1);
+    s.reach = {};
+    if (c.pool) for (let d = from; d < from + days; d++) {
+      const r = net.day(net.editions[0].byNum[c.num], d).reach;
+      for (const k in r) s.reach[k] = Math.max(s.reach[k] || 0, r[k]);
+    }
+    let prev = null;
+    for (const sl of slots) {
+      if (prev && sl.start !== prev.end) s.errors.push(`gap/overlap at ${new Date(sl.start).toISOString()}`);
+      prev = sl;
+      let at = sl.start;
+      for (const it of sl.items) {
+        if (it.start !== at) s.errors.push(`item gap in slot at ${new Date(sl.start).toISOString()}`);
+        at = it.end;
+        const len = it.end - it.start;
+        if (it.card) s.breakMs += len;
+        else if (c.pool && !(it.p in kindOfP)) s.fillerMs += len;
+        else if (it.part <= 0) {
+          (s.airings.get(it.p) || s.airings.set(it.p, []).get(it.p)).push(it.start);
+          if (c.pool) s.picks[kindOfP[it.p]]++;
+        }
+      }
+      if (at !== sl.end) s.errors.push(`slot does not fill at ${new Date(sl.start).toISOString()}`);
+      if ((sl.end - sl.start) % net.GRID) s.errors.push(`off-grid slot at ${new Date(sl.start).toISOString()}`);
+      s.slots++;
+    }
+    s.totalMs = slots.length ? slots[slots.length - 1].end - slots[0].start : 0;
+    if (slots.length && (slots[0].start > t0 || slots[slots.length - 1].end < t1)) s.errors.push('schedule does not cover the simulated span');
+    stats[c.num] = s;
+  }
+  return stats;
+}
+
+// W, each stream's daily stride, is measured: build once with a guess, run four
+// weeks of broadcast days, and set W to the furthest any day's choosing read
+// into that stream, so consecutive days never read the same stretch. A second
+// pass settles it (W barely changes reach). See Stream in the engine.
+const from = EPOCH_DAY;
+let ed = makeEdition(null);
+const W = {}, MIN_PASS_DAYS = 1;
+for (let pass = 0, changed = true; pass < 5 && changed; pass++) {
+  // W only ever grows, so this settles; a stride a little long costs nothing
+  // but a few titles skipped for one pass of the pool
+  const st = simulate(ed, 28, from, true);
+  changed = false;
+  for (const c of ed.channels) if (c.pool) {
+    W[c.num] ||= {};
+    for (const [lk, r] of Object.entries(st[c.num].reach)) {
+      const [key, k] = lk.split('|');
+      const cur = (W[c.num][key] ||= {});
+      const n = (key ? c.lanes[key] : c).pool[k].length, w = Math.min(r, Math.max(1, Math.ceil(n / MIN_PASS_DAYS)));
+      if (!(cur[k] >= w)) { cur[k] = w; changed = true; }
+    }
+  }
+  ed = makeEdition({ W });
+}
+const stats = simulate(ed, SIM_DAYS, from);
+
+// ------------------------------------------------------------ editions
+const OUT = path.join(ROOT, 'data/tv-manifest.json');
+const hashOf = o => TVEngine.hash32(JSON.stringify(o)).toString(36);
+ed.id = 'e' + hashOf({ v: version, h: header(), c: ed.channels, p: ed.progs, f: ed.filler });
+let editions = [{ ...ed, from: probe.dayStart(EPOCH_DAY) }];
+let note = 'first edition, from the network epoch';
+if (fs.existsSync(OUT) && !args.fresh) {
+  const prev = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  const last = prev.editions[prev.editions.length - 1];
+  if (last.id === ed.id) { editions = prev.editions; note = `unchanged (edition ${ed.id})`; }
+  else {
+    // Activate at a broadcast-day boundary that has not yet started, so no
+    // viewer sees today's schedule rewritten under them.
+    const tomorrow = probe.dayIndexAt(Date.now()) + 1;
+    const day = args.activate ? dayOf(args.activate) : tomorrow;
+    if (day < tomorrow && !args.force) throw new Error('--activate must be a future broadcast day (or pass --force)');
+    const fromMs = probe.dayStart(day);
+    const keep = prev.editions.filter(e => e.from < fromMs).slice(-1);    // the one on the air now
+    editions = [...keep, { ...ed, from: keep.length ? fromMs : probe.dayStart(EPOCH_DAY) }];
+    note = keep.length ? `new edition ${ed.id} activates ${new Date(fromMs).toISOString()} after ${keep[0].id}` : `edition ${ed.id}`;
+  }
+}
+const manifest = { ...header(), editions };
+
+// ------------------------------------------------------------ audit
+const fmtH = h => h >= 10 ? h.toFixed(0) : h.toFixed(1);
+const DAY = 864e5;
+const rows = [];
+const errs = [];
+for (const ch of lineup) {
+  const c = ch.cfg;
+  if (!ch.active) { rows.push({ c, ch }); continue; }
+  const o = ed.channels.find(x => x.num === c.num), s = stats[c.num];
+  let minGap = Infinity, within7 = 0, aired = 0;
+  for (const times of s.airings.values()) {
+    aired++;
+    for (let i = 1; i < times.length; i++) minGap = Math.min(minGap, times[i] - times[i - 1]);
+    if (times.some((t, i) => i && t - times[i - 1] < 7 * DAY)) within7++;
+  }
+  const loop = c.strategy === 'sequential' ? ch.hours / 24 : null;
+  if (c.strategy === 'shuffle' && within7 && ch.hours < 24 * 7) warn(c.num, `pool is ${fmtH(ch.hours)} h, under a week, so some titles repeat within 7 days`);
+  if (s.fillerMs / s.totalMs > 0.03) warn(c.num, `${(100 * s.fillerMs / s.totalMs).toFixed(1)}% of air time is network interludes`);
+  if (s.errors.length) { errs.push(`${c.num}: ${s.errors.slice(0, 3).join('; ')}`); warn(c.num, 'SCHEDULE ERRORS: ' + s.errors.length); }
+  rows.push({ c, ch, o, s, minGap, within7, aired, loop });
+}
+const act = rows.filter(r => r.ch.active);
+const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '–';
+let md = `# Channel audit
+
+Generated by \`node tools/tv/build-tv.mjs\` from catalogue ${eligible.catalogue}, rights cutoff ${eligible.rights_cutoff}
+(published before ${eligible.rights_cutoff + 1}, or on the sourced public-domain lists), schedule version ${version}, edition \`${ed.id}\`.
+Every figure is measured by running the broadcast engine itself over ${SIM_DAYS} broadcast days from ${NETWORK.epoch}.
+
+- **${act.length} channels on the air**, ${rows.length - act.length} configured channel(s) held back for thin programming.
+- ${progs.length.toLocaleString()} broadcastable programmes, ${fmtH(hrs(progs))} hours (${dupes} duplicate copies of the same short collapsed;
+  ${dropped.length} cleared titles held off the air on editorial grounds, listed below).
+- ${used.size.toLocaleString()} programmes are scheduled on at least one channel.
+
+Columns: **Programmes / Hours** — the channel's eligible pool. **Aired** — distinct programmes it broadcast in ${SIM_DAYS} days.
+**Repeat ≤7d** — share of those that aired again within seven days. **Shortest gap** — the soonest any programme came back.
+**Breaks** — station-break and up-next cards that pad programmes to the 5-minute grid; **Interludes** — network filler shorts that fill the
+last minutes of a broadcast day nothing else fits. Sequential channels loop; **Loop** is how long one pass takes.
+
+| # | Channel | Type | Strategy | Programmes | Hours | Aired (${SIM_DAYS}d) | Repeat ≤7d | Shortest gap | Loop | Breaks | Interludes |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+`;
+for (const r of act) {
+  const { c, ch, s } = r;
+  md += `| ${c.num} | ${c.name} | ${c.type} | ${c.strategy} | ${ch.pool.length} | ${fmtH(ch.hours)} | ${r.aired} | ${pct(r.within7, r.aired)} | ${isFinite(r.minGap) ? (r.minGap / DAY).toFixed(1) + ' d' : 'none'} | ${r.loop ? r.loop.toFixed(1) + ' d' : '–'} | ${pct(s.breakMs, s.totalMs)} | ${pct(s.fillerMs, s.totalMs)} |\n`;
+}
+md += `\n## Held back\n\n`;
+const off = rows.filter(r => !r.ch.active);
+md += off.length ? off.map(r => `- **${r.c.num} ${r.c.name}** — ${r.ch.why}.`).join('\n') + '\n' : 'None.\n';
+md += `\n## Warnings\n\n`;
+const wl = Object.entries(warnings);
+md += wl.length ? wl.map(([n, ws]) => `- **${n}** ${CHANNELS.find(c => c.num == n).name}: ${ws.join('; ')}.`).join('\n') + '\n' : 'None.\n';
+md += `\n## Shared programming\n\nPairs of channels where at least 80% of the smaller one's hours also air on the other, and the shared hours are at least 40% of the larger one's (a genre channel inside the everything-channel is expected and not listed). Two shuffle channels sharing 85% of both are treated as one channel and the smaller is held back.\n\n`;
+md += overlaps.length ? overlaps.map(o => `- ${o.a} ${CHANNELS.find(c => c.num === o.a).short} ↔ ${o.b} ${CHANNELS.find(c => c.num === o.b).short}: ${Math.round(o.r * 100)}% of the smaller, ${Math.round(o.both * 100)}% of the larger (${fmtH(o.shared)} h)`).join('\n') + '\n' : 'None.\n';
+md += `\n## Series & Stars channels: first titles in order\n\n`;
+for (const r of act.filter(r => r.c.strategy === 'sequential' && r.c.num < 300)) {
+  const o = r.o, list = o.seq.slice(0, 6).map(i => ed.progs[i]).map(p => `${p[2]}${p[3] ? ' (' + p[3] + ')' : ''}`);
+  md += `- **${r.c.num} ${r.c.name}** (${o.seq.length}): ${list.join(' · ')}${o.seq.length > 6 ? ' …' : ''}\n`;
+}
+md += `\n## Held off the air on editorial grounds\n\nThese pass the rights rule and remain On Demand, but are not broadcast unattended (tools/tv/review.json \`no_broadcast\`).\n\n`;
+md += dropped.map(d => `- ${d.title} — ${d.why}`).join('\n') + '\n';
+
+console.log(`tv: ${act.length} channels on the air, ${off.length} held back; ${used.size} programmes scheduled; ${note}`);
+for (const r of off) console.log(`  held back ${r.c.num} ${r.c.name}: ${r.ch.why}`);
+if (errs.length) { console.error('SCHEDULE ERRORS:\n  ' + errs.join('\n  ')); process.exitCode = 1; }
+if (args.debug) for (const c of ed.channels) if (c.pool && String(c.num) === String(args.debug)) {
+  const s = stats[c.num];
+  for (const k of 'fms') {
+    const set = new Set(c.pool[k]); let rep = 0, n = 0;
+    for (const [p, t] of s.airings) if (set.has(p)) { n++; if (t.some((x, i) => i && x - t[i - 1] < 7 * DAY)) rep++; }
+    let best = null;
+    for (const [p, t] of s.airings) if (set.has(p)) for (let i = 1; i < t.length; i++) if (!best || t[i] - t[i - 1] < best[1]) best = [p, t[i] - t[i - 1], t[i - 1], t[i]];
+    if (best) console.log('  closest', k, ed.progs[best[0]][2], ed.progs[best[0]][1] + 's', (best[1] / 36e5).toFixed(2) + 'h', new Date(best[2]).toISOString(), new Date(best[3]).toISOString());
+    console.log(k, 'N', c.pool[k].length, 'W', c.W[k], 'cycle days', (c.pool[k].length / c.W[k]).toFixed(1), 'aired', n, 'rep7', rep, 'reach', JSON.stringify(Object.fromEntries(Object.entries(s.reach).filter(([x]) => x.endsWith(k)))));
+  }
+}
+if (!args.check) {
+  const json = JSON.stringify(manifest);
+  fs.writeFileSync(OUT, json);
+  fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'docs/CHANNEL-AUDIT.md'), md);
+  console.log(`  wrote data/tv-manifest.json (${(json.length / 1024).toFixed(0)} KB) and docs/CHANNEL-AUDIT.md`);
+} else process.stdout.write(md);
