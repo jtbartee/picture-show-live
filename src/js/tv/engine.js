@@ -374,6 +374,10 @@ var TVEngine=(function(){
          except in the last half hour, which the interludes are for. */
       slot=choose(false);
       if(!slot&&rem>this.BLOCK) slot=choose(true);
+      /* A small channel that has played everything it has today starts another
+         pass rather than fill the evening with interludes: a channel with five
+         films repeats, as television does (algorithm 2). */
+      if(!slot&&rem>this.BLOCK&&ch.repeatInDay){ for(var u in used) delete used[u]; slot=choose(true); }
       if(!slot){
         /* Nothing on the channel fits what is left of the day: fill it with
            the network's interludes -- a minute of the Lumières, a Méliès trick
@@ -453,10 +457,20 @@ var TVEngine=(function(){
       var nx=s&&this.nextEditionAfter(s.start);
       return (nx&&s.end>nx.from)?shallowCut(s,nx.from):s;
     }
-    var slots=this.day(ch,this.dayIndexAt(t));
+    var n=this.dayIndexAt(t), ds=this.dayStart(n), de=this.dayStart(n+1), self=this, slots;
+    if(ed.from>ds){
+      /* An edition that took over during this broadcast day programmes the rest
+         of the day from the moment it began. */
+      slots=this.memo('dayx|'+ed.id+'|'+num+'|'+n,function(){ return self.genDay(ed,ch,n,ed.from,de); });
+    } else slots=this.day(ch,n);
     var lo=0, hi=slots.length-1;
     while(lo<hi){ var mid=(lo+hi+1)>>1; if(slots[mid].start<=t) lo=mid; else hi=mid-1; }
-    return slots[lo]||null;
+    var sl=slots[lo]||null;
+    /* ...and whatever this edition has on at that moment is cut there: the only
+       place, with a sequential loop at an edition change, that the network ever
+       cuts a programme. */
+    var nx2=sl&&this.nextEditionAfter(sl.start);
+    return (nx2&&nx2.from<de&&sl.end>nx2.from)?shallowCut(sl,nx2.from):sl;
   };
   /* the item on the air, and how far into it a viewer tuning in now should be */
   Network.prototype.nowAt=function(num,t){

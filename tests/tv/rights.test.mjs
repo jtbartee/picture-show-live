@@ -90,20 +90,40 @@ const review = read('tools/tv/review.json');
 test('every eligible title records a reason consistent with the cutoff it was judged under', () => {
   assert.ok(elig.titles.length > 1000);
   const year = Number(elig.catalogue.slice(0, 4));
-  for (const t of elig.titles) assert.match(t.rights, /^(published \d{4}, 95\+ years ago|on the sourced US public-domain list)$/, t.id);
-  for (const t of elig.titles) if (/^published/.test(t.rights)) assert.ok(t.year <= elig.rights_cutoff, t.id + ' ' + t.year);
+  const ev = read('tools/tv/rights-evidence.json');
+  assert.equal(elig.evidence_version, ev.version, 'built from the committed evidence manifest');
+  const grants = ev.grants.map(g => g.evidence);
+  for (const t of elig.titles) {
+    assert.ok(Object.hasOwn(ev.pathways, t.path), t.id + ': a known pathway, not ' + t.path);
+    if (t.path === 'public-domain-age') {
+      assert.match(t.rights, /^published \d{4}, 95\+ years ago$/, t.id);
+      assert.ok(t.year <= elig.rights_cutoff, t.id + ' ' + t.year);
+    } else if (t.path === 'public-domain-listed') assert.equal(t.rights, 'on the sourced US public-domain list', t.id);
+    else if (t.path === 'us-government-work' && /^a work of the US government/.test(t.rights))
+      assert.match(t.evidence, /17 U\.S\.C\. 105/, t.id);           // every credited creator is a federal body
+    else assert.ok(grants.some(g => t.rights.includes(g.slice(0, 60))), t.id + ': a grant in rights-evidence.json, quoted');
+  }
   assert.equal(elig.rights_cutoff, year - 96);
 });
 
 test('the manifest broadcasts only eligible titles, never a held-back one, and streams only from the Archive', () => {
   const ok = new Map(elig.titles.map(t => [t.id, t]));
+  const works = new Set(elig.titles.map(t => t.work));
+  const workOf = p => p[2].toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + p[3];
+  // an episode whose series this build broadcasts from another upload's copy
+  const seriesItems = new Set(read('data/tv-audit.json').series.filter(s => s.eligible > 0).flatMap(s => s.items));
   const held = new Set([...Object.keys(review.no_broadcast || {}), ...Object.keys(review.block || {})]);
   let n = 0;
+  const latest = man.editions[man.editions.length - 1];
   for (const ed of man.editions) {
     assert.equal(ed.rightsCutoff, elig.rights_cutoff);
     for (const p of ed.progs) {
       n++;
-      assert.ok(ok.has(p[0]), p[0] + ' is not on the eligible list');
+      // The newest edition is built from this eligible list. An earlier edition is
+      // history and is never rebuilt (so its days replay exactly); where this build
+      // keeps another upload of the same work instead, that work must still be eligible.
+      if (ed === latest) assert.ok(ok.has(p[0]), p[0] + ' is not on the eligible list');
+      else assert.ok(ok.has(p[0]) || works.has(workOf(p)) || seriesItems.has(p[0]), p[0] + ' (' + workOf(p) + ') is not on the eligible list');
       assert.ok(!held.has(p[0]), p[0] + ' is held back from broadcast');
       for (const f of [p[5], ...(p[6] || []), ...((p[7] || []).flatMap(pt => [pt[0], ...(pt[1] || [])]))])
         if (f) assert.ok(!/^[a-z]+:|^\/\//i.test(f), 'a programme file is a path inside its Archive item: ' + f);
@@ -115,17 +135,23 @@ test('the manifest broadcasts only eligible titles, never a held-back one, and s
 test('every on-air channel has a distinct number in range, and a full day of real programmes', () => {
   const TVEngine = createRequire(import.meta.url)('../../src/js/tv/engine.js');
   const net = TVEngine.create(man);
-  const t0 = Math.max(Date.now(), man.editions[0].from);
-  for (const c of net.channelsAt(t0)) {
-    const slots = net.slotsBetween(c.num, t0, t0 + 864e5);
-    const on = slots.filter(s => s.kind !== 'break').reduce((a, s) => a + Math.min(s.end, t0 + 864e5) - Math.max(s.start, t0), 0);
-    assert.ok(on > 0.85 * 864e5, c.num + ' is programmed for most of the day: ' + Math.round(on / 864e5 * 100) + '%');
-  }
+  // each edition's channels, over a day of that edition (or what is left of it before the next)
+  man.editions.forEach((ed, k) => {
+    const t0 = Math.max(Date.now(), ed.from), next = man.editions[k + 1]?.from ?? Infinity;
+    const t1 = Math.min(t0 + 864e5, next);
+    if (t1 - t0 < 3600e3) return;
+    for (const c of net.channelsAt(t0)) {
+      const slots = net.slotsBetween(c.num, t0, t1);
+      const on = slots.filter(s => s.kind !== 'break').reduce((a, s) => a + Math.min(s.end, t1) - Math.max(s.start, t0), 0);
+      assert.ok(on > 0.85 * (t1 - t0), c.num + ' is programmed for most of the day: ' + Math.round(on / (t1 - t0) * 100) + '%');
+    }
+  });
   for (const ed of man.editions) {
     const nums = ed.channels.map(c => c.num);
     assert.equal(new Set(nums).size, nums.length);
     for (const c of ed.channels) {
-      assert.ok(Number.isInteger(c.num) && c.num >= 100 && c.num <= 899, String(c.num));
+      assert.ok(Number.isInteger(c.num) && c.num >= 100 && c.num <= 9999, String(c.num));
+      if (c.series) assert.ok(c.num >= 1000, c.num + ': series channels are numbered from 1000');
       assert.ok(c.name && c.desc, c.num + ' has a name and description');
     }
   }

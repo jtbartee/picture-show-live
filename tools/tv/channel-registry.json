@@ -1,0 +1,556 @@
+{
+ "version": 1,
+ "_comment": "Stable channel numbers (tools/tv/build-tv.mjs). Do not edit numbers by hand: a number, once given, belongs to that channel for good.",
+ "channels": {
+  "silver-screen": {
+   "num": 101,
+   "name": "The Silver Screen",
+   "since": "2026-12-09"
+  },
+  "time-machine": {
+   "num": 102,
+   "name": "The Time Machine",
+   "since": "2026-12-09"
+  },
+  "talkies": {
+   "num": 103,
+   "name": "The Talkies",
+   "since": "2026-12-09"
+  },
+  "midnight": {
+   "num": 104,
+   "name": "The Midnight Picture Show",
+   "since": "2026-12-09"
+  },
+  "comedy": {
+   "num": 105,
+   "name": "Comedy Theater",
+   "since": "2026-12-09"
+  },
+  "noir": {
+   "num": 106,
+   "name": "Noir Nights",
+   "since": "2026-12-09"
+  },
+  "adventure": {
+   "num": 107,
+   "name": "Adventure Theater",
+   "since": "2026-12-09"
+  },
+  "romance": {
+   "num": 108,
+   "name": "Hearts & Flowers",
+   "since": "2026-12-09"
+  },
+  "drive-in": {
+   "num": 109,
+   "name": "The Drive-In",
+   "since": "2026-12-09"
+  },
+  "silent": {
+   "num": 110,
+   "name": "Silent Cinema",
+   "since": "2026-12-09"
+  },
+  "world": {
+   "num": 111,
+   "name": "World Cinema",
+   "since": "2026-12-09"
+  },
+  "fantasy": {
+   "num": 112,
+   "name": "Fantasy Theater",
+   "since": "2026-12-09"
+  },
+  "mystery": {
+   "num": 113,
+   "name": "Mystery Theater",
+   "since": "2026-12-09"
+  },
+  "frontier": {
+   "num": 114,
+   "name": "Frontier Theater",
+   "since": "2026-12-09"
+  },
+  "weimar": {
+   "num": 116,
+   "name": "Weimar Screen",
+   "since": "2026-12-09"
+  },
+  "francais": {
+   "num": 117,
+   "name": "Cinéma Français",
+   "since": "2026-12-09"
+  },
+  "front-line": {
+   "num": 118,
+   "name": "The Front Line",
+   "since": "2026-12-09"
+  },
+  "epic": {
+   "num": 119,
+   "name": "Epic Theater",
+   "since": "2026-12-09"
+  },
+  "cliffhanger": {
+   "num": 901,
+   "name": "Cliffhanger Theater",
+   "since": "2026-12-09"
+  },
+  "chaplin": {
+   "num": 902,
+   "name": "The Chaplin Channel",
+   "since": "2026-12-09"
+  },
+  "keaton": {
+   "num": 903,
+   "name": "The Great Stone Face",
+   "since": "2026-12-09"
+  },
+  "lloyd": {
+   "num": 904,
+   "name": "The Harold Lloyd Show",
+   "since": "2026-12-09"
+  },
+  "laurel-hardy": {
+   "num": 905,
+   "name": "Laurel & Hardy",
+   "since": "2026-12-09"
+  },
+  "keystone": {
+   "num": 906,
+   "name": "Keystone Komedy",
+   "since": "2026-12-09"
+  },
+  "griffith": {
+   "num": 907,
+   "name": "Biograph Days",
+   "since": "2026-12-09"
+  },
+  "chaney": {
+   "num": 908,
+   "name": "Man of a Thousand Faces",
+   "since": "2026-12-09"
+  },
+  "fairbanks": {
+   "num": 909,
+   "name": "The Swashbuckler",
+   "since": "2026-12-09"
+  },
+  "pickford": {
+   "num": 910,
+   "name": "America’s Sweetheart",
+   "since": "2026-12-09"
+  },
+  "melies": {
+   "num": 911,
+   "name": "Star Film: Georges Méliès",
+   "since": "2026-12-09"
+  },
+  "hart": {
+   "num": 912,
+   "name": "Two-Gun Bill",
+   "since": "2026-12-09"
+  },
+  "lone-star": {
+   "num": 913,
+   "name": "The Lone Star Trail",
+   "since": "2026-12-09"
+  },
+  "hitchcock": {
+   "num": 914,
+   "name": "Hitchcock: The British Silents",
+   "since": "2026-12-09"
+  },
+  "lang": {
+   "num": 915,
+   "name": "Fritz Lang",
+   "since": "2026-12-09"
+  },
+  "murnau": {
+   "num": 916,
+   "name": "F. W. Murnau",
+   "since": "2026-12-09"
+  },
+  "lubitsch": {
+   "num": 917,
+   "name": "The Lubitsch Touch",
+   "since": "2026-12-09"
+  },
+  "stroheim": {
+   "num": 918,
+   "name": "Von Stroheim",
+   "since": "2026-12-09"
+  },
+  "cartoons": {
+   "num": 301,
+   "name": "Cartoon Clubhouse",
+   "since": "2026-12-09"
+  },
+  "inkwell": {
+   "num": 302,
+   "name": "The Inkwell",
+   "since": "2026-12-09"
+  },
+  "puppets": {
+   "num": 303,
+   "name": "Shadows & Puppets",
+   "since": "2026-12-09"
+  },
+  "family": {
+   "num": 401,
+   "name": "Family Theater",
+   "since": "2026-12-09"
+  },
+  "storybook": {
+   "num": 402,
+   "name": "Storybook Theater",
+   "since": "2026-12-09"
+  },
+  "slapstick": {
+   "num": 403,
+   "name": "Slapstick Alley",
+   "since": "2026-12-09"
+  },
+  "nickelodeon": {
+   "num": 501,
+   "name": "The Nickelodeon",
+   "since": "2026-12-09"
+  },
+  "teens": {
+   "num": 502,
+   "name": "The Teens",
+   "since": "2026-12-09"
+  },
+  "twenties": {
+   "num": 503,
+   "name": "The Roaring Twenties",
+   "since": "2026-12-09"
+  },
+  "thirties": {
+   "num": 504,
+   "name": "The Thirties",
+   "since": "2026-12-09"
+  },
+  "forties-fifties": {
+   "num": 505,
+   "name": "Forties & Fifties",
+   "since": "2026-12-09"
+  },
+  "living-record": {
+   "num": 601,
+   "name": "The Living Record",
+   "since": "2026-12-09"
+  },
+  "song-dance": {
+   "num": 701,
+   "name": "Song & Dance",
+   "since": "2026-12-09"
+  },
+  "art-house": {
+   "num": 702,
+   "name": "Art House",
+   "since": "2026-12-09"
+  },
+  "sporting": {
+   "num": 805,
+   "name": "Sporting Life",
+   "since": "2026-12-09"
+  },
+  "archive": {
+   "num": 806,
+   "name": "The Archive",
+   "since": "2026-12-09"
+  },
+  "shuffle": {
+   "num": 809,
+   "name": "Picture Show Shuffle",
+   "since": "2026-12-09"
+  },
+  "scifi-films": {
+   "num": 115,
+   "name": "Sci-Fi Films",
+   "since": "2026-12-09"
+  },
+  "drama": {
+   "num": 120,
+   "name": "Drama Theater",
+   "since": "2026-12-09"
+  },
+  "thriller": {
+   "num": 121,
+   "name": "Thriller & Suspense",
+   "since": "2026-12-09"
+  },
+  "crime": {
+   "num": 122,
+   "name": "Crime Pictures",
+   "since": "2026-12-09"
+  },
+  "monsters": {
+   "num": 123,
+   "name": "Monster Movies",
+   "since": "2026-12-09"
+  },
+  "holiday-movies": {
+   "num": 124,
+   "name": "Holiday Movies",
+   "since": "2026-12-09"
+  },
+  "b-movies": {
+   "num": 125,
+   "name": "B-Movies & Poverty Row",
+   "since": "2026-12-09"
+  },
+  "precode": {
+   "num": 126,
+   "name": "Pre-Code",
+   "since": "2026-12-09"
+  },
+  "action": {
+   "num": 127,
+   "name": "Action Pictures",
+   "since": "2026-12-09"
+  },
+  "british": {
+   "num": 130,
+   "name": "British Pictures",
+   "since": "2026-12-09"
+  },
+  "soviet": {
+   "num": 131,
+   "name": "Soviet Cinema",
+   "since": "2026-12-09"
+  },
+  "japanese": {
+   "num": 132,
+   "name": "Japanese Cinema",
+   "since": "2026-12-09"
+  },
+  "all-tv": {
+   "num": 221,
+   "name": "All Television",
+   "since": "2026-12-09"
+  },
+  "classic-tv": {
+   "num": 222,
+   "name": "Classic Television",
+   "since": "2026-12-09"
+  },
+  "tv-docs": {
+   "num": 223,
+   "name": "Documentary Television",
+   "since": "2026-12-09"
+  },
+  "tv-animation": {
+   "num": 224,
+   "name": "Animated Television",
+   "since": "2026-12-09"
+  },
+  "classic-cartoons": {
+   "num": 304,
+   "name": "Classic Cartoons",
+   "since": "2026-12-09"
+  },
+  "silent-cartoons": {
+   "num": 305,
+   "name": "Silent Cartoons",
+   "since": "2026-12-09"
+  },
+  "wartime-cartoons": {
+   "num": 306,
+   "name": "Wartime Cartoons",
+   "since": "2026-12-09"
+  },
+  "early-anime": {
+   "num": 307,
+   "name": "Classic Anime",
+   "since": "2026-12-09"
+  },
+  "experimental-animation": {
+   "num": 308,
+   "name": "Experimental Animation",
+   "since": "2026-12-09"
+  },
+  "kids-cartoons": {
+   "num": 404,
+   "name": "Kids Cartoons",
+   "since": "2026-12-09"
+  },
+  "forties": {
+   "num": 506,
+   "name": "The 1940s",
+   "since": "2026-12-09"
+  },
+  "fifties": {
+   "num": 507,
+   "name": "The 1950s",
+   "since": "2026-12-09"
+  },
+  "sixties": {
+   "num": 508,
+   "name": "The 1960s",
+   "since": "2026-12-09"
+  },
+  "seventies": {
+   "num": 509,
+   "name": "The 1970s",
+   "since": "2026-12-09"
+  },
+  "educational": {
+   "num": 510,
+   "name": "Vintage Educational Films",
+   "since": "2026-12-09"
+  },
+  "time-capsule": {
+   "num": 511,
+   "name": "Television Time Capsule",
+   "since": "2026-12-09"
+  },
+  "newsreels": {
+   "num": 512,
+   "name": "Newsreel Theater",
+   "since": "2026-12-09"
+  },
+  "history": {
+   "num": 602,
+   "name": "History",
+   "since": "2026-12-09"
+  },
+  "government-films": {
+   "num": 603,
+   "name": "Government Films",
+   "since": "2026-12-09"
+  },
+  "travel": {
+   "num": 604,
+   "name": "Travel & Geography",
+   "since": "2026-12-09"
+  },
+  "nature": {
+   "num": 605,
+   "name": "Nature & Wildlife",
+   "since": "2026-12-09"
+  },
+  "science": {
+   "num": 606,
+   "name": "Science & Industry",
+   "since": "2026-12-09"
+  },
+  "dance": {
+   "num": 703,
+   "name": "Dance",
+   "since": "2026-12-09"
+  },
+  "short-film-theater": {
+   "num": 801,
+   "name": "Short Film Theater",
+   "since": "2026-12-09"
+  },
+  "late-night": {
+   "num": 802,
+   "name": "Late Night",
+   "since": "2026-12-09"
+  },
+  "strange": {
+   "num": 804,
+   "name": "Strange Pictures",
+   "since": "2026-12-09"
+  },
+  "series:flip the frog": {
+   "num": 1001,
+   "name": "Flip the Frog",
+   "since": "2026-12-09"
+  },
+  "series:judex": {
+   "num": 1002,
+   "name": "Judex",
+   "since": "2026-12-09"
+  },
+  "series:les vampires": {
+   "num": 1003,
+   "name": "Les Vampires",
+   "since": "2026-12-09"
+  },
+  "series:looney lens": {
+   "num": 1004,
+   "name": "Looney Lens",
+   "since": "2026-12-09"
+  },
+  "series:looney tunes": {
+   "num": 1005,
+   "name": "Looney Tunes",
+   "since": "2026-12-09"
+  },
+  "series:max fleischers color classics": {
+   "num": 1006,
+   "name": "Max Fleischer's Color Classics",
+   "since": "2026-12-09"
+  },
+  "series:mickey mouse": {
+   "num": 1007,
+   "name": "Mickey Mouse",
+   "since": "2026-12-09"
+  },
+  "series:oswald the lucky rabbit": {
+   "num": 1008,
+   "name": "Oswald the Lucky Rabbit",
+   "since": "2026-12-09"
+  },
+  "series:out of the inkwell and inkwell imps": {
+   "num": 1009,
+   "name": "Out of the Inkwell & Inkwell Imps",
+   "since": "2026-12-09"
+  },
+  "series:popeye the sailor": {
+   "num": 1010,
+   "name": "Popeye the Sailor Man",
+   "since": "2026-12-09"
+  },
+  "series:private snafu": {
+   "num": 1011,
+   "name": "Private Snafu",
+   "since": "2026-12-09"
+  },
+  "series:big picture": {
+   "num": 1012,
+   "name": "The Big Picture",
+   "since": "2026-12-09"
+  },
+  "series:perils of pauline": {
+   "num": 1013,
+   "name": "The Perils of Pauline",
+   "since": "2026-12-09"
+  },
+  "series:walt disneys silly symphonies": {
+   "num": 1014,
+   "name": "Walt Disney's Silly Symphonies",
+   "since": "2026-12-09"
+  },
+  "series:why we fight": {
+   "num": 1015,
+   "name": "Why We Fight",
+   "since": "2026-12-09"
+  }
+ },
+ "aliases": {
+  "201": 901,
+  "202": 902,
+  "203": 903,
+  "204": 904,
+  "205": 905,
+  "206": 906,
+  "207": 907,
+  "208": 908,
+  "209": 909,
+  "210": 910,
+  "211": 911,
+  "212": 912,
+  "213": 913,
+  "214": 914,
+  "215": 915,
+  "216": 916,
+  "217": 917,
+  "218": 918
+ }
+}

@@ -581,6 +581,7 @@ def analyse(cat, cats, films, meta, items):
     for k, pr in enumerate(prog_rows):
         if pr[3]: by_sid[pr[3]].append(k)
     dup_episode = set()
+    dup_of = {}            # a duplicate episode -> the copy kept
     for sid, ks in by_sid.items():
         s = series[sid]
         # A series of short cartoons (Private Snafu runs three to five minutes) is all
@@ -646,7 +647,7 @@ def analyse(cat, cats, films, meta, items):
                     if h[0] == pr[0] or abs(h[8] - pr[8]) > max(30, h[8] * 0.06): continue
                 hit = seen[x]; break
             if hit is not None:
-                dup_episode.add(k); continue
+                dup_episode.add(k); dup_of[k] = hit; continue
             for x in keys: seen[x] = k
             uniq.append(k)
         s['episodes'] = uniq
@@ -714,7 +715,7 @@ def analyse(cat, cats, films, meta, items):
         s['audience'] = aud
         s['educational'] = bool(EDU.search(s['name']))
     return {'cat': cat, 'cats': cats, 'films': films, 'items': items, 'item_rows': item_rows, 'prog_rows': prog_rows,
-            'series': series, 'counts': counts, 'dup_episode': dup_episode}
+            'series': series, 'counts': counts, 'dup_episode': dup_episode, 'dup_of': dup_of}
 
 
 SMALL = {'a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'from', 'with', 'vs'}

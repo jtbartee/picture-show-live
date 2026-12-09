@@ -223,16 +223,13 @@ def main():
     C = collections.Counter
     primary = C(); status_all = C(); pathway = C(); review_why = C(); insuff_why = C()
     elig_prog = set(); prog_status = {}
-    out = []
-    n_catalogue = 0
-    for row in rows:
+    def judge(row):
+        """Each programme of one item: {programme index: evaluation}."""
         i = row['i']; f = films[i]
         fid, title, video, year, dl, secs, cs, creator, alts, eps = f
-        n_catalogue += eps if eps else 1
         ks = by_item.get(i, [])
-        if not ks:
-            primary['no playable media'] += eps if eps else 1
-            continue
+        res = {}
+        if not ks: return res
         ps = items[i]
         named = rights.named_years(title, [p[0] for p in ps])
         ctx = {'id': fid, 'title': title, 'year': year, 'eps': len(ps) if len(ps) > 1 else 0, 'named': named,
@@ -277,7 +274,37 @@ def main():
                     ev = rights.evaluate({**ctx, 'prog_title': lab, 'prog_year': prog_year_of(lab)})
                     if ev['status'] == 'eligible' and ev.get('exclude'): ev = {'status': 'insufficient-evidence', 'pathway': None, 'evidence': None,
                         'reason': 'no authorization evidence: outside the scope of the grant for its series'}
-            prog_status[k] = ev
+            res[k] = ev
+        return res
+
+    for row in rows: prog_status.update(judge(row))
+    # A duplicate episode kept for its numbering or documentation may lack the
+    # evidence another copy has: the eligible copy is the one broadcast.
+    dup_of = R.get('dup_of', {})
+    swaps = 0
+    for k, h in dup_of.items():
+        if h in uniq and prog_status.get(h, {}).get('status') != 'eligible' and prog_status.get(k, {}).get('status') == 'eligible':
+            uniq.discard(h); uniq.add(k); swaps += 1
+            sid = P[h][3]
+            if sid in SER: SER[sid]['episodes'] = [k if x == h else x for x in SER[sid]['episodes']]
+            for k2, h2 in dup_of.items():
+                if h2 == h: dup_of[k2] = k
+    print('  %d duplicate episodes swapped for an eligible copy' % swaps, file=sys.stderr)
+    out = []
+    n_catalogue = 0
+    for row in rows:
+        i = row['i']; f = films[i]
+        fid, title, video, year, dl, secs, cs, creator, alts, eps = f
+        n_catalogue += eps if eps else 1
+        ks = by_item.get(i, [])
+        if not ks:
+            primary['no playable media'] += eps if eps else 1
+            continue
+        ps = items[i]
+        for k in ks:
+            pr = P[k]
+            name, palts, psecs, ndup, orig = ps[pr[1]]
+            ev = prog_status[k]
             status_all[ev['status']] += 1
             kind = pr[2]
             if psecs <= 0: why = 'missing essential duration'
