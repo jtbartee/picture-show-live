@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Home television, step 1: scan a personal media library.
 //
-//   node tools/home/scan.mjs /path/to/library [--out=~/.picture-show/home] [--name="Our videos"] [--strict]
+//   node tools/home/scan.mjs /path/to/library [--out=~/.picture-show/home] [--name="Our videos"] [--strict] [--no-adult]
 //
 // For private household viewing of media you have lawfully acquired: your own
 // recordings, DRM-free purchases, discs you own that you have copied where your
@@ -88,12 +88,14 @@ export function parsePath(rel) {
 
 function nfoOf(abs) {
   const dir = path.dirname(abs), base = path.basename(abs).replace(/\.[^.]+$/, '');
-  const out = { genres: [], year: 0, title: '' };
+  const out = { genres: [], year: 0, title: '', rating: '', tags: [] };
   for (const f of [path.join(dir, base + '.nfo'), path.join(dir, 'movie.nfo'), path.join(dir, 'tvshow.nfo'), path.join(dir, '..', 'tvshow.nfo')]) {
     let t;
     try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
     if (t.length > 2e6) continue;
     for (const g of t.matchAll(/<genre>([^<]{1,40})<\/genre>/gi)) out.genres.push(g[1].trim());
+    for (const g of t.matchAll(/<tag>([^<]{1,40})<\/tag>/gi)) out.tags.push(g[1].trim());
+    out.rating ||= ((t.match(/<mpaa>([^<]{1,40})<\/mpaa>/i) || [])[1] || '').trim();
     out.year ||= +((t.match(/<year>((?:18|19|20)\d\d)<\/year>/i) || t.match(/<premiered>((?:18|19|20)\d\d)/i) || [])[1] || 0);
   }
   out.genres = [...new Set(out.genres)];
@@ -111,18 +113,42 @@ function* walk(root, rel = '') {
   }
 }
 
+// Adult media in a household library. The owner says what is adult: a folder named
+// Adult, 18+, XXX or Erotica anywhere above the file, a `.adult` file in such a
+// folder, or an .nfo genre, tag or rating (Adult, XXX, Erotic, NC-17, X, R18 ...).
+// Adult files go only to the home Adult channel (818), which the TV Guide shows
+// once adult channels are turned on in that browser; --no-adult leaves them out.
+// Nothing about them leaves this computer.
+const ADULT_DIR = /^(?:adult|adults|adults only|18\+|18 plus|xxx|x-rated|porn|erotic|erotica)$/i;
+export function adultOf(root, rel, nfo) {
+  const parts = rel.split('/').slice(0, -1);
+  for (let i = parts.length; i >= 0; i--) {
+    const dir = parts.slice(0, i);
+    if (i && ADULT_DIR.test(dir[i - 1])) return /^(?:erotic|erotica)$/i.test(dir[i - 1]) ? 'erotic' : 'explicit';
+    try { if (fs.existsSync(path.join(root, ...dir, '.adult'))) return 'explicit'; } catch {}
+  }
+  const words = [...(nfo.genres || []), ...(nfo.tags || [])];
+  if (words.some(g => /^(?:adult|xxx|porn|pornography|hardcore)$/i.test(g))) return 'explicit';
+  if (/^(?:rated )?(?:xxx|r18|x18\+?)$/i.test(nfo.rating || '')) return 'explicit';
+  if (words.some(g => /^(?:erotic|erotica|erotic thriller|erotic drama|softcore|sexploitation)$/i.test(g))) return 'erotic';
+  if (/^(?:rated )?(?:x|nc-17|18\+?|r-?18)$/i.test(nfo.rating || '')) return 'rated';
+  return '';
+}
+
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other';
 const MEDIA = { episode: 'Episodes', feature: 'Features', short: 'Shorts' };
 
-export function scan(root, { name, strict } = {}) {
+export function scan(root, { name, strict, noAdult } = {}) {
   const files = [...walk(root)];
   const now = new Date().toISOString().slice(0, 10);
   const rows = [];
   for (const rel of files) {
     const info = parsePath(rel), pr = probe(path.join(root, rel)), nfo = nfoOf(path.join(root, rel));
     const ok = pr.secs >= 20 && (pr.compat === 'browser' || (!strict && pr.compat === 'limited'));
+    const mature = adultOf(root, rel, nfo);
+    const off = mature && noAdult;
     rows.push({ rel, ...info, year: nfo.year || info.year || 0, genres: nfo.genres, secs: pr.secs, compat: pr.compat, codec: pr.codec,
-      container: pr.container, ok, why: ok ? '' : pr.why || (pr.compat === 'limited' ? 'plays only in some browsers (--strict)' : 'running time not found') });
+      container: pr.container, mature, ok: ok && !off, why: off ? 'adult media (left out with --no-adult)' : ok ? '' : pr.why || (pr.compat === 'limited' ? 'plays only in some browsers (--strict)' : 'running time not found') });
   }
   // ---- series: one per canonical name, with at least one file
   const SER = new Map();
@@ -158,6 +184,7 @@ export function scan(root, { name, strict } = {}) {
     const years = s.rows.map(r => r.year).filter(Boolean);
     s.year = years.length ? Math.min(...years) : 0;
     if (good.length) titles.push({ id: idOf(s.id), title: s.name, year: s.year, dl: 0, kind: 'episodes', cats: [...new Set(good.flatMap(r => r.genres.map(genreKey)))],
+      mature: (good.find(r => r.mature) || {}).mature || '',
       creator: '', lang: [], rights: 'personal library: household viewing', path: 'personal-library', work: 'ser|' + s.id,
       progs: good.map(r => ({ f: r.rel, alts: [], s: r.secs, l: path.basename(r.rel), sid: s.id, se: r.se, ep: r.ep, ep2: r.ep2, ept: r.title, y: r.year || s.year, pk: 'episode', path: 'personal-library' })),
       s: good.reduce((a, r) => a + r.secs, 0) });
@@ -170,7 +197,7 @@ export function scan(root, { name, strict } = {}) {
       status: good.length ? 'eligible' : 'no-episodes', reason: '', tv: true });
   }
   for (const r of rows.filter(r => r.kind === 'film' && r.ok)) {
-    titles.push({ id: idOf(r.rel), title: r.title, year: r.year, dl: 0, kind: 'single', cats: r.genres.map(genreKey), creator: '', lang: [],
+    titles.push({ id: idOf(r.rel), title: r.title, year: r.year, dl: 0, kind: 'single', cats: r.genres.map(genreKey), creator: '', lang: [], mature: r.mature || '',
       rights: 'personal library: household viewing', path: 'personal-library', f: r.rel, alts: [], s: r.secs, work: 'home|' + r.rel });
   }
   for (const r of rows) {
@@ -229,7 +256,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if ((out + path.sep).startsWith(repo + path.sep)) { console.error('--out must be outside this repository, so a personal library is never committed: ' + out); process.exit(2); }
   const name = String(args.name || path.basename(root));
   const t0 = Date.now();
-  const r = scan(root, { name, strict: !!args.strict });
+  const r = scan(root, { name, strict: !!args.strict, noAdult: !!args['no-adult'] });
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'tv-eligible.json'), JSON.stringify(r.eligible));
   fs.writeFileSync(path.join(out, 'tv-audit.json'), JSON.stringify(r.audit));

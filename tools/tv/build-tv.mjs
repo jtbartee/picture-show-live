@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { assignNumbers } from './registry.mjs';
 import { writeReports } from './reports.mjs';
-import { NETWORK, CATEGORIES, DAYPARTS, EVENTS, CHANNELS, THRESHOLDS } from './channels.mjs';
+import { NETWORK, CATEGORIES, ADULT_TIERS, DAYPARTS, EVENTS, CHANNELS, THRESHOLDS } from './channels.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -39,6 +39,12 @@ const IN = f => HOME ? path.join(HOME, f) : path.join(ROOT, 'data', f);
 const ELIG_PATH = fs.existsSync(IN('tv-eligible.json.gz')) ? IN('tv-eligible.json.gz') : IN('tv-eligible.json');
 const eligible = JSON.parse(ELIG_PATH.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(ELIG_PATH)).toString('utf8') : fs.readFileSync(ELIG_PATH, 'utf8'));
 const review = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/tv/review.json'), 'utf8'));
+// Content classification (tools/tv/classify.py): category scores for each item, and
+// the mature-cinema tier of the few that are mature. A home library carries its own
+// (tools/home/scan.mjs), on each title.
+const CLASSES_PATH = IN('tv-classes.json.gz');
+const CLASSES = !HOME && fs.existsSync(CLASSES_PATH) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(CLASSES_PATH)).toString('utf8')) : { items: {}, mature: {} };
+const EXCLUDE_RX = CLASSES.exclude ? new RegExp(CLASSES.exclude, 'i') : null;
 const NO_BROADCAST = HOME ? {} : Object.fromEntries(Object.entries(review.no_broadcast || {}).filter(([k]) => !k.startsWith('_')));
 // The discovery audit (tools/tv/eligible.py): every series found in the catalogue, eligible or not.
 const AUDIT = JSON.parse(fs.readFileSync(IN('tv-audit.json'), 'utf8'));
@@ -56,6 +62,11 @@ const HOME_CHANNELS = [
   { num: 102, id: 'home-movies', name: 'Movie Night', short: 'Movies', cat: 'cinema', type: 'mixed',
     desc: 'The feature films in your library.', color: '#c0392b', logo: { mark: 'MOV', shape: 'rect' },
     rules: { kinds: ['feature'] }, strategy: 'shuffle', dayparts: true, min: { count: 3 } },
+  // a household's own adult media (scan.mjs: an "Adult" folder, or an .nfo genre or rating), kept off every
+  // other channel and shown only when adult channels are turned on in that browser
+  { num: 818, id: 'home-adult', name: 'Adult', short: 'Adult', cat: 'adult', type: 'specialty', adult: true,
+    desc: 'The adult titles in your library. Shown only when adult channels are turned on.', color: '#5c1a2b', logo: { mark: '18+', shape: 'rect' },
+    rules: { mature: ['explicit', ...ADULT_TIERS] }, strategy: 'shuffle', dayparts: true, min: { count: 3 } },
 ];
 const LINEUP_CONFIG = HOME ? HOME_CHANNELS : CHANNELS;
 const REGISTRY = fs.existsSync(REG_PATH) ? JSON.parse(fs.readFileSync(REG_PATH, 'utf8')) : { version: 1, channels: {}, aliases: {} };
@@ -126,7 +137,8 @@ const all = [];
 const dropped = [];
 for (const t of eligible.titles) {
   if (NO_BROADCAST[t.id]) { dropped.push({ id: t.id, title: t.title, why: NO_BROADCAST[t.id] }); continue; }
-  const base = { id: t.id, creator: t.creator || '', cats: t.cats, item: t.title, year: t.year, dl: t.dl || 0, path: t.path || '' };
+  const base = { id: t.id, creator: t.creator || '', cats: t.cats, item: t.title, year: t.year, dl: t.dl || 0, path: t.path || '',
+                 mature: (CLASSES.mature[t.id] || {}).tier || t.mature || '' };
   if (t.src) base.src = t.src;
   // an upload titled as a trailer or a clip is not a programme -- unless discovery found a series of
   // episodes in it ("Kaikan Phrase … clips", a film's behind-the-scenes series), which gets its channel
@@ -198,22 +210,35 @@ for (const p of progs) {
   if (HOLIDAY.test(text)) p.tags.add('holiday');
   if (STORYBOOK.test(text) && !p.tags.has('horror')) p.tags.add('storybook');
   if (p.serial) p.tags.add('serial');
+  // the Adult channel's exclusions, applied to the programme's own title as well as its
+  // item's (an episode of a set is often named only in its file), and to anything animated
+  if (p.mature && ADULT_TIERS.includes(p.mature) && (EXCLUDE_RX && EXCLUDE_RX.test(`${p.title} ${p.series || ''}`) || p.tags.has('cartoon'))) p.mature = 'excluded';
   // television: an episode of a series made in the television era
   if (p.sid && p.episode && !p.serial && p.year >= 1946 && (SMETA.get(p.sid) || {}).kind !== 'film-anthology') p.tags.add('tv');
   if (p.path === 'us-government-work' || (p.path === 'public-domain-verified' && /government|army|war department/i.test(p.item + ' ' + p.creator))) p.tags.add('govt');
   if (p.sid && /anime/.test((SMETA.get(p.sid) || {}).kind || '')) p.tags.add('anime');
   p.text = `${p.title} ${p.creator} ${p.item !== p.title ? p.item : ''}`;
   p.kind = kindOf(p.secs);
-  p.family = !DARK.some(t => p.tags.has(t)) && !FAMILY_NOT.test(text);
+  p.family = !DARK.some(t => p.tags.has(t)) && !FAMILY_NOT.test(text) && !p.mature;
   // facets, as tools/tv/candidates.py gives them to every catalogue programme
   p.genres = p.cats.filter(c => !/^d\d{4}$/.test(c));
   p.decade = p.year >= 1880 && p.year <= 2030 ? Math.floor(p.year / 10) * 10 : 0;
   p.media = p.sid && (p.episode || p.pk === 'special') ? 'episode' : p.secs >= 2400 ? 'feature' : 'short';
 }
 
+// Mature films air only on the Adult channel (818), which a viewer has to turn on: never on
+// a general channel, a series channel or a mix, so that nothing adult plays on a channel
+// shown by default. Explicit and excluded films air on no public channel at all (at home,
+// the home Adult channel takes the viewer's own explicit media). A documentary *about*
+// adult film is not adult programming, and stays on the general channels (never Kids & Family).
+function adultOnly(p) { return !!p.mature && (HOME || p.mature !== 'documentary'); }
+
 // ------------------------------------------------------------ channels
 const rx = s => new RegExp(s, 'i');
 function matches(p, r) {
+  // mature cinema: only a channel that asks for its tier; at home, adult media is on no other channel
+  if (r.mature) { if (!r.mature.includes(p.mature)) return false; }
+  else if (adultOnly(p)) return false;
   if (r.onlySerials && !p.serial) return false;
   if (p.serial && !r.serials) return false;
   if (r.family && !p.family) return false;
@@ -308,7 +333,11 @@ const warn = (num, w) => (warnings[num] ||= []).push(w);
 // episode, then the order of the upload) and the run loops.
 const natCmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
 const bySeries = new Map();
-for (const p of progs) if (p.sid && p.episode) (bySeries.get(p.sid) || bySeries.set(p.sid, []).get(p.sid)).push(p);
+const adultSeries = new Map();   // series id -> its episodes that are adult films (for the directory)
+for (const p of progs) if (p.sid && p.episode) {
+  if (adultOnly(p)) { adultSeries.set(p.sid, (adultSeries.get(p.sid) || 0) + 1); continue; }
+  (bySeries.get(p.sid) || bySeries.set(p.sid, []).get(p.sid)).push(p);
+}
 const seriesCands = [];
 const median = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
 const hue = s => TVEngine.hash32(s) % 360;
@@ -369,7 +398,7 @@ const mixCands = [];
 // every programme under each of its facet keys (the candidates' keys), in programme order
 const FACET = new Map();
 for (const p of progs) {
-  if (p.serial) continue;
+  if (p.serial || adultOnly(p)) continue;
   const keys = ['m:' + p.media];
   if (p.decade) keys.push('d:' + p.decade, `md:${p.media}:${p.decade}`);
   for (const g of new Set(p.genres)) {
@@ -460,6 +489,152 @@ for (const ch of lineup) { const r = reg.channels[ch.cfg.id]; if (r && !ch.activ
 
 // ------------------------------------------------------------ the manifest
 const active = lineup.filter(c => c.active);
+
+// ------------------------------------------------------------ categories
+// Every channel appears under every guide category that fits it, with its one
+// number and one schedule. Three kinds of membership:
+//   type     a dedicated series channel is under Television Series, a generated
+//            mix under Catalogue Mixes;
+//   band     a configured channel keeps the category of its band (301 is Animation);
+//   content  measured from what the channel actually schedules: each programme's
+//            category scores (tools/tv/classify.py, from the catalogue's genres,
+//            collections, subjects and descriptions, and series discovery's kind
+//            and audience), averaged over the channel's programmes and, for a
+//            series, over its uploads too. A category applies at 0.5.
+// Kids & Family is content too, but never for a channel whose programming is
+// adult-oriented (adult animation, mature cinema): animation is not children's
+// programming by default. Decades apply where a third of the dated programmes
+// fall in one. The result is published by channel number, outside the editions,
+// so it describes whichever edition is on the air.
+const GUIDE_IDS = CATEGORIES.map(k => k.id);
+const GENRE_TO_GUIDE = {   // On Demand genre keys, for a mix's facet and a home library's genres
+  animation: ['anim'], anime: ['anime', 'anim'], family: ['family'], comedy: ['comedy'], silentcomedy: ['comedy', 'classic'],
+  scifi: ['scifi'], horror: ['horror'], fantasy: ['fantasy'], action: ['action'], adventure: ['adventure'], drama: ['drama'],
+  mystery: ['mystery'], crime: ['crime'], noir: ['crime'], western: ['western'], documentary: ['doc'], musical: ['arts'],
+  experimental: ['arts'], silent: ['classic'], precode: ['classic'], pioneers: ['classic'], povertyrow: ['classic'],
+  tv80s: ['eras'], tv90s: ['eras'], german: ['world'], french: ['world'], soviet: ['world'], italian: ['world'], nordic: ['world'],
+  japanese: ['world'], spanish: ['world'], dutch: ['world'], eastereuro: ['world'], eastchina: ['world'], argentine: ['world'],
+  brazil: ['world'], greek: ['world'], mexican: ['world'], hindi: ['world'], turkish: ['world'], british: ['world'],
+  // home libraries name genres in words (Kodi .nfo): the common ones
+  'science-fiction': ['scifi'], 'sci-fi': ['scifi'], documentary_: ['doc'], music: ['arts'], kids: ['family'], children: ['family'],
+};
+const SERIES_KIND = { animated: { anim: 1 }, anime: { anime: 1, anim: 1 }, documentary: { doc: 1 } };
+function scoresOf(p) {
+  const out = { ...(CLASSES.items[p.id] || {}) };
+  const put = (k, w) => { if (!(out[k] >= w)) out[k] = w; };
+  if (HOME || !CLASSES.items[p.id]) for (const g of p.genres) for (const k of GENRE_TO_GUIDE[g] || []) put(k, 1);
+  if (p.sid) {
+    const m = SMETA.get(p.sid) || {};
+    for (const [k, w] of Object.entries(SERIES_KIND[m.kind] || {})) put(k, w);
+    if (m.audience === 'kids-family') put('family', 0.9);
+  }
+  if (p.tags.has('cartoon')) put('anim', 0.7);
+  if (p.mature) put('adultcontent', 1);
+  return out;
+}
+const MIN_SCORE = 0.5;
+const GENRES = ['anim', 'anime', 'comedy', 'drama', 'scifi', 'fantasy', 'horror', 'mystery', 'crime', 'action', 'adventure', 'western', 'doc'];
+// Versions of one show ("The Twilight Zone (1959)", "(1985)", "TV recordings") share
+// what they are, if not their years or audience. A series inherits a content genre
+// that its namesakes' uploads carry firmly (at least two uploads and 30% of them,
+// across all versions). Format passes only where nothing contradicts it: a series
+// not itself recorded as live-action is animated if a namesake is.
+const franchiseOf = sid => sid.replace(/~.*$/, '').replace(/\s+(?:tv recordings?|recordings?|episodes|collection|complete series)$/, '');
+const FRANCHISE = new Map();
+const fr0 = f => FRANCHISE.get(f) || FRANCHISE.set(f, { items: new Map(), kinds: new Set(), series: new Set() }).get(f);
+for (const s of AUDIT.series) { const f = fr0(franchiseOf(s.id)); f.kinds.add(s.kind); f.series.add(s.id); }
+for (const ch of active) if (ch.cfg.type === 'series') {
+  const f = fr0(franchiseOf(ch.cfg.series.sid));
+  for (const p of ch.pool) if (!f.items.has(p.id)) f.items.set(p.id, scoresOf(p));
+}
+function categoriesOf(ch) {
+  const c = ch.cfg, pool = ch.pool, set = new Set();
+  if (GUIDE_IDS.includes(c.cat) && c.cat !== 'adult') set.add(c.cat);
+  if (c.type === 'series') set.add('series');
+  if (c.type === 'mix') set.add('mixes');
+  if (c.adult) set.add('adult');
+  // a mix is defined by its facets
+  const r = c.cand && c.cand.rule;
+  if (r) {
+    if (r.g) for (const k of GENRE_TO_GUIDE[r.g] || []) set.add(k);
+    if (r.m === 'feature') set.add('cinema');
+    if (r.m === 'episode') set.add('tv');
+  }
+  // content: for a series, the mean score over its programmes and (as its uploads vary
+  // in how well they are described) over its distinct uploads. Any other channel is what fills its hours: there each
+  // programme counts by its running time, so a film channel's short cartoons between
+  // features do not make it an animation channel.
+  const sum = {}, byItem = new Map(), byTime = c.type !== 'series';
+  let weight = 0;
+  for (const p of pool) {
+    const sc = scoresOf(p), w = byTime ? Math.max(60, p.secs || 0) : 1;
+    weight += w;
+    for (const k in sc) sum[k] = (sum[k] || 0) + sc[k] * w;
+    if (!byItem.has(p.id)) byItem.set(p.id, sc);
+  }
+  const mean = k => Math.max((sum[k] || 0) / weight,
+    c.type === 'series' && byItem.size > 1 ? [...byItem.values()].reduce((a, sc) => a + (sc[k] || 0), 0) / byItem.size : 0);
+  // (Classic Cinema is films: a television series is never in it, however old)
+  for (const k of [...GENRES, 'arts', 'eras', 'classic', 'world', 'edu']) if (mean(k) >= MIN_SCORE && !(k === 'classic' && c.type === 'series')) set.add(k);
+  const fr = c.type === 'series' ? FRANCHISE.get(franchiseOf(c.series.sid)) : null;
+  if (fr && fr.series.size > 1) {
+    // content genres pass between versions; format does not (a live-action Batman is not a cartoon)
+    for (const k of GENRES) if (k !== 'anim' && k !== 'anime') {
+      const firm = [...fr.items.values()].filter(sc => (sc[k] || 0) >= 0.8).length;
+      if (firm >= 2 && firm / fr.items.size >= 0.3) set.add(k);
+    }
+    const own = (SMETA.get(c.series.sid) || {}).kind;
+    if (own !== 'live-action' && (fr.kinds.has('animated') || fr.kinds.has('anime'))) set.add('anim');
+  }
+  // animation is a property of the whole series: any upload of Rugrats is a cartoon,
+  // whether or not its uploader said so. A fifth of the uploads saying so, firmly, is enough.
+  if (c.type === 'series' && byItem.size >= 2) for (const k of ['anim', 'anime']) {
+    const firm = [...byItem.values()].filter(sc => (sc[k] || 0) >= 0.8).length;
+    if (firm >= 2 && firm / byItem.size >= 0.2) set.add(k);
+  }
+  if (set.has('anime')) set.add('anim');
+  // Kids & Family: children's or family audience, and nothing adult-oriented
+  const adultish = mean('adultanim') >= 0.2 || mean('adultcontent') > 0 || c.adult;
+  if (adultish) set.delete('family');
+  else if (mean('family') >= MIN_SCORE) set.add('family');
+  // media: mostly feature films, or mostly television episodes
+  if (c.type !== 'series') {
+    const films = pool.filter(p => p.kind === 'feature' && !p.sid).length / pool.length;
+    const eps = pool.filter(p => p.tags.has('tv')).length / pool.length;
+    if (films >= 0.6) set.add('cinema');
+    if (eps >= 0.6) set.add('tv');
+    // classic cinema: mostly films from before 1960
+    const dated = pool.filter(p => p.year && !p.sid);
+    if (films >= 0.6 && dated.length >= 3 && median(dated.map(p => p.year)) < 1960) set.add('classic');
+  }
+  // decades
+  const decades = new Map();
+  let dated = 0;
+  for (const p of pool) if (p.decade) { dated++; decades.set(p.decade, (decades.get(p.decade) || 0) + 1); }
+  if (r && r.d) decades.set(r.d, Infinity);
+  const ds = [...decades].filter(([d, n]) => n === Infinity || (dated >= 3 && n / dated >= 1 / 3)).map(([d]) => 'd' + d).filter(id => GUIDE_IDS.includes(id));
+  return [...set].filter(id => GUIDE_IDS.includes(id)).concat(ds);
+}
+const chCats = new Map(active.map(ch => [ch.cfg.num, categoriesOf(ch)]));
+// A channel that only an earlier edition still in the manifest has (one leaving at the
+// change) keeps what a previous build published for it, or else its type and band.
+if (fs.existsSync(IN('tv-manifest.json')) && !args.fresh) {
+  const pm = JSON.parse(fs.readFileSync(IN('tv-manifest.json'), 'utf8')), K = pm.classes;
+  const was = new Map();
+  if (K) { const n = TVEngine.dec(K.nums, true), cm = TVEngine.dec(K.cm), dm = TVEngine.dec(K.dm);
+    n.forEach((num, i) => was.set(num, [...K.cats.filter((_, b) => cm[i] & (1 << b)), ...K.decades.filter((_, b) => dm[i] & (1 << b))])); }
+  for (const ed of pm.editions || []) for (const c of ed.channels) if (!chCats.has(c.num))
+    chCats.set(c.num, (was.get(c.num) || [c.type === 'series' ? 'series' : c.type === 'mix' ? 'mixes' : null, c.cat]).filter(id => id && GUIDE_IDS.includes(id) && id !== 'adult'));
+}
+// published as two bit masks per channel number (categories that are not decades, and decades)
+const CAT_BITS = CATEGORIES.filter(k => k.kind !== 'decade').map(k => k.id), DEC_BITS = CATEGORIES.filter(k => k.kind === 'decade').map(k => k.id);
+if (CAT_BITS.length > 31 || DEC_BITS.length > 31) throw new Error('too many guide categories for a 32-bit mask');
+const classes = (() => {
+  const nums = [...chCats.keys()].sort((a, b) => a - b);
+  const mask = (ids, bits) => ids.reduce((m, id) => bits.includes(id) ? m | (1 << bits.indexOf(id)) : m, 0) >>> 0;
+  return { cats: CAT_BITS, decades: DEC_BITS, nums: TVEngine.enc(nums, true),
+    cm: TVEngine.enc(nums.map(n => mask(chCats.get(n), CAT_BITS))), dm: TVEngine.enc(nums.map(n => mask(chCats.get(n), DEC_BITS))) };
+})();
 // Network interludes: a minute or two from the first decade of film, family-safe,
 // for the last few minutes of a broadcast day that no programme fits.
 const filler = progs.filter(p => p.secs >= 20 && p.secs <= 240 && p.year <= 1912 && p.family && !p.serial && !p.parts)
@@ -494,6 +669,7 @@ function channelOut(ch, plan) {
     color: c.color, logo: c.logo, strategy: c.strategy, seed: c.seed || c.id,
     hours: Math.round(ch.hours * 10) / 10, count: ch.pool.length };
   if (c.audience) out.audience = c.audience;
+  if (c.adult) out.adult = 1;
   if (c.series) out.series = c.series;
   if (c.was) out.was = c.was;
   if (c.blockTitle) out.blockTitle = c.blockTitle;
@@ -762,7 +938,49 @@ if (fs.existsSync(OUT) && !args.fresh) {
     note = keep.length ? `new edition ${ed.id} activates ${new Date(fromMs).toISOString()} after ${keep[0].id}` : `edition ${ed.id}`;
   }
 }
-const manifest = { ...header(), editions };
+// Continuity across an edition change: a sequential channel that the new
+// edition leaves exactly as it was -- the same number and id, the same
+// programmes in the same order with the same running times, the same records
+// for them, under the same network rules -- carries on its loop from where it
+// began (`epoch`) instead of starting over at the change. The engine then cuts
+// nothing on it at the change (TVEngine seqEpoch). This sits outside the
+// edition's id: it says when the loop began, not what the channel is.
+if (STORE && editions.length > 1) {
+  const [K, N] = editions.slice(-2);
+  const prevMan = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  // the scheduling rules (everything in the header but the guide's categories)
+  const rules = Object.entries(header()).filter(([k]) => k !== 'categories');
+  const sameRules = JSON.stringify(rules) === JSON.stringify(rules.map(([k]) => [k, prevMan[k]]));
+  const kdir = path.join(ROOT, K.store || '');
+  if (sameRules && K.store && fs.existsSync(kdir)) {
+    // Programme ids are positions in each edition's table, so they shift when anything
+    // before them changes: a run is compared by what it plays -- each programme's record,
+    // running time and part lengths, in order -- not by its ids.
+    const kText = f => { try { return fs.readFileSync(path.join(kdir, f), 'utf8'); } catch { return null; } };
+    const kChunks = new Map(), nChunks = new Map();
+    const recK = i => { const k = Math.floor(i / K.chunk); if (!kChunks.has(k)) kChunks.set(k, JSON.parse(kText(`r/${k}.json`) || '[]')); return kChunks.get(k)[i % K.chunk]; };
+    const recN = i => { const k = Math.floor(i / CHUNK); if (!nChunks.has(k)) nChunks.set(k, JSON.parse(STORE.files.get(`r/${k}.json`) || '[]')); return nChunks.get(k)[i % CHUNK]; };
+    const runOf = (c, dataOf, rec) => {
+      const d = c.ext ? dataOf(c.num) : c;
+      if (!d) return null;
+      const ids = c.range ? Array.from({ length: c.range[1] }, (_, i) => c.range[0] + i) : TVEngine.dec(d.seqx, false);
+      const secs = TVEngine.dec(c.ext ? d.secs : c.secs), parts = (c.ext ? d.parts : c.parts) || {};
+      return JSON.stringify(ids.map((i, j) => [rec(i), secs[j], parts[i] || 0]));
+    };
+    const kData = n => { const t = kText(`c/${n}.json`); return t ? JSON.parse(t) : null; };
+    const nData = n => JSON.parse(STORE.files.get(`c/${n}.json`));
+    const kBy = new Map(K.channels.map(c => [c.num, c]));
+    let carried = 0, restarted = 0;
+    for (const c of N.channels) {
+      if (c.strategy !== 'sequential') continue;
+      const o = kBy.get(c.num);
+      const same = o && o.strategy === 'sequential' && o.id === c.id && runOf(o, kData, recK) === runOf(c, nData, recN);
+      if (same) { c.epoch = o.epoch != null ? o.epoch : K.from; carried++; } else restarted++;
+    }
+    console.log(`  continuity: ${carried} sequential channels carry on across ${K.id} -> ${N.id}; ${restarted} start their run at the change`);
+  }
+}
+const manifest = { ...header(), classes, editions };
 
 // ------------------------------------------------------------ audit
 const fmtH = h => h >= 10 ? h.toFixed(0) : h.toFixed(1);
@@ -794,7 +1012,7 @@ Generated by \`node tools/tv/build-tv.mjs\` from catalogue ${eligible.catalogue}
 every technically playable programme), schedule version ${version}, edition \`${ed.id}\`.
 Every figure is measured by running the broadcast engine itself over ${SIM_DAYS} broadcast days from ${NETWORK.epoch}.
 
-- **${act.length} channels on the air**: ${CATEGORIES.map(k => `${k.label} ${act.filter(r => r.c.cat === k.id).length}`).join(' · ')}.
+- **${act.length} channels on the air.** By guide category (a channel counts under every category that fits it, so these add up to more): ${CATEGORIES.filter(k => k.kind !== 'decade').map(k => `${k.label} ${act.filter(r => (chCats.get(r.c.num) || []).includes(k.id)).length}`).join(' · ')}. By decade: ${CATEGORIES.filter(k => k.kind === 'decade').map(k => `${k.label} ${act.filter(r => (chCats.get(r.c.num) || []).includes(k.id)).length}`).join(' · ')}.
 - ${rows.length - act.length} candidate channel(s) held back, each with its reason below. Version 2 has no universal 25-programme / 72-hour
   minimum: a channel needs a number of unique programmes that suits its kind (\`THRESHOLDS\` in channels.mjs; a dedicated series
   needs three episodes), and a short rotation is a warning, not a reason to switch a channel off.
@@ -853,7 +1071,7 @@ if (!args.check && HOME) {
   fs.writeFileSync(OUT, JSON.stringify(manifest));
   console.log(`  wrote ${OUT} and the channel directory`);
 } else if (!args.check) {
-  const rep = writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition: ed.id, stats, progs, used, version, eligibleCount: AUDIT.eligible_programmes });
+  const rep = writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition: ed.id, stats, progs, used, version, eligibleCount: AUDIT.eligible_programmes, adultSeries });
   fs.writeFileSync(REG_PATH, JSON.stringify(reg, null, 1) + '\n');
   console.log(`  reports: ${rep.scheduled} unique programmes scheduled (${rep.memberships} channel memberships), ${rep.seriesOn} series channels, ${rep.dirCount} series and ${rep.mixCount} mixed-media candidates in the guide directory (${rep.mixesOn} mixes on the air)`);
   const json = JSON.stringify(manifest);

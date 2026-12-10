@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { parsePath, scan, seriesKey } from '../../tools/home/scan.mjs';
+import { parsePath, scan, seriesKey, adultOf } from '../../tools/home/scan.mjs';
 import { probe, compatOf } from '../../tools/home/probe.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -91,6 +91,37 @@ test('home build: the same generation and scheduling, written outside the reposi
     assert.equal(dir.series.length, 1);
     // refuses to write a personal library into the repository
     assert.throws(() => execFileSync('node', [path.join(ROOT, 'tools/home/scan.mjs'), L, '--out=' + path.join(ROOT, 'data/home')], { stdio: 'pipe' }));
+  } finally { fs.rmSync(L, { recursive: true, force: true }); fs.rmSync(H, { recursive: true, force: true }); }
+});
+
+test('home adult media: the owner marks it, it goes only to the Adult channel, and --no-adult leaves it out', () => {
+  assert.equal(adultOf('/x', 'Adult/Some Film (1990).mp4', {}), 'explicit');
+  assert.equal(adultOf('/x', 'Movies/Erotica/Film.mp4', {}), 'erotic');
+  assert.equal(adultOf('/x', 'Movies/Film.mp4', { genres: ['Drama', 'Erotic Thriller'] }), 'erotic');
+  assert.equal(adultOf('/x', 'Movies/Film.mp4', { rating: 'NC-17' }), 'rated');
+  assert.equal(adultOf('/x', 'Movies/Film.mp4', { rating: 'Rated R', genres: ['Drama'] }), '', 'an R rating is not adult');
+  assert.equal(adultOf('/x', 'Adulthood (2008)/Adulthood.mp4', {}), '', 'only a folder named exactly for it');
+  const L = library(), H = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-home-'));
+  const put = rel => { fs.mkdirSync(path.dirname(path.join(L, rel)), { recursive: true }); fs.symlinkSync(FIX, path.join(L, rel)); };
+  for (const f of ['One (1981)', 'Two (1982)', 'Three (1983)']) put(`Adult/${f}.mp4`);
+  try {
+    const r = scan(L, { name: 'Test' });
+    assert.equal(r.eligible.titles.filter(t => t.mature === 'explicit').length, 3);
+    const off = scan(L, { name: 'Test', noAdult: true });
+    assert.equal(off.eligible.titles.filter(t => t.mature).length, 0, '--no-adult schedules none of it');
+    execFileSync('node', [path.join(ROOT, 'tools/home/scan.mjs'), L, '--out=' + H, '--name=Test']);
+    execFileSync('node', [path.join(ROOT, 'tools/tv/build-tv.mjs'), '--home=' + H, '--days=3'], { stdio: 'pipe' });
+    const M = JSON.parse(fs.readFileSync(path.join(H, 'tv-manifest.json'), 'utf8'));
+    const ed = M.editions[M.editions.length - 1];
+    const adult = ed.channels.find(c => c.num === 818);
+    assert.ok(adult && adult.adult === 1 && adult.name === 'Adult', 'the home Adult channel');
+    const adultFiles = new Set(ed.progs.filter(p => /^Adult\//.test(p[5])).map((p, i) => p[0]));
+    assert.equal(adultFiles.size, 3);
+    const idx = new Map(ed.progs.map((p, i) => [i, p]));
+    for (const c of ed.channels) if (c.num !== 818) {
+      const ids = c.pool ? [...c.pool.f, ...c.pool.m, ...c.pool.s] : c.seq || [];
+      assert.ok(ids.every(i => !/^Adult\//.test(idx.get(i)[5])), c.name + ' carries no adult media');
+    }
   } finally { fs.rmSync(L, { recursive: true, force: true }); fs.rmSync(H, { recursive: true, force: true }); }
 });
 

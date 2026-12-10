@@ -112,7 +112,16 @@
       <label class="sr" for="gQ">Search channels</label>
       <input id="gQ" type="search" placeholder="Search channels: name, number, series, genre or what’s on" autocomplete="off" spellcheck="false">
       <button class="btn" id="gSeries" type="button" aria-haspopup="dialog">📺 <span>Channel directory</span></button>
+      <label class="sr" for="gDec">Decade</label>
+      <select id="gDec" title="Channels by decade"></select>
+      <button class="btn" id="gAdult" type="button" aria-pressed="false" title="Show adult channels (18+)"><span class="x18">18+</span> <span>Show adult channels</span></button>
     </div>
+    <dialog id="tvAdultAsk" aria-labelledby="tvAdultH">
+      <h2 id="tvAdultH"><span class="x18">18+</span> Show adult channels?</h2>
+      <p>Adult channels show mature films with sexual content and nudity, intended for viewers 18 and over. No explicit pornography is scheduled.</p>
+      <p class="dSmall">This only changes what this browser shows. It is a viewing preference, not age verification, and it can be turned off again at any time.</p>
+      <div class="aBtns"><button class="btn" id="tvAdultNo" type="button">Not now</button> <button class="btn primary" id="tvAdultYes" type="button">Show adult channels</button></div>
+    </dialog>
     <div class="gFilters chips" role="group" aria-label="Show channels"></div>
     <p id="gCount" class="sr" role="status" aria-live="polite"></p>
     <p id="gTz"></p>

@@ -1,0 +1,158 @@
+{
+  "note": "Documented mature works and filmmakers, used by tools/tv/classify.py as ONE signal among several. A title match is worth 2 points (a documented erotic, X-rated or pornographic work), a filmmaker or performer 1 point (they also made other kinds of film, so a name alone never makes a film mature). 'match' runs against the item's title and creator, case-insensitive; 'years' limits a title to its release years when the catalogue knows them. Tiers: erotic, sexploitation, rated (a documented X or NC-17 rating), explicit (pornography: never on the public network). A negative entry corrects a documented mis-tag: its points are taken away (a monster film tagged 'sex comedy' by its uploader is not one).",
+  "works": [
+    {
+      "name": "Emmanuelle (film series, 1974-)",
+      "match": "^\\s*(?:black |yellow |the joys of |goodbye |new )?emman?uelle\\b",
+      "tier": "erotic",
+      "points": 2,
+      "years": [
+        1974,
+        2000
+      ]
+    },
+    {
+      "name": "Sylvia Kristel (Emmanuelle)",
+      "match": "\\bsylvia kristel\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Laura Gemser (Black Emanuelle)",
+      "match": "\\blaura gemser\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Just Jaeckin (Emmanuelle, Story of O)",
+      "match": "\\bjust jaeckin\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Story of O (1975)",
+      "match": "\\bstory of o\\b",
+      "tier": "erotic",
+      "points": 2
+    },
+    {
+      "name": "Bilitis (1977)",
+      "match": "^\\s*bilitis\\b",
+      "tier": "erotic",
+      "points": 2
+    },
+    {
+      "name": "Red Shoe Diaries (1992-1997)",
+      "match": "\\bred shoe diaries\\b",
+      "tier": "erotic",
+      "points": 2
+    },
+    {
+      "name": "Zalman King (Red Shoe Diaries, Wild Orchid)",
+      "match": "\\bzalman king\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Electric Blue (softcore video series)",
+      "match": "^\\s*electric blue\\b",
+      "tier": "erotic",
+      "points": 2
+    },
+    {
+      "name": "Radley Metzger",
+      "match": "\\bradley metzger\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Tinto Brass",
+      "match": "\\btinto brass\\b",
+      "tier": "erotic",
+      "points": 1
+    },
+    {
+      "name": "Russ Meyer",
+      "match": "\\bruss meyer\\b",
+      "tier": "sexploitation",
+      "points": 1
+    },
+    {
+      "name": "Doris Wishman",
+      "match": "\\bdoris wishman\\b",
+      "tier": "sexploitation",
+      "points": 1
+    },
+    {
+      "name": "Joe Sarno",
+      "match": "\\bjoe sarno\\b",
+      "tier": "sexploitation",
+      "points": 1
+    },
+    {
+      "name": "Andy Sidaris",
+      "match": "\\bandy sidaris\\b",
+      "tier": "sexploitation",
+      "points": 1
+    },
+    {
+      "name": "Caligula (1979, released X)",
+      "match": "^\\s*caligula\\b",
+      "tier": "rated",
+      "points": 2,
+      "years": [
+        1979,
+        1984
+      ]
+    },
+    {
+      "name": "Last Tango in Paris (1972, released X)",
+      "match": "\\blast tango in paris\\b",
+      "tier": "rated",
+      "points": 2
+    },
+    {
+      "name": "In the Realm of the Senses (1976, unsimulated sex)",
+      "match": "\\brealm of the senses\\b|\\bai no corrida\\b",
+      "tier": "explicit",
+      "points": 3
+    },
+    {
+      "name": "Behind the Green Door (1972, pornographic)",
+      "match": "^\\s*behind the green door\\b",
+      "tier": "explicit",
+      "points": 3
+    },
+    {
+      "name": "Deep Throat (1972, pornographic)",
+      "match": "^\\s*deep throat\\b",
+      "tier": "explicit",
+      "points": 3,
+      "not": "watergate|nixon|documentary"
+    },
+    {
+      "name": "The Devil in Miss Jones (1973, pornographic)",
+      "match": "\\bdevil in miss jones\\b",
+      "tier": "explicit",
+      "points": 3
+    },
+    {
+      "name": "Debbie Does Dallas (1978, pornographic)",
+      "match": "\\bdebbie does dallas\\b",
+      "tier": "explicit",
+      "points": 3
+    },
+    {
+      "name": "Mighty Peking Man (1977, a monster film)",
+      "match": "\\bmighty peking man\\b|\\bgoliathon\\b",
+      "tier": "mature",
+      "points": -2
+    },
+    {
+      "name": "Blood Beach (1981, a horror film)",
+      "match": "^\\s*blood beach\\b",
+      "tier": "mature",
+      "points": -2
+    }
+  ]
+}

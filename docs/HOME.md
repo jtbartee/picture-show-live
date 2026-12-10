@@ -25,6 +25,7 @@ at the next five-minute mark, as a new edition, without rewriting what is alread
 |---|---|
 | `scan.mjs --out=DIR` | where the scan, line-up and schedule go (default `~/.picture-show/home`). It must be outside this repository, and the scanner refuses otherwise, so a personal library can never be committed. |
 | `scan.mjs --strict` | schedule only files every browser plays (no MKV or HEVC) |
+| `scan.mjs --no-adult` | leave adult media (below) out of the library altogether |
 | `serve.mjs --port=N` | default 8740 |
 | `serve.mjs --lan` | also serve the other devices on your home network. Do not forward the port to the internet: the server has no accounts. |
 
@@ -41,6 +42,22 @@ No metadata service, no account and no particular folder layout is needed. From 
 
 Optional Kodi-style `.nfo` files (beside the video, or `movie.nfo` / `tvshow.nfo` in its folder) add genres and years, which make
 genre mixes. Two copies of one episode count once, and the playable one is kept.
+
+## Adult media
+
+Adult films in your own library go to one channel, **Adult (818)**, and to no other channel, series channel or mix. Like the
+public network's Adult channel it is hidden until a viewer turns on "Show adult channels (18+)" in the guide; the choice is stored
+in that browser and is a viewing preference, not age verification. A file is adult media when:
+
+| Signal | Example |
+|---|---|
+| a folder on its path named *Adult*, *18+*, *XXX* or *Porn* (explicit), or *Erotic* / *Erotica* (erotic) | `Library/Adult/Title (1999).mp4` |
+| a `.adult` file in its folder or a folder above it | `Library/Late Night/.adult` |
+| its `.nfo` gives an adult genre or tag (*Adult*, *XXX*, *Porn*; *Erotic*, *Softcore*) | `<genre>Erotic</genre>` |
+| its `.nfo` rating is XXX or R18 (explicit), or X, NC-17 or 18 (rated) | `<mpaa>NC-17</mpaa>` |
+
+Nothing else marks a file adult: a word in a file name, an R rating or a genre such as *Drama* never does. Use
+`scan.mjs --no-adult` to leave such files out of the library entirely.
 
 ## What plays
 

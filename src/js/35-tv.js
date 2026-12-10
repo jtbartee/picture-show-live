@@ -17,6 +17,30 @@ var TV=(function(){
      media library and served from this computer. Its files come from the local
      server, never the Archive. */
   var HOME=M.home||null;
+  /* Guide categories (tools/tv/build-tv.mjs, "categories"): a channel appears under
+     every category that fits it -- its type, its band, and what its programming is --
+     with its one number and schedule. Published as bit masks by channel number. */
+  var CATS=(M.categories||[]).filter(function(k){ return k.kind!=='decade'; }), DECS=(M.categories||[]).filter(function(k){ return k.kind==='decade'; });
+  var CLS=(function(){
+    var k=M.classes, out={}; if(!k) return out;
+    var n=TVEngine.dec(k.nums,true), cm=TVEngine.dec(k.cm), dm=TVEngine.dec(k.dm);
+    for(var i=0;i<n.length;i++) out[n[i]]=[cm[i],dm[i]];
+    out.cats=k.cats; out.decades=k.decades;
+    return out;
+  })();
+  /* the ids of a channel's categories (memoised on the channel object) */
+  function catsOf(c){
+    if(c._cats) return c._cats;
+    var r=CLS[c.num], ids=[];
+    if(r){
+      CLS.cats.forEach(function(id,i){ if(r[0]&(1<<i)) ids.push(id); });
+      CLS.decades.forEach(function(id,i){ if(r[1]&(1<<i)) ids.push(id); });
+    } else if(c.cat) ids.push(c.cat);
+    if(c.adult&&ids.indexOf('adult')<0) ids.push('adult');
+    c._set={}; ids.forEach(function(id){ c._set[id]=1; });
+    return (c._cats=ids);
+  }
+  function inCat(c,id){ catsOf(c); return !!c._set[id]; }
   /* where a programme comes from, for "see the source" links */
   function sourcePage(pr){
     var id=pr[0];
@@ -56,12 +80,12 @@ var TV=(function(){
      always move to the new numbers. */
   function canon(n){ n=+n; for(var i=0;i<5&&ALIAS[n]&&!(clock&&net.channel(n,clock.now()));i++) n=+ALIAS[n]; return n; }
   var PK='pictureshow.tv.v1';
-  var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all'};
+  var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all',decade:'',adult:false};
   (function(){
     try{
       var j=JSON.parse(localStorage.getItem(PK)||'null');
       if(!j||typeof j!=='object'||j.v!==1) return;
-      var chNum=function(n){ return typeof n==='number'&&n%1===0&&n>=100&&n<=9999; };
+      var chNum=function(n){ return typeof n==='number'&&n%1===0&&n>=100&&n<=99999; };
       if(chNum(j.last)) prefs.last=canon(j.last);
       if(chNum(j.prev)) prefs.prev=canon(j.prev);
       if(Array.isArray(j.favs)) prefs.favs=j.favs.filter(chNum).map(canon).filter(function(n,i,a){ return a.indexOf(n)===i; }).slice(0,500);
@@ -71,6 +95,8 @@ var TV=(function(){
       if(typeof j.vol==='number'&&j.vol>=0&&j.vol<=1) prefs.vol=j.vol;
       prefs.muted=j.muted===true;
       if(typeof j.filter==='string'&&j.filter.length<40) prefs.filter=j.filter;
+      if(typeof j.decade==='string'&&/^d\d{4}$/.test(j.decade)) prefs.decade=j.decade;
+      prefs.adult=j.adult===true;
     }catch(e){}
   })();
   var saveT=null;
@@ -127,13 +153,22 @@ var TV=(function(){
   /* ---------- channels and programmes ---------- */
   /* the line-up in number order, sorted once per edition */
   var chSorted=null, chFor=null;
+  /* Adult channels (docs/TV.md, "Adult programming") are left out of everything a
+     viewer browses -- the guide, surfing, search, favourites, counts -- unless adult
+     channels are turned on in this browser. A visibility setting, not age verification. */
+  var chAdult=null;
   function chans(){
     var l=net.channelsAt(clock.now());
-    if(l!==chFor){ chFor=l; chSorted=l.slice().sort(function(a,b){ return a.num-b.num; }); hayCache={}; }
+    if(l!==chFor||chAdult!==prefs.adult){
+      chFor=l; chAdult=prefs.adult;
+      chSorted=l.filter(function(c){ return prefs.adult||!c.adult; }).sort(function(a,b){ return a.num-b.num; });
+      hayCache={}; catCount=null;
+    }
     return chSorted.slice();
   }
-  var hayCache={};
-  function chan(num){ return num?net.channel(canon(num),clock.now()):null; }
+  var hayCache={}, catCount=null;
+  function chanAny(num){ return num?net.channel(canon(num),clock.now()):null; }
+  function chan(num){ var c=chanAny(num); return c&&c.adult&&!prefs.adult?null:c; }
   function isFav(num){ return prefs.favs.indexOf(canon(num))>=0; }
   function logo(c){
     var s=el('span','tvl '+((c.logo&&c.logo.shape)||'rect'),(c.logo&&c.logo.mark)||String(c.num));
@@ -373,8 +408,10 @@ var TV=(function(){
     opt=opt||{};
     var c=chan(num);
     if(!c){
-      if(num&&!opt.quiet) note('Channel '+num+' is not on the air. Here is channel '+(chan(prefs.last)||chans()[0]).num+'.');
-      c=chan(prefs.last)||chans()[0];
+      var hid=chanAny(num), back=chan(prefs.last)||chans()[0];
+      if(hid&&hid.adult) note('Channel '+hid.num+' is an adult channel, and adult channels are turned off. Turn on “Show adult channels (18+)” in the guide to watch it. Here is channel '+back.num+'.');
+      else if(num&&!opt.quiet) note('Channel '+num+' is not on the air. Here is channel '+back.num+'.');
+      c=back;
     }
     else if(+num!==c.num&&canon(num)===c.num&&!opt.quiet) note('Channel '+num+' is now channel '+c.num+'.');
     if(S.num&&S.num!==c.num){ S.prev=S.num; prefs.prev=S.num; }
@@ -685,7 +722,7 @@ var TV=(function(){
   }
   function prevChannel(){ if(S.prev&&chan(S.prev)) tune(S.prev); else note('No previous channel yet.'); }
   function surprise(){
-    var l=surfList().filter(function(c){ return c.num!==S.num; });
+    var l=surfList().filter(function(c){ return c.num!==S.num&&!c.adult; });
     if(!l.length) return;
     tune(l[Math.floor(Math.random()*l.length)].num);       /* a viewer's whim, not the schedule */
   }
@@ -848,7 +885,7 @@ var TV=(function(){
     var i=prefs.favs.indexOf(num);
     if(i>=0) prefs.favs.splice(i,1); else prefs.favs.push(num);
     prefs.favs.sort(function(a,b){ return a-b; });
-    savePrefs(); syncFav();
+    savePrefs(); catCount=null; syncFav();
     if(filter==='fav') applyFilter(); else refreshFavMarks();
   }
   favBtn.addEventListener('click',function(){ toggleFav(S.num); });
@@ -937,15 +974,34 @@ var TV=(function(){
      it is showing now. Surfing follows the chips, not the search. */
   var query='';
   function catLabel(id){ var k=(M.categories||[]).filter(function(x){ return x.id===id; })[0]; return k?k.label:''; }
+  var decade=prefs.decade;
   function byFilter(){
     var l=chans();
+    if(decade) l=l.filter(function(c){ return inCat(c,decade); });
     if(filter==='fav') return l.filter(function(c){ return isFav(c.num); });
-    if(filter&&filter!=='all') return l.filter(function(c){ return c.cat===filter; });
+    if(filter&&filter!=='all') return l.filter(function(c){ return inCat(c,filter); });
     return l;
+  }
+  /* channels per category, and per decade, for the chips and the decade choice:
+     counted from the line-up on the air, so they always match what a chip shows */
+  function counts(){
+    var key=decade+'|'+filter;
+    if(catCount&&catCount.key===key) return catCount;
+    var all=chans(), byCat={}, byDec={}, nDec=0;
+    for(var i=0;i<all.length;i++){
+      var c=all[i], ids=catsOf(c), inD=!decade||c._set[decade], inF=filter==='all'||filter==='fav'?(filter!=='fav'||isFav(c.num)):c._set[filter];
+      if(inD) nDec++;
+      for(var j=0;j<ids.length;j++){
+        var id=ids[j];
+        if(id.charAt(0)==='d'&&/^d\d{4}$/.test(id)){ if(inF) byDec[id]=(byDec[id]||0)+1; }
+        else if(inD) byCat[id]=(byCat[id]||0)+1;
+      }
+    }
+    return (catCount={key:key,byCat:byCat,byDec:byDec,all:nDec,anyDec:all.filter(function(c){ return filter==='all'||(filter==='fav'?isFav(c.num):c._set[filter]); }).length});
   }
   function fold(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and '); }
   function matchesQuery(c,words,now){
-    var hay=hayCache[c.num]||(hayCache[c.num]=fold([c.num,c.name,c.short,c.desc,catLabel(c.cat),c.type,c.series&&c.series.kind].join(' ')));
+    var hay=hayCache[c.num]||(hayCache[c.num]=fold([c.num,c.name,c.short,c.desc,catsOf(c).map(catLabel).join(' '),c.type,c.series&&c.series.kind].join(' ')));
     var rest=words.filter(function(w){ return hay.indexOf(w)<0; });
     if(!rest.length) return true;
     /* what is on now, where it is already known: a search does not fetch every channel's records */
@@ -963,22 +1019,35 @@ var TV=(function(){
   }
   function buildFilters(){
     var box=$('.gFilters'); box.textContent='';
-    var all=chans(), per={};
-    all.forEach(function(c){ per[c.cat]=(per[c.cat]||0)+1; });
-    var cats=[{id:'all',label:'All channels'},{id:'fav',label:'★ Favorites'}].concat((M.categories||[]).filter(function(k){ return per[k.id]; }));
+    var k0=counts(), per=k0.byCat;
+    var favN=chans().filter(function(c){ return isFav(c.num)&&(!decade||inCat(c,decade)); }).length;
+    var cats=[{id:'all',label:'All channels'},{id:'fav',label:'★ Favorites'}].concat(CATS.filter(function(k){ return per[k.id]||filter===k.id; }));
     cats.forEach(function(k){
-      var b=el('button','chip');
+      var b=el('button','chip'+(k.adult?' adult':''));
       b.type='button'; b.dataset.f=k.id;
+      if(k.adult) b.appendChild(el('span','x18','18+'));
       b.appendChild(el('span','n',k.label));
-      var n=k.id==='all'?all.length:k.id==='fav'?prefs.favs.filter(function(x){ return chan(x); }).length:per[k.id];
+      var n=k.id==='all'?k0.all:k.id==='fav'?favN:(per[k.id]||0);
       b.appendChild(el('span','q',String(n)));
       b.setAttribute('aria-pressed',filter===k.id?'true':'false');
       b.addEventListener('click',function(){ filter=k.id; prefs.filter=filter; savePrefs(); applyFilter(); });
       box.appendChild(b);
     });
+    /* the decade choice, counted within the chosen category */
+    var sel=$('#gDec'), want=decade;
+    sel.textContent='';
+    var o=el('option','','Any decade ('+k0.anyDec+')'); o.value=''; sel.appendChild(o);
+    DECS.forEach(function(d){
+      var n=k0.byDec[d.id]||0; if(!n&&want!==d.id) return;
+      var x=el('option','',d.label+' ('+n+')'); x.value=d.id; sel.appendChild(x);
+    });
+    sel.value=want;
+    sel.hidden=!DECS.length;
   }
   function applyFilter(){
-    if(filter!=='all'&&filter!=='fav'&&!(M.categories||[]).some(function(k){ return k.id===filter; })) filter='all';
+    if(filter!=='all'&&filter!=='fav'&&!CATS.some(function(k){ return k.id===filter; })) filter='all';
+    if(filter==='adult'&&!prefs.adult) filter='all';
+    if(decade&&!DECS.some(function(k){ return k.id===decade; })) decade='';
     buildFilters();
     G.rows=filteredChans();
     gEmpty.hidden=!(filter==='fav'&&!query&&!G.rows.length);
@@ -997,6 +1066,31 @@ var TV=(function(){
     else if(ev.key==='Enter'&&G.rows.length===1){ ev.preventDefault(); tune(G.rows[0].num); scrollToSet(); }
   });
   $('#gClear').addEventListener('click',function(){ $('#gQ').value=''; query=''; applyFilter(); $('#gQ').focus(); });
+  $('#gDec').addEventListener('change',function(){ decade=this.value; prefs.decade=decade; savePrefs(); applyFilter(); epg.scrollTop=0; });
+  /* Show adult channels (18+): asked once, remembered in this browser only */
+  var adultAsk=$('#tvAdultAsk');
+  function setAdult(on){
+    prefs.adult=!!on; savePrefs();
+    $('#gAdult').setAttribute('aria-pressed',on?'true':'false');
+    $('#gAdult').title=on?'Adult channels are shown. Select to hide them.':'Show adult channels (18+)';
+    chFor=null; catCount=null;
+    if(!on){
+      if(filter==='adult'){ filter='all'; prefs.filter='all'; }
+      var cur=chanAny(S.num);
+      if(cur&&cur.adult){ var back=chan(S.prev)||chan(101)||chans()[0]; if(back) tune(back.num,{immediate:true}); note('Adult channels are hidden again.'); }
+    }
+    applyFilter();
+  }
+  $('#gAdult').addEventListener('click',function(){
+    if(prefs.adult){ setAdult(false); return; }
+    if(adultAsk&&adultAsk.showModal){ adultAsk.showModal(); $('#tvAdultYes').focus(); }
+    else if(window.confirm('Adult channels show mature films with sexual content and nudity, for viewers 18 and over. Show them?')) setAdult(true);
+  });
+  $('#gAdult').setAttribute('aria-pressed',prefs.adult?'true':'false');
+  if(adultAsk){
+    $('#tvAdultYes').addEventListener('click',function(){ adultAsk.close(); setAdult(true); });
+    $('#tvAdultNo').addEventListener('click',function(){ adultAsk.close(); });
+  }
   function refreshFavMarks(){
     buildFilters();
     Array.prototype.forEach.call(document.querySelectorAll('#tv .gfav'),function(b){
@@ -1255,7 +1349,9 @@ var TV=(function(){
   var dirEl=$('#tvDir'), dirList=dirEl.querySelector('.dList'), dirIn=dirEl.querySelector('.dIn');
   var D={data:null,mixes:null,avail:{},reasons:[],rows:[],shown:[],f:'all',q:'',tab:'series',loading:null,row:80};
   var DIR_LABEL={held:'held back',few:'too few programmes cleared',review:'unresolved, under review',
-    restricted:'restricted',evidence:'unresolved',none:'no browser-playable copy'};
+    restricted:'restricted',evidence:'unresolved',none:'no browser-playable copy',adult:'adult films'};
+  /* a series of adult films (it airs on the Adult channel) is listed only to a viewer who shows adult channels */
+  function dirVisible(list){ return prefs.adult?list:list.filter(function(r){ return r[3]!=='adult'; }); }
   function dirKey(n){ return fold(n).replace(/^["'“‘(\[¡¿.\s-]+/,'').replace(/^(?:the|a|an)\s+/,''); }
   function dirStatus(r){
     var why=D.reasons[r[6]]||'';
@@ -1295,6 +1391,7 @@ var TV=(function(){
   }
   function dirFilters(list){
     var box=dirEl.querySelector('.dF'); box.textContent='';
+    list=dirVisible(list);
     var on=list.filter(function(r){ return r[3]==='on'; }).length;
     [{id:'all',label:D.tab==='series'?'All series':'All mixes',n:list.length},{id:'on',label:'On the air',n:on},{id:'off',label:'Not broadcasting',n:list.length-on},
      {id:'fav',label:'★ Favorite channels',n:list.filter(function(r){ return r[3]==='on'&&isFav(r[4]); }).length}].forEach(function(k){
@@ -1306,7 +1403,7 @@ var TV=(function(){
     });
   }
   function dirApply(){
-    var words=fold(D.q).split(/[^a-z0-9]+/).filter(Boolean), list=D.tab==='mixes'?D.mixes:D.data;
+    var words=fold(D.q).split(/[^a-z0-9]+/).filter(Boolean), list=dirVisible(D.tab==='mixes'?D.mixes:D.data);
     D.rows=list.filter(function(r){
       if(D.f==='on'&&r[3]!=='on') return false;
       if(D.f==='off'&&r[3]==='on') return false;
@@ -1562,7 +1659,8 @@ var TV=(function(){
       startTick(); checkSkew();
       $('#tvClock').textContent=tf(clock.now());
     }
-    var target=+num||prefs.last||(chans()[0]&&chans()[0].num);
+    var lastC=chanAny(prefs.last);
+    var target=+num||(lastC&&!lastC.adult?prefs.last:0)||(chan(101)?101:0)||(chans()[0]&&chans()[0].num);
     if(!wasVisible||target!==S.num) tune(target,{immediate:true});
     else replaceHash('#/tv/channel/'+S.num);
     if(!wasVisible){ tvRoot.scrollTop=0; scr.focus({preventScroll:true}); setTimeout(warmNow,1500); }
@@ -1594,6 +1692,8 @@ var TV=(function(){
     tune:function(n){ tune(n,{immediate:true}); }, surf:surf, prev:prevChannel, surprise:surprise,
     returnToLive:returnToLive, openInfo:openInfo, setView:setView, get video(){ return vid; }, prefsKey:PK,
     setMedia:function(fn){ mediaMap=typeof fn==='function'?fn:null; },
+    guideRows:function(){ return G.rows.map(function(c){ return c.num; }); },
+    catsOf:function(num){ var c=chanAny(num); return c?catsOf(c).slice():null; },
     /* load what the engine needs to answer for these channels between ta and tb:
        their pools, then the records of every programme scheduled in that span */
     preload:function(nums,ta,tb){

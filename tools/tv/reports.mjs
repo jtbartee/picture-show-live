@@ -67,11 +67,12 @@ export function candidateStatus(t, ch, need) {
   return { code: 'few', label: `${t.schedulable} playable programme${t.schedulable === 1 ? '' : 's'} after duplicates and extras are set aside; a channel needs ${need}` };
 }
 
-export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, progs, used, version, eligibleCount, home }) {
+export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, progs, used, version, eligibleCount, home, adultSeries = new Map() }) {
   const channelOf = (() => { const m = new Map(lineup.filter(ch => ch.cfg.type === 'series').map(ch => [ch.cfg.id.slice(7), ch])); return sid => m.get(sid); })();
   const tallyOf = new Map(CANDS.series.map(t => [t.id, t]));
   const NO_TALLY = { n: 0, established: 0, review: 0, unresolved: 0, restricted: 0, compatible: 0, schedulable: 0, basis: '' };
-  const seriesStatus = s => candidateStatus(tallyOf.get(s.id) || { ...NO_TALLY, n: s.episodes, compatible: s.episodes ? 1 : 0,
+  // a series of adult films airs on the Adult channel (818), not as a channel of its own
+  const seriesStatus = s => !channelOf(s.id) && adultSeries.get(s.id) ? { code: 'adult', label: 'its programmes are adult films, which air only on the Adult channel (818), for viewers who turn adult channels on' } : candidateStatus(tallyOf.get(s.id) || { ...NO_TALLY, n: s.episodes, compatible: s.episodes ? 1 : 0,
     basis: s.status === 'no-episodes' ? '' : 'no-authorization-on-record' }, channelOf(s.id), 3);
   const S = AUDIT.series;
   const active = lineup.filter(ch => ch.active);
@@ -399,7 +400,7 @@ ${Object.entries(AUDIT.sources || {}).map(([k, v]) => `| ${k} | ${fmt(v.items ||
 | Dedicated television series channels | ${seriesOn.length} |
 | Disabled candidate channels | ${lineup.length - active.length} |
 
-Channels by category: ${Object.entries(byCat).map(([k, v]) => `${k} ${v}`).join(' · ')}.
+Channels by number band (the guide's categories, which overlap, are counted in docs/CHANNEL-AUDIT.md): ${Object.entries(byCat).map(([k, v]) => `${k} ${v}`).join(' · ')}.
 `;
   fs.writeFileSync(path.join(ROOT, 'docs/CATALOGUE-AUDIT.md'), ca);
   return { mixCount: mixes.length, mixesOn: mixes.filter(r => r[3] === 'on').length, dirCount: dir.length, scheduled: scheduled.length, memberships, seriesOn: seriesOn.length, byCat, scheduledHours: hrs(scheduled) };

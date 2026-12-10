@@ -163,6 +163,18 @@ kbd{font-family:inherit;font-size:.85em;padding:.05rem .35rem;border:1px solid r
 
 /* ---------- finding a channel, and the series directory ---- */
 #gFind{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.1rem 0 .55rem}
+#gDec{background:var(--ink2);color:var(--cream);border:1px solid var(--gold-d);border-radius:3px;padding:.45rem .5rem;font:inherit;max-width:12rem}
+/* adult channels: a dark burgundy, typographic mark -- never artwork from the films */
+.x18{display:inline-block;font-family:Limelight,serif;font-size:.78em;letter-spacing:.04em;line-height:1;padding:.18em .32em;border:1px solid #c98a9a;border-radius:2px;color:#f3d6dc;background:#5c1a2b;vertical-align:.08em}
+#gAdult[aria-pressed="true"]{background:#3a1019;border-color:#c98a9a}
+.gFilters .chip.adult{background:linear-gradient(180deg,#4a1322,#2e0b15);border-color:#8e3a50;color:#f3d6dc}
+.gFilters .chip.adult .x18{margin-right:.35rem}
+.gFilters .chip.adult[aria-pressed="true"]{background:#6b2034;border-color:#e2a9b6}
+#tvAdultAsk{max-width:min(30rem,94vw);background:#1a0a10;color:var(--cream);border:1px solid #8e3a50;border-radius:6px;padding:1.2rem 1.4rem}
+#tvAdultAsk::backdrop{background:rgba(0,0,0,.7)}
+#tvAdultAsk h2{margin:0 0 .6rem;font-size:1.25rem}
+#tvAdultAsk .dSmall{color:var(--cream-dim);font-size:.9rem}
+#tvAdultAsk .aBtns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
 #gQ,#dQ{flex:1 1 18rem;min-width:0;background:var(--ink2);color:var(--cream);border:1px solid var(--gold-d);border-radius:3px;
   padding:.55rem .75rem;font:inherit;font-size:1rem}
 #gQ:focus,#dQ:focus{outline:2px solid var(--focus);outline-offset:1px}
@@ -286,6 +298,8 @@ kbd{font-family:inherit;font-size:.85em;padding:.05rem .35rem;border:1px solid r
   #tvNow .nKeys{display:none}
 }
 @media (max-width:720px){
+  .gFilters.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.35rem;scrollbar-width:thin}
+  .gFilters .chip{flex:0 0 auto}
   #tv{--chw:118px;--row:60px;--ppm:3.2;padding:0 .5rem 2rem}
   body.tvBig #tv{--chw:150px;--row:78px;--ppm:4}
   #tvHead{gap:.6rem}

@@ -8,10 +8,11 @@ Picture Show has two modes, switched from the top of every page:
 
 - **On Demand** — the original repertory cinema: 107,118 titles from the Internet Archive,
   filed by genre, chosen by you, played from the beginning behind velvet curtains.
-- **TV Guide** — Picture Show Television: the On Demand catalogue on the air. 10,121
-  channels broadcast around the clock: 9,115 dedicated television-series channels, 913
-  genre, decade and media-type mixes and 93 programmed channels, scheduling 757,158
-  programmes, with an interactive programme guide. Tune in and you join whatever is on,
+- **TV Guide** — Picture Show Television: the On Demand catalogue on the air. 10,115
+  channels broadcast around the clock: 9,108 dedicated television-series channels, 913
+  genre, decade and media-type mixes and 94 programmed channels, scheduling 756,890
+  programmes, with an interactive programme guide (version 5, on the air from
+  10 December 2026, 6:00 AM ET). Tune in and you join whatever is on,
   already under way, exactly where everyone else is.
 
 This repository extends [jtbartee/picture-show](https://github.com/jtbartee/picture-show)
@@ -35,7 +36,7 @@ site with a mode switch added; everything below the TV section describes it as i
 - **A channel for every series.** The network reads every programme in the catalogue and
   finds 14,444 series, 9,194 of them with three or more episodes. Every series with three
   or more unique playable episodes gets its own channel, with no cap, playing the episodes
-  in order and looping: 9,115 channels, from Looney Tunes, Popeye and Private Snafu to The
+  in order and looping: 9,108 channels, from Looney Tunes, Popeye and Private Snafu to The
   Adventures of Pete & Pete (all 39 episodes). Channel numbers are stable: old numbers
   keep working, and a new series never renumbers another.
 - **A channel for every genre, decade and media type.** 913 of the 916 mixes have enough
@@ -43,6 +44,21 @@ site with a mode switch added; everything below the TV section describes it as i
   no historical cutoff.
   [docs/CHANNEL-AUDIT.md](docs/CHANNEL-AUDIT.md) gives every channel's contents and repeat
   rates, and [docs/SERIES-DISCOVERY.md](docs/SERIES-DISCOVERY.md) every series.
+- **Every channel under every category that fits it.** A channel is listed under its type
+  and band and under what its programmes are: *Cowboy Bebop* is under Television Series,
+  Animation, Anime, Science Fiction, Action and the 1990s, with one number and one
+  schedule. 3,480 channels are under Animation (3,369 of them series channels, where
+  version 4's Animation chip showed the eight channels of the 300 band), 1,457 under Anime,
+  1,076 under Kids & Family, 1,322 under Comedy, and so on through 26 categories and 14
+  decades. Animation is not children's programming: adult animation is never in Kids &
+  Family. Every count is counted from the line-up on the air and equals the channels the
+  chip shows. See [docs/TV.md](docs/TV.md#guide-categories).
+- **An Adult channel, off unless you turn it on.** Channel 818 shows mature cinema from the
+  catalogue around the clock — erotic dramas and thrillers, *Emmanuelle*, European sex
+  comedies, sexploitation — and no explicit pornography. Mature films air only there. It is
+  hidden, skipped by surfing and Surprise, and refused by direct links until a viewer turns
+  on "Show adult channels (18+)" in the guide, a preference stored in the browser (not age
+  verification). See [docs/TV.md](docs/TV.md#adult-programming).
 - **Programmed like television.** Dayparts (morning, daytime, afternoon, prime time, late
   night) shape the schedule, and horror waits for the 9 PM watershed. Special programming
   includes Saturday morning cartoons, Friday fright night, a Sunday western marathon, an
@@ -51,8 +67,8 @@ site with a mode switch added; everything below the TV section describes it as i
   Repeats are controlled so a title does not come round again the same day.
 - **The guide.** A grid with a sticky channel column and time bar, scrolling both ways,
   with cell widths proportional to runtime and a red now-line. Navigate with Earlier,
-  Now, Later or a day picker, up to a week ahead, filter by band or favourites, search by
-  name, number or what is on, or switch to a simple Now & Next list. *All series…* opens a
+  Now, Later or a day picker, up to a week ahead, filter by category, decade or favourites,
+  search by name, number, category or what is on (within the chosen category), or switch to a simple Now & Next list. *All series…* opens a
   directory of every series the catalogue holds, on the air or not, with the reason for
   each, A–Z navigation and search. Click what is on to tune to it, or click a later programme
   for its details, its Archive description and a clearly separate *Watch from the
@@ -68,8 +84,8 @@ site with a mode switch added; everything below the TV section describes it as i
   stale requests from rapid surfing are ignored, and a *Watch live* button appears when
   the browser refuses autoplay.
 - **Links and keys.** `#/tv` and `#/tv/channel/1011` are shareable, and Back and Forward
-  retrace your channels. The page remembers your last mode, last channel, favourites and
-  volume, and nothing else. The keys, which work only in TV mode and never while you are
+  retrace your channels. The page remembers your last mode, last channel, favourites,
+  volume, guide filter and whether adult channels are shown, and nothing else. The keys, which work only in TV mode and never while you are
   typing, are: `↑/↓` or `PgUp/PgDn` change channel · digits tune · `P` last channel · `R`
   surprise · `G` guide · `L` live · `Space` pause or rejoin · `M` mute · `F` fullscreen ·
   `Esc` close.
@@ -200,8 +216,8 @@ node build.mjs
 
 A changed schedule becomes a new **edition**, which takes over at the next broadcast day
 (6:00 AM Eastern), or at `--activate=YYYY-MM-DD`. The day already on the air never changes.
-After an On Demand catalogue refresh, `python3 tools/tv/eligible.py` re-runs the rights
-rule before `build-tv`. `node tools/tv/pdlist.mjs` refreshes the public-domain lists.
+After an On Demand catalogue refresh, `python3 tools/tv/eligible.py` re-runs discovery and
+`python3 tools/tv/classify.py` the guide categories and mature-content tiers before `build-tv`. `node tools/tv/pdlist.mjs` refreshes the public-domain lists.
 [docs/TV.md](docs/TV.md) has the field reference.
 
 ## Rebuilding the catalogue

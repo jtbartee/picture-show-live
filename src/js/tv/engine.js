@@ -20,7 +20,9 @@
    day is generated independently from a seeded permutation of the channel's
    pool, and fills exactly to the next day's start, so a programme never
    straddles a day boundary and no day depends on the one before it. Sequential
-   channels loop their whole run from the edition's start. */
+   channels loop their whole run from the edition's start -- or, when a new
+   edition leaves a channel exactly as it was, from where its loop began (the
+   channel's `epoch`), so it carries on across the change. */
 var TVEngine=(function(){
   'use strict';
 
@@ -301,16 +303,21 @@ var TVEngine=(function(){
       return {slots:slots,pre:pre,total:pre[pre.length-1]};
     });
   };
+  /* Where a sequential channel's loop is counted from: the start of its edition,
+     or -- when the build found its programmes, order and running times unchanged
+     from the edition before -- the moment that earlier loop began (`epoch`), so
+     the run carries on across the change instead of starting over. */
+  function seqEpoch(ed,ch){ return ch.epoch!=null&&ch.epoch<=ed.from?ch.epoch:ed.from; }
   Network.prototype.seqSlotAt=function(ed,ch,t){
     var plan=this.seqPlan(ed,ch);
     if(!plan.total) return null;
-    var since=t-ed.from, loop=Math.floor(since/plan.total), r=since-loop*plan.total;
+    var since=t-seqEpoch(ed,ch), loop=Math.floor(since/plan.total), r=since-loop*plan.total;
     var lo=0, hi=plan.slots.length-1;
     while(lo<hi){ var mid=(lo+hi+1)>>1; if(plan.pre[mid]<=r) lo=mid; else hi=mid-1; }
     return this.seqSlot(ed,ch,plan,loop,lo);
   };
   Network.prototype.seqSlot=function(ed,ch,plan,loop,k){
-    var s=plan.slots[k], start=ed.from+loop*plan.total+plan.pre[k];
+    var s=plan.slots[k], start=seqEpoch(ed,ch)+loop*plan.total+plan.pre[k];
     var items=[], at=start;
     for(var i=0;i<s.ps.length;i++){ var its=progItems(ed,s.ps[i],at); items=items.concat(its); at=its[its.length-1].end; }
     var end=start+s.len;
@@ -674,7 +681,9 @@ var TVEngine=(function(){
       /* A new edition takes over at a broadcast-day boundary. Shuffle days end
          exactly there; a looping sequential run does not, so whatever it has
          on at that moment is cut short there. */
-      var nx=s&&this.nextEditionAfter(s.start);
+      var nx=s&&this.nextEditionAfter(s.start), nc=nx&&nx.byNum[num];
+      /* ...unless the next edition carries the same loop on from the same epoch */
+      if(nc&&nc.strategy==='sequential'&&nc.epoch!=null&&nc.epoch===seqEpoch(ed,ch)) return s;
       return (nx&&s.end>nx.from)?shallowCut(s,nx.from):s;
     }
     var n=this.dayIndexAt(t), ds=this.dayStart(n), de=this.dayStart(n+1), self=this, slots;

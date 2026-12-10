@@ -36,20 +36,49 @@ export const NETWORK = {
   algorithm: 2,                       // 2: a small channel may repeat within a day (v2)
 };
 
-// Guide filters, in the order the guide shows them.
+// Guide categories, in the order the guide shows them. A channel belongs to every
+// category that fits it (tools/tv/build-tv.mjs, "categories"): its type ("type"),
+// the band of the line-up it was configured in ("band", with the numbers of that
+// band), and what its programming is ("content"), measured from the catalogue
+// metadata of what it actually schedules. "decade" categories are offered as a
+// separate decade choice. One channel keeps one number and one schedule however
+// many categories it appears under. `adult` is shown only to a viewer who has
+// turned on adult channels (docs/TV.md, "Adult programming").
 export const CATEGORIES = [
-  { id: 'cinema',  label: 'Movies',             range: [100, 199] },
-  { id: 'tv',      label: 'Mixed Television',   range: [200, 299] },
-  { id: 'anim',    label: 'Animation',          range: [300, 399] },
-  { id: 'family',  label: 'Kids & Family',      range: [400, 499] },
-  { id: 'eras',    label: 'Nostalgia',          range: [500, 599] },
-  { id: 'doc',     label: 'Documentary',        range: [600, 699] },
-  { id: 'arts',    label: 'Music & Arts',       range: [700, 799] },
-  { id: 'special', label: 'Specialty',          range: [800, 899] },
-  { id: 'retro',   label: 'Retrospectives',     range: [900, 999] },
-  { id: 'series',  label: 'Television Series',  range: [1000, 8999] },
-  { id: 'mixes',   label: 'Catalogue Mixes',    range: [9000, 9999] },
+  { id: 'cinema',  label: 'Movies',             kind: 'band', range: [100, 199] },
+  { id: 'series',  label: 'Television Series',  kind: 'type', range: [1000, 8999] },
+  { id: 'anim',    label: 'Animation',          kind: 'band', range: [300, 399] },
+  { id: 'anime',   label: 'Anime',              kind: 'content' },
+  { id: 'family',  label: 'Kids & Family',      kind: 'band', range: [400, 499] },
+  { id: 'comedy',  label: 'Comedy',             kind: 'content' },
+  { id: 'drama',   label: 'Drama',              kind: 'content' },
+  { id: 'scifi',   label: 'Science Fiction',    kind: 'content' },
+  { id: 'fantasy', label: 'Fantasy',            kind: 'content' },
+  { id: 'horror',  label: 'Horror',             kind: 'content' },
+  { id: 'mystery', label: 'Mystery',            kind: 'content' },
+  { id: 'crime',   label: 'Crime',              kind: 'content' },
+  { id: 'action',  label: 'Action',             kind: 'content' },
+  { id: 'adventure', label: 'Adventure',        kind: 'content' },
+  { id: 'western', label: 'Westerns',           kind: 'content' },
+  { id: 'doc',     label: 'Documentary',        kind: 'band', range: [600, 699] },
+  { id: 'arts',    label: 'Music & Arts',       kind: 'band', range: [700, 799] },
+  { id: 'eras',    label: 'Nostalgia',          kind: 'band', range: [500, 599] },
+  { id: 'classic', label: 'Classic Cinema',     kind: 'content' },
+  { id: 'world',   label: 'International',      kind: 'content' },
+  { id: 'edu',     label: 'Educational',        kind: 'content' },
+  { id: 'tv',      label: 'Mixed Television',   kind: 'band', range: [200, 299] },
+  { id: 'retro',   label: 'Retrospectives',     kind: 'band', range: [900, 999] },
+  { id: 'special', label: 'Specialty',          kind: 'band', range: [800, 899] },
+  { id: 'mixes',   label: 'Catalogue Mixes',    kind: 'type', range: [9000, 9999] },
+  { id: 'adult',   label: 'Adult',              kind: 'content', adult: true },
+  ...[1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]
+    .map(d => ({ id: 'd' + d, label: d + 's', kind: 'decade' })),
 ];
+
+// The mature-cinema tiers of tools/tv/classify.py that the public Adult channel
+// may schedule. 'explicit' (pornography) and 'excluded' (anything suggesting
+// minors, non-consent or exploitation) never are.
+export const ADULT_TIERS = ['erotic', 'sexploitation', 'sexcomedy', 'rated', 'nudity', 'mature'];
 
 // Channel types. 'series' is kept for a channel devoted to one recurring
 // television series (or comparable episodic programme: a cartoon series, a
@@ -663,4 +692,10 @@ export const CHANNELS = [
     color: '#6ab04c', logo: { mark: '?!', shape: 'diamond' },
     rules: { match: 'strange|weird|bizarre|curious|curiosit|freak|oddit|magic|trick|illusion|mysterious|dream|nightmare|haunted|ghost' },
     strategy: 'shuffle', dayparts: false },
+  // ------------------------------------------------------------ 818 ADULT (opt-in: docs/TV.md, "Adult programming")
+  { num: 818, id: 'adult', name: 'Adult', short: 'Adult', cat: 'adult', type: 'specialty', adult: true,
+    desc: 'Mature cinema from the catalogue, around the clock: erotic dramas and thrillers, European sex comedies, sexploitation and adults-only films. Shown only to viewers who turn on adult channels (18+). No explicit pornography.',
+    color: '#5c1a2b', logo: { mark: '18+', shape: 'rect' },
+    rules: { mature: ADULT_TIERS, kinds: ['feature', 'mid'] },
+    strategy: 'shuffle', dayparts: true, min: { count: 5 } },
 ];

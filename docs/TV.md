@@ -19,6 +19,14 @@ mechanics, as On Demand, and nothing is downloaded or rehosted. Because that is 
 page, a version-4 edition is a **catalogue edition** (below): the guide loads each channel's programming as it
 needs it.
 
+**Version 5 classifies the line-up** (edition `e1hcjaky`, on the air from **Thursday 10 December 2026,
+6:00 AM ET**). A channel's type is no longer its content: each channel appears under every guide category that
+fits it (*Cowboy Bebop* is under Television Series, Animation, Anime, Science Fiction, Action and the 1990s) with
+one number, one id and one schedule, and the counts on the chips are counted from the line-up on the air.
+Version 5 also adds an opt-in **Adult** channel (818), hidden unless a viewer turns on adult channels: mature films
+now air only there, and explicit or excluded films on no public channel. See [Guide categories](#guide-categories) and
+[Adult programming](#adult-programming).
+
 Version 3 separated the layers completely: **discovery**, **channel generation**, **authorization**,
 **playback compatibility** and **scheduling** each answer one question
 ([AUTHORIZATION.md](AUTHORIZATION.md)). Every series with three or more episodes, and every genre,
@@ -44,6 +52,7 @@ sources.json ─►     episodes,      for every       class, pathway;  data/tv-
 | Series identity | `tools/tv/series-aliases.json` | Variant names of one series, people (never a series), non-series words, editorial holds — each with a reason |
 | Rights rule | `tools/tv/rights.py`, `tools/tv/rights-evidence.json` | One status and pathway per programme, from versioned evidence ([ELIGIBILITY.md](ELIGIBILITY.md)) |
 | Playability | `tools/tv/eligible.py` | Discovery → every technically playable programme, with files, fallbacks and measured runtimes (written gzipped: `data/tv-eligible.json.gz`); rights recorded as metadata; the catalogue and series audits |
+| Classification | `tools/tv/classify.py`, `tools/tv/mature-works.json` | Each catalogue item's guide categories (genre, animation, audience, era) and mature-content tier, from its On Demand genres, collections, subject tags and description (`data/tv-classes.json.gz`) |
 | Lineup | `tools/tv/channels.mjs` | Every configured channel, event, daypart, category and threshold |
 | Manifest build | `tools/tv/build-tv.mjs` | Generates series channels, pools every channel, applies thresholds, numbers channels (`registry.mjs`), writes the manifest, the catalogue edition's files (`tv/<edition>/`), the directory and audits (`reports.mjs`) |
 | Engine | `src/js/tv/engine.js` | Pure, deterministic schedule: `(manifest, channel, time) → programme + offset`. Runs in the page and in Node |
@@ -138,8 +147,16 @@ broadcast-day boundary — tomorrow at 6:00 AM ET by default. The previous editi
 in the manifest until then.
 
 - A day already on the air never changes, so nobody's evening is reshuffled by a deploy.
-- A sequential programme still running when an edition takes over is cut at the boundary.
-  This is the only place the network ever cuts a programme, and it is logged in the audit.
+- A sequential channel that the new edition leaves exactly as it was — the same programmes in the
+  same order, with the same running times and records, under the same scheduling rules — **carries
+  on** across the change: the build gives it an `epoch`, the moment its loop began, and the engine
+  counts the loop from there and cuts nothing (`seqEpoch`). Runs are compared by what they play
+  (records, running times, part lengths, in order), not by programme ids, which shift between
+  editions. Version 5 carries on 9,127 of its 9,131 sequential channels this way; the other four
+  (302, 511, 806 and 3301) lose mature films and start their runs again at the change.
+- A sequential programme still running when an edition that *does* change its channel takes over is
+  cut at the boundary. This is the only place the network ever cuts a programme, and it is logged in
+  the audit.
 - `node tools/tv/build-tv.mjs --activate=YYYY-MM-DD` chooses a later start date, and
   `--activate=YYYY-MM-DDTHH:MM` (Eastern, on the 5-minute grid) a time of day, which is how
   version 2 took over mid-day without changing anything already broadcast.
@@ -172,6 +189,113 @@ in the manifest until then.
 - Only the current channel streams. TV and On Demand have separate video elements; leaving
   a mode stops its audio, and entering TV closes any On Demand film.
 
+## Guide categories
+
+A channel's **type** (a series channel, a mix, a configured channel) is not its **content**. The guide lists
+each channel under every category that fits it, and the chips filter by any one of them. A channel has one
+number, one id and one schedule whatever it is listed under; categories never create copies.
+
+| Kind | Categories | How a channel gets it |
+|---|---|---|
+| type | Television Series, Catalogue Mixes | what the channel is |
+| band | Movies, Animation, Kids & Family, Nostalgia, Documentary, Music & Arts, Mixed Television, Retrospectives, Specialty | a configured channel keeps the category of its number band (301 is Animation) |
+| content | Animation, Anime, Kids & Family, Comedy, Drama, Science Fiction, Fantasy, Horror, Mystery, Crime, Action, Adventure, Westerns, Documentary, Music & Arts, Nostalgia, Classic Cinema, International, Educational, Movies, Mixed Television, Adult | what the channel's programmes are (below) |
+| decade | 1890s … 2020s | at least a third of its dated programmes (a decade mix: its decade); chosen in the decade menu beside the chips |
+
+**What a programme is.** `tools/tv/classify.py` scores every catalogue item for each content category from
+0 to 1, from evidence in order of strength: its On Demand genres (*Animation*, *Saturday Morning*, *Anime*), its
+Archive collections (anime packs, *Saturday Morning Cartoons*, children's television), the lead sentence of its
+description when that sentence says what the work is ("an American animated comedy television series"), its
+subject tags, and animation studios (Hanna-Barbera, Filmation, Cosgrove Hall). An uploader's list of twenty or
+more tags counts for less unless several agree. The build adds what discovery knows about a series (its kind:
+animated, anime, documentary; a children's audience).
+
+**What a channel is.** A content category applies when the channel's programmes score at least 0.5 on average:
+for a series, over its programmes and over its distinct uploads (whichever is higher, since uploads vary in how
+well they are described); for any other channel, weighted by running time, so that a film channel's short
+cartoons between features do not make it an animation channel. Three rules complete it:
+
+- *Animation is a property of a whole series:* a series is animated (or anime) when at least two of its uploads,
+  and a fifth of them, say so firmly. Rugrats is animated whether or not each uploader said so.
+- *Versions of one show share their genre, not their format:* "The Twilight Zone (1959)" and "(1985)" pass
+  content genres to each other when two or more uploads and 30% of the franchise carry them. Animation passes
+  only to a version not itself recorded as live-action, from a namesake recorded as animated.
+- *Animation is not a synonym for children's programming:* Kids & Family needs a children's or family audience and
+  nothing adult-oriented (adult animation, a mature film). *Ren & Stimpy Adult Party* is Animation, not Kids &
+  Family. Classic Cinema is films (mostly before 1960), never a television series.
+
+**Published outside the edition.** The categories are a top-level `classes` record in the manifest, two bit masks
+per channel number (`cats`, `decades`), so re-classifying never forces a new edition or touches a schedule.
+The page reads them in `catsOf()`. Every count — on a chip, in the decade menu — is counted from the channels on
+the air in the active edition, each once, within the chosen decade (or the chosen category, for the decade menu),
+and equals the rows the chip shows. Categories with no channels are not shown. Search works inside the chosen
+category and decade, and matches category names too ("anime comedy").
+
+## Adult programming
+
+**Classification.** `classify.py` gives a catalogue item a mature tier only from several signals together, each
+with a strength in points, mature at 2:
+
+| Signal | Points |
+|---|---|
+| a genre classification as a subject tag: *erotic thriller/drama/film*, *softcore*, *sexploitation*, *nudie cutie*, *Italian sex comedy*, *commedia sexy*, *X-rated*; a bare *sex comedy* for a film before 1995 | 2 |
+| the same phrase in the description's lead sentence ("a 1974 French erotic film") | 2 (1 elsewhere in the description) |
+| a bare *erotic* tag; a bare *sex comedy* for a later film (mostly mainstream R-rated comedies) | 1.5 |
+| a rating: NC-17, *adults only*, Hong Kong's Category III, an X certificate in the description (each also given for violence) | 1, at most one |
+| suggestive words: *nudity*, *sexy*, *adult*, *18+* | 0.5 each, at most 1 together |
+| On Demand genre *Exploitation* | 0.5 |
+| a documented work in `tools/tv/mature-works.json` (*Emmanuelle* and its sequels, *Story of O*, *Bilitis*, *Caligula*) | 2; a filmmaker or performer known for such films (Sylvia Kristel, Just Jaeckin, Russ Meyer, Tinto Brass) 1; a documented mis-tag −2 |
+
+So no single ambiguous word, no R rating, no incidental nudity and no unrated film is adult by itself. Tiers:
+*erotic*, *sexploitation*, *sexcomedy*, *rated* (a documented X or NC-17 film with a sexual signal), and three
+that never air on the Adult channel: *explicit* (pornography: unmistakable subject tags such as *pornography*,
+*stag film*; or a documented pornographic work), *documentary* (a film *about* adult film), and *excluded*.
+*Excluded* is deliberately broad: anything whose title, tags or description mention minors (teen, schoolgirl,
+high school, child), non-consent, coercion or trafficking, Nazi exploitation, family relations, or that is drawn
+or animated (hentai, manga, cartoons: ages cannot be judged), is left off — even when the word turns out to be
+innocent. The build applies the same exclusions to each programme's own title, since an episode of a set is often
+named only in its file.
+
+*Emmanuelle* (1974) is the reference case: On Demand files it under *Vault* with no genre and its upload has no
+mature tags, so it is found by the documented work (2) and its star (1): tier *erotic*, on the Adult channel.
+
+**The Adult channel (818).** A specialty channel on the ordinary engine — a deterministic shuffle with dayparts,
+like any other, so every viewer who has it on sees the same programme at the same moment. Its pool is every
+feature and mid-length programme in the public tiers (*erotic*, *sexploitation*, *sexcomedy*, *rated*); in edition
+`e1hcjaky` that is 237 programmes, 279 hours: 194 different programmes air in a fortnight, 25.8% of them again
+within seven days, never twice within 3.4 days (`docs/CHANNEL-AUDIT.md`). Its logo is a dark burgundy *18+* card.
+It schedules no explicit pornography.
+
+**Mature films air only on the Adult channel.** Version 4 scheduled them wherever their genre and decade put
+them — X-rated fairy-tale parodies and sex comedies on the Kids & Family channels 401 and 402, stag films and
+pornographic features on The Silver Screen (101), the channel a first visit opens. Version 5 takes every programme
+with a public adult tier off every other channel, series channel and mix, so that nothing adult plays on a
+channel shown by default; programmes in the *explicit* (17 items) and *excluded* (64) tiers air on no public channel
+at all. A *documentary* about adult film stays on the general channels, never on Kids & Family. Six series made of
+adult films (*Hot Springs Hotel*, *The Erotic Traveler*, *Playboy Erotic Fantasies*, *Thrills*, the Herschell Gordon
+Lewis filmography and one erotic-horror upload) are no longer channels of their own: the channel directory lists
+them as *adult films* (only to viewers who show adult channels), and their films air on 818. The On Demand catalogue
+is unchanged.
+
+**The viewer's choice.** "Show adult channels (18+)" beside the decade menu is off by default. Turning it on asks
+first, in a dialog that says it is a viewing preference stored in this browser and not age verification. Off:
+
+- channel 818 is in no list, chip, count or search, and channel up/down skips it;
+- Surprise never picks it (on or off);
+- `#/tv/channel/818`, typing 818 or a favourite tunes nothing, says adult channels are off and how to turn them on,
+  and stays on (or goes to) 101;
+- a bare visit never resumes on 818, even if it was the last channel;
+- nothing of the channel is drawn, so no thumbnail or title appears, and the channel directory leaves out the
+  series whose films air on it.
+
+On, the Adult chip appears with its one channel. Turning it off while watching 818 leaves it at once. The choice
+is stored as `adult` in `localStorage["pictureshow.tv.v1"]`.
+
+**At home** ([HOME.md](HOME.md)) the same preference governs the home Adult channel (818), built from the
+viewer's own library: files in a folder named *Adult*, *18+*, *XXX* or *Erotica*, beside a `.adult` marker, or whose
+`.nfo` gives an adult genre or an X/NC-17/XXX rating. Mature files air only there, never on the library's other
+channels; `scan.mjs --no-adult` leaves them out of the library altogether.
+
 ## Routes, keys and preferences
 
 - `#/tv` opens the last channel watched, or 101. `#/tv/channel/N` tunes N directly (one to
@@ -186,8 +310,8 @@ in the manifest until then.
   programme or opens a later one's details.
 - **Guide search** (the box above the grid) matches channel names, numbers, categories,
   descriptions and what is on now; a bare number matches channel numbers and old numbers.
-  Enter tunes a single match, Escape clears. Category chips filter as before; surfing
-  follows the chips, never the search.
+  Enter tunes a single match, Escape clears. It searches within the chosen category chip and
+  decade; surfing follows the chips, never the search.
 - **Channel directory**: every candidate channel — the 9,194 series of three or more
   episodes and every genre, decade and media-type mix — on the air or not, with A–Z,
   search, filters (on the air, not broadcasting, favourites). A row on the air tunes and
@@ -199,7 +323,8 @@ in the manifest until then.
   (`tools/tv/availability.json`), otherwise a JustWatch search of licensed services. It
   loads `tv-directory.json` only when opened, and draws only the rows in view.
 - Preferences live in `localStorage["pictureshow.tv.v1"]`: last and previous channel,
-  favourites, mode, guide view, text size, volume, mute and filter. The record is
+  favourites, mode, guide view, text size, volume, mute, category filter, decade and whether adult
+  channels are shown (`adult`, off by default). The record is
   versioned and sanitised on read, so malformed data falls back to defaults. No TV
   positions are stored, because a broadcast has no resume point, and nothing is tracked.
 
@@ -304,6 +429,8 @@ first titles.
 3. `python3 tools/tv/eligible.py` (about 75 s and 1.5 GB) validates the evidence manifest,
    discovers every programme and series, and writes `data/tv-eligible.json`,
    `data/tv-audit.json`, `docs/series-audit.tsv` and the catalogue audit.
+   Then `python3 tools/tv/classify.py` (about 20 s) writes each item's guide categories and mature
+   tier to `data/tv-classes.json.gz`.
 4. `node tools/tv/build-tv.mjs` → a new edition, active from the next broadcast day, a
    refreshed registry and directory, and the channel and series audits. New series with
    enough eligible episodes get channels automatically.
@@ -347,11 +474,12 @@ rehosted or proxied.
 |---|---|---|
 | `node --test tests/tv/layers.test.mjs` | built data | a candidate for every series of 3+ episodes and every genre/decade/media type; authorization is metadata and holds nothing back; every series with 3+ playable episodes and every mix with 3+ programmes is on the air; Pete & Pete's 39 episodes play in order; sampled records are playable catalogue programmes |
 | `node --test tests/tv/catalogue.test.mjs` | unit, **synthetic** | catalogue editions: the codec; a series schedules from its inline range; a shuffle channel waits for its pools, then matches the inline engine exactly; records fill titles in any order; an inline edition hands over to a catalogue edition seamlessly |
+| `node --test tests/tv/categories.test.mjs` | built data | every channel has its categories; the animated series of the spec (Dungeons & Dragons … Popeye, Rugrats) are under Animation; anime ⊂ Animation; Cowboy Bebop's and Dungeons & Dragons' memberships; adult animation is not Kids & Family; Classic Cinema is films; numbers and schedules carry across the edition change; counts are channels, once each; the Adult channel (one, 818, shuffle, mature tiers only, Emmanuelle in its pool, nothing explicit or excluded); Kids & Family pools hold no mature film |
 | `node --test tests/tv/home.test.mjs` | unit, **synthetic library** | Home television: file-name parsing, container probes, scanning, the home build, and a server that refuses paths outside the library |
 | `node --test tests/tv/*.test.mjs` | unit (injected clock) | DST and broadcast-day maths, continuity across DST, month, year and leap day; determinism; live offset; sequential loop; far-future performance; watershed; events; repeat control; edition switch; rights and evidence on every scheduled programme; registry ranges; per-edition day coverage |
 | `node --test tests/tv/scale.test.mjs` | unit, **synthetic** | 100, 500, 1,000 and 5,000 channels: distinct numbers, a programme on every channel, per-channel cost, guide-window cost, determinism; and that no synthetic channel is in the committed manifest |
-| `python3 -m unittest discover -s tests/tv -p 'test_*.py'` | unit, **synthetic fixtures** | Discovery and eligibility: series names and aliases, episode numbering, title cleaning, duplicates across uploads (a Pete & Pete-shaped fixture), serials, reboots, people and dumps, completeness wording, evidence validation, grant scope and `exclude`, licence fields never counting as permission |
-| `node tools/tvtest.mjs` | browser, **fixture media** | The ten playback scenarios, an authorized embed through the adapter (a stand-in for the YouTube API), plus the interface: filters, search, the channel directory (series and mixes, Pete & Pete's availability), four-digit numbers, aliases and v1 preference migration, lazy lists (115 checks). Every programme points at `tests/fixtures/broadcast-3h.mp4` on a local server |
+| `python3 -m unittest discover -s tests/tv -p 'test_*.py'` | unit, **synthetic fixtures** | Classification (genres, collections, lead sentences, tag spam, adult animation; mature tiers: one genre classification is enough, ambiguous words never alone, ratings need a sexual signal, minors/non-consent/drawn work excluded, documentaries, documented works and mis-tags). Discovery and eligibility: series names and aliases, episode numbering, title cleaning, duplicates across uploads (a Pete & Pete-shaped fixture), serials, reboots, people and dumps, completeness wording, evidence validation, grant scope and `exclude`, licence fields never counting as permission |
+| `node tools/tvtest.mjs` | browser, **fixture media** | The ten playback scenarios, an authorized embed through the adapter (a stand-in for the YouTube API), plus the interface: filters, search, the channel directory (series and mixes, Pete & Pete's availability), four-digit numbers, aliases and v1 preference migration, lazy lists; category chips whose counts equal their rows, Animation's series, Cowboy Bebop in several categories, search within a category, decades, quick category switching; adult channels hidden by default, tuning 818 refused with a note, Surprise never adult, the opt-in dialog, the Adult chip, leaving 818 when turned off (133 checks). Every programme points at `tests/fixtures/broadcast-3h.mp4` on a local server |
 | `node tools/tvscale.mjs` | browser, **synthetic line-ups** | The guide with 100–5,000 channels: rows drawn, scroll to the last channel, search time, list batch, DOM size, heap |
 | `node tools/tvmedia.mjs` | browser, **real Archive** | A sample of real scheduled programmes (features, shorts, series episodes, parts, serial chapters, alternate encodings): range probes, playback at the live offset, real encoding fallback. Writes `docs/MEDIA-SAMPLE.md` |
 | `node tools/tvshots.mjs DIR` | screenshots | TV, guide and info at five sizes |
@@ -376,6 +504,20 @@ line-up. Search and the Now & Next list need what is on each channel now; the pa
 computes that during idle time after the guide opens.
 
 ## Known limitations
+
+- **Categories are only as good as the catalogue's description of a programme.** A series whose uploads say
+  nothing about what they are is in Television Series and its decade only (*Get Smart*'s uploads are dated by
+  their upload year). Where an uploader's own series record is wrong — *The Addams Family* uploads mix the 1964
+  show with the cartoons and are recorded as animated — the channel inherits it.
+- **Adult classification is conservative at the edges.** An uploader's tag can still mislead it (a horror film
+  tagged *sexploitation*), and a few mainstream erotic thrillers (*Basic Instinct*, *Single White Female*) are on
+  the Adult channel because the genre says so. Known mis-tags are corrected in `mature-works.json`. The
+  exclusions are broad on purpose, so some legitimate adult films are left off.
+- **Adult visibility is a preference, not a gate.** It is stored in the browser and anyone using that browser can
+  change it; the site does no age verification.
+- **Interludes are shared.** The network's filler shorts (pre-1912 family films) can appear on any shuffle channel,
+  the Adult channel included; a few undated programmes (parts of an anime series) have slipped into that filler
+  since version 4.
 
 - **The guide loads as it goes.** A shuffle channel's pools load the first time it is tuned or scrolled into
   view (a few kilobytes for most; a few megabytes for the largest mixes, such as *All Episodes*), and titles

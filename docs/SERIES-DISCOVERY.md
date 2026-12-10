@@ -42,7 +42,7 @@ the item title, and from "Series: Episode" titles that recur across separate upl
 | Duplicate episode copies set aside | 72,220 |
 | Series with at least one playable episode | 13,503 |
 | Series with three or more playable episodes | 9,115 |
-| **Dedicated series channels on the air** | **9115** |
+| **Dedicated series channels on the air** | **9108** |
 
 The candidate count includes single-episode uploads that discovery could not tie to a longer run, such as a lone game-show
 episode titled with its date and guests. The figure that matters for television is series with three or more unique episodes.
@@ -2266,7 +2266,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 3298 | Dr Stone S 01,02 | cartoon series | 20 | 8.0 | 0.3 d | gaps in numbering | S1 E1 S1 E1 · S1 E2 S1 E2 · S1 E3 S1 E3 |
 | 3299 | Dr Who-wirrn-saga & Sontaran Experiment | film series | 3 | 2.3 | 0.1 d | unknown | S12 E3 The Sontaran Experiment · Dr-Who-Wirrn-Dawn · Dr-Who |
 | 3300 | Dr Zitbags Transylvania Pet Shop | television series | 95 | 36.4 | 1.5 d | unknown | Episode 1 Welcome to the Transylvania · Episode 2 Every Dog Has Its Show · Episode 3 Bungle in the Jungle |
-| 3301 | Dr. E. Michael Jones Archive | television series | 41 | 31.9 | 1.3 d | unknown | A Chat With Dr. E. Michael Jones · Acceptance or Rejection of Christ · AIPAC in Decline |
+| 3301 | Dr. E. Michael Jones Archive | television series | 33 | 25.3 | 1.1 d | unknown | Dr. E. Michael Jones on Mayor Pete Buttigieg- Philosopher King · Dr. E. Michael Jones on Mayor Pete's Candidacy · Dr. E. Michael Jones on Medjugorje |
 | 3302 | Dr. Insanity Archive | film series | 23 | 8.1 | 0.3 d | unknown | A Cop Realizes He's Going To Jail For Life · A Dad Realizes His Son Is Actually The Killer · A Detective Realizes The Nurse Is Actually The Killer |
 | 3304 | Dr. Slump Arale-chan | cartoon series | 227 | 88.5 | 3.7 d | unknown | Episode 1 Episode 1 · Episode 2 Episode 2 · Episode 3 Episode 3 |
 | 3305 | Dr. Terrible's House of Horrible 2001 | television series | 6 | 2.9 | 0.1 d | unknown | Episode 1 Lesbian Vampire Lovers of Lust · Episode 2 Frenzy of Tongs · Episode 3 Curse of the Blood of the Lizard of Doom |
@@ -2638,7 +2638,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 3693 | Filmography: Cecil B. DeMille | film series | 10 | 9.7 | 0.4 d | unknown | 1. The Squaw Man · 2. The Call of the North · 3. The Virginian |
 | 3695 | Filmography: D. W. Griffith | film series | 4 | 4.1 | 0.2 d | unknown | 1. Judith of Bethulia · 2. Home, Sweet Home · 2. The Girl Who Stayed at Home |
 | 3697 | Filmography: Erle C. Kenton | television series | 33 | 33.0 | 1.4 d | unknown | 2. Island of Lost Souls · 3. Island of Lost Souls · Stranger in Town |
-| 3702 | Filmography: Herschell Gordon Lewis | television series | 13 | 15.0 | 0.6 d | unknown | 2. Daughter of the Sun · 1. Boin-n-g · 2. Blood Feast |
 | 3703 | Filmography: Ken Hughes | television series | 3 | 3.4 | 0.1 d | unknown | Wide Boy · The House Across the Lake · 2. Little Red Monkey |
 | 3704 | Filmography: Ken Russell | television series | 21 | 17.4 | 0.7 d | unknown | Peepshow · Amelia and the Angel · A House in Bayswater |
 | 3705 | Filmography: Lars von Trier | television series | 4 | 2.4 | 0.1 d | unknown | Orchidegartneren · Menthe - The Benefactor ) · Befrielsesbilleder |
@@ -3455,7 +3454,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 4565 | Hot Potato | television series | 84 | 34.2 | 1.4 d | gaps in numbering | S1 E1 S1 E1 · S1 E2 S1 E2 · S1 E3 S1 E3 |
 | 4566 | Hot Potato Premiere Week | television series | 5 | 2.4 | 0.1 d | unknown | Episode 1 Episode 1 · Episode 2 Episode 2 · Episode 3 Episode 3 |
 | 4567 | Hot Properties | chapter serial | 14 | 4.9 | 0.2 d | unknown | Episode 1 Sofia Vergara - Hot Properties Epizode 1 · Episode 2 Sofia Vergara - Hot Properties Epizode 2 i think · Episode 3 Sofia Vergara - Hot Properties Epizode 3 |
-| 4568 | Hot Springs Hotel | television series | 15 | 6.0 | 0.3 d | no gaps observed | S1 E1 Money Trouble · S1 E2 Cheerleaders · S1 E3 Travels With Travis |
 | 4569 | Hot Ticket | television series | 3 | 1.0 | 0.0 d | unknown | Bulletproof Monk - 200x · Oscar Picks · Summer Movies |
 | 4570 | Hot Wheels Acceleracers | television series | 48 | 9.4 | 0.4 d | unknown | Episode 2 Episode 2 · Acceleracers Speed of Silence · Acceleracers Speed of Silence2 |
 | 4571 | Hot Wheels Battle Force 5 | television series | 52 | 19.6 | 0.8 d | no gaps observed | S1 E1 Starting Line · S1 E2 Gearing Up · S1 E3 Common Cold War |
@@ -5182,7 +5180,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 6418 | Night Mind Halloween Specials | film series | 32 | 18.5 | 0.8 d | unknown | 10,000: Thank You · American Horror Stories: History & Lineage of Dark Fiction · Candy Bowl - 2015: Forest Frights and Twisted Toys |
 | 6419 | Night of the Bloody Apes + Feast of Flesh | television series | 13 | 2.2 | 0.1 d | unknown | Episode 4 Episode 4 · Episode 8 Episode 8 · T01 |
 | 6420 | Night Visions | television series | 13 | 9.5 | 0.4 d | no gaps observed | S1 E1 The Passenger List The Bokor · S1 E2 Dead Air Renovation · S1 E3 A View Through The Window Quiet Please |
-| 6421 | Nightcap | television series | 14 | 6.2 | 0.3 d | unknown | Episode 1 Illicit Affairs · Episode 2 Vivid Imagination · Episode 3 Sense Of Touch |
 | 6422 | NightLight | film series | 20 | 20.5 | 0.9 d | unknown | NightLight01 · NightLight02 · NightLight03 |
 | 6423 | Nightline | television series | 6 | 0.4 | 0.0 d | unknown | Episode 6 Episode 6 · Episode 8 Episode 8 · Episode 10 Episode 10 |
 | 6424 | Nightmare | television series | 7 | 5.9 | 0.2 d | unknown | Host and Rodney, 1950s Collection 03 · Host and Rodney, 1950s Collection 01 rework · Host and Rodney, 1950s Collection 02 rework |
@@ -5659,7 +5656,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 6920 | Play TV 96 | film series | 36 | 3.4 | 0.1 d | unknown | Play TV 96 (UK) · Play TV 96 (UK)3 · Play TV 96 (UK)4 |
 | 6921 | Playbox | film series | 18 | 13.7 | 0.6 d | unknown | Episode 2 Episode 2 · 480p - Playbox - Video and Book (TB1003) · Busy Bee and Other Stories |
 | 6922 | Playboy After Dark | film series | 52 | 41.4 | 1.7 d | no gaps observed | S1 E1 Johnny Mathis, Mort Sahl, Chambers Brothers, Bill Russell - 1968-07-23 · S1 E2 Roman Polanski, Sharon Tate, Della Reese, Don Adams - 1968-07-24 · S1 E3 Bill Cosby, Bill Medley, Iron Butterfly - 1968-08-08 |
-| 6923 | Playboy Erotic Fantasies | television series | 3 | 2.7 | 0.1 d | unknown | Playboy.Erotic.Fantasies.1992 1080p · II · Iii |
 | 6924 | Playdays | television series | 3 | 3.1 | 0.1 d | unknown | Lizzie Singalong · Lizzie and Friends · Episode 2 On 1 - Days On The Move/Days By The Sea |
 | 6925 | Playhouse 90 | film series | 11 | 14.2 | 0.6 d | unknown | Eloise · Judgement At Nuremberg · Killers Of Mussolini |
 | 6926 | Playhouse Disney The Wiggles Recordings | television series | 12 | 3.3 | 0.1 d | unknown | Episode 1 Episode 1 · Episode 2 Episode 2 · Episode 3 Episode 3 |
@@ -7451,7 +7447,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 8846 | The End of the. F***ing World | television series | 16 | 5.7 | 0.2 d | no gaps observed | S1 E1 S1 E1 · S1 E2 S1 E2 · S1 E3 S1 E3 |
 | 8847 | The Entirety of Evangelion | television series | 26 | 10.4 | 0.4 d | no gaps observed | S1 E1 Angel Attack · S1 E2 Unfamiliar Ceiling - The Beast · S1 E3 A Transfer - The Phone That Doesn't Ring |
 | 8848 | The Epstein Files | television series | 8 | 2.7 | 0.1 d | unknown | Desi Lydic - Epstein's Suicide Note 05-07 · The Trump-Epstein Saga (Part 1) · The Trump-Epstein Saga (Part 2) |
-| 8850 | The Erotic Traveler | television series | 13 | 7.3 | 0.3 d | no gaps observed | S1 E1 Molded Image · S1 E2 Lost In Ecstasy · S1 E3 A Man And Two Women |
 | 8852 | The Essential Donald Trump | film series | 6 | 2.9 | 0.1 d | unknown | The Essential Donald Trump · The Essential Donald Trump2 · The Essential Donald Trump4 |
 | 8853 | The Essential Tai Chi | television series | 4 | 0.1 | 0.0 d | unknown | New13 · New14 · New23 |
 | 8854 | The Eternal Love SS 03 THAIEP 07 | film series | 9 | 5.8 | 0.2 d | unknown | QingLuo2021EP07 · TheEternalLoveSS03THAIEP01 · TheEternalLoveSS03THAIEP02 |
@@ -8315,7 +8310,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 10770 | Thriller (1973) | television series | 43 | 47.0 | 2.0 d | no gaps observed | S1 E1 Lady Killer · S1 E2 Possession · S1 E3 Someone At The Top Of The Stairs |
 | 10771 | Thriller ~ Boris Karloff Presents | film series | 67 | 55.9 | 2.3 d | no gaps observed | S1 E1 The Twisted Image · S1 E2 Child's Play · S1 E3 Worse Than Murder |
 | 10772 | Thriller 1973 | television series | 41 | 49.1 | 2.0 d | unknown | yt1s.com - Thriller 01 Lady Killer Thriller · yt1s.com - Thriller 02 Possession · yt1s.com - Thriller 03 Someone At The Top Of The Stairs |
-| 10773 | Thrills | television series | 13 | 5.8 | 0.2 d | unknown | Episode 1 Beauty and the Beach · Episode 2 A Most Dangerous Desire · Episode 3 Sex & Sweat |
 | 10774 | Thumbs | television series | 6 | 2.9 | 0.1 d | unknown | Episode 1 Thumb Wars · Episode 2 The Godthumb · Episode 3 Bat Thumb |
 | 10775 | Thunderbirds | television series | 32 | 26.0 | 1.1 d | no gaps observed | S1 E1 Trapped in the Sky · S1 E2 Pit of Peril · S1 E3 The Perils of Penelope |
 | 10776 | Thunderbirds 1965-1966 | television series | 18 | 14.6 | 0.6 d | unknown | Episode 1 Trapped in the Sky Full Episode · Episode 2 Pit of Peril Full Episode · Episode 3 The Perils of Penelope Full Episode |
@@ -9045,7 +9039,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 11549 | Wonderfalls | television series | 14 | 10.2 | 0.4 d | unknown | S1 E0 Unaired Pilot · Episode 101 commentary track · Episode 102 Episode 102 |
 | 11550 | Wonderland | television series | 8 | 6.2 | 0.3 d | no gaps observed | S1 E1 S1 E1 · S1 E2 S1 E2 · S1 E3 S1 E3 |
 | 11551 | WonderWoman | television series | 60 | 49.1 | 2.0 d | no gaps observed | S1 E1 Wonder Woman Meets Baroness Von Gunther · S1 E2 Fausta, The Nazi Wonder Woman · S1 E3 Beauty On Parade |
-| 11553 | Wood Cock Spock Rocks, The Litter Box Of Destiny Overflows, Black Doors Science Fiction Cosmic Body-Horror: By: Daniel Fx Staal, Contains Nudity and Extreme Gore | cartoon series | 3 | 1.3 | 0.1 d | unknown | Shunt Manual R-Rated Broadcast transmission · Sickoman · Splatter Punk Nightmare-Masterpiece-Wood Cock Spock Rocks-Woodstock Horror Parody Black Doors of The Necrodrome Versus P |
 | 11554 | Woodsmith Shop Top 200 Tips & Techniques | television series | 9 | 3.6 | 0.2 d | unknown | Woodsmith Shop Top 200 Tips & Techniques · Woodsmith Shop Top 200 Tips & Techniques1 · Woodsmith Shop Top 200 Tips & Techniques2 |
 | 11555 | Woodstock '94 | television series | 4 | 2.1 | 0.1 d | unknown | Vts 01 1 · Vts 01 2 · Vts 01 3 |
 | 11557 | Woody WoodPecker HD WS | television series | 30 | 3.1 | 0.1 d | unknown | Woody 101 - Invasion Of The Birdy Snatchers · Woody 102 - I’m With Cupid, Stupid · Woody 103 - a The Pen Is Flightier Than The Sword |
@@ -10731,7 +10724,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 - **Gunslinger**: only 1 playable programme (0.8 h); a dedicated series needs three unique playable episodes.
 - **Gunsmith Cats**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
 - **Gurren Lagann E 7-8**: only 2 playable programmes (0.8 h); a dedicated series needs three unique playable episodes.
-- **Gwar (1992)**: only 2 playable programmes (2.1 h); a dedicated series needs three unique playable episodes.
+- **Gwar (1992)**: only 1 playable programme (1.1 h); a dedicated series needs three unique playable episodes.
 - **Gwar (2013)**: only 1 playable programme (1.5 h); a dedicated series needs three unique playable episodes.
 - **Gypsy**: only 2 playable programmes (0.8 h); a dedicated series needs three unique playable episodes.
 - **Hagar the Horrible**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
@@ -11757,6 +11750,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 - **Night of the Living Dead (1990)**: only 1 playable programme (1.5 h); a dedicated series needs three unique playable episodes.
 - **Night Ride to Butte**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
 - **Night Stand**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
+- **Nightcap**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
 - **Ninku**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
 - **No Matter What Shape By The T Bones Jan 15 1966 American Bandstand**: only 2 playable programmes (0.2 h); a dedicated series needs three unique playable episodes.
 - **No Place Like Home**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
@@ -11980,7 +11974,6 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 - **Red Dust**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
 - **Red Dwarf US Pilot**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
 - **Red Nightmare**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
-- **Red Shoe Diaries**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
 - **Redigo**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
 - **Redstoner**: only 2 playable programmes (1.8 h); a dedicated series needs three unique playable episodes.
 - **Regular**: only 1 playable programme (1.1 h); a dedicated series needs three unique playable episodes.
@@ -13936,7 +13929,6 @@ On the air like every other series; discovery's doubts about the name, kept for 
 - **3693 Filmography: Cecil B. DeMille**: a collection of separate films, not a series.
 - **3695 Filmography: D. W. Griffith**: a collection of separate films, not a series.
 - **3697 Filmography: Erle C. Kenton**: a collection of separate films, not a series.
-- **3702 Filmography: Herschell Gordon Lewis**: a collection of separate films, not a series.
 - **3703 Filmography: Ken Hughes**: a collection of separate films, not a series.
 - **3704 Filmography: Ken Russell**: a collection of separate films, not a series.
 - **3705 Filmography: Lars von Trier**: a collection of separate films, not a series.

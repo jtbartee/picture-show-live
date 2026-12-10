@@ -140,8 +140,10 @@ test('sequential channels loop their run exactly', () => {
     assert.equal(b.start - a.start, plan.total);
     // the first pass airs every programme once, in order
     // (slot by slot: a long run is more slots than slotsBetween walks for the guide)
+    // (a run carried on from an earlier edition counts its loops from that edition's start)
+    const e0 = c.epoch != null ? c.epoch : ed.from, L = e0 + Math.ceil((ed.from - e0) / plan.total) * plan.total;
     const first = [];
-    for (let s = net.slotAt(c.num, ed.from); s && s.start < ed.from + plan.total; s = net.slotAt(c.num, s.end)) first.push(...s.progs);
+    for (let s = net.slotAt(c.num, L); s && s.start < L + plan.total; s = net.slotAt(c.num, s.end)) first.push(...s.progs);
     assert.deepEqual(first, c.seq, `${c.num} order`);
   }
 });
@@ -215,6 +217,7 @@ test('a new edition takes over at its broadcast-day boundary without disturbing 
   const e2 = JSON.parse(JSON.stringify(e1));
   e2.id = 'test-next'; e2.version = '2.1'; e2.from = from;
   e2.channels = e2.channels.filter(c => c.num !== 213);                 // one channel retired
+  for (const c of e2.channels) delete c.epoch;                           // and every run starts over
   m2.editions = [e1, e2];
   const n2 = create(m2);
   for (const num of nums) {
@@ -233,4 +236,26 @@ test('a new edition takes over at its broadcast-day boundary without disturbing 
     const cut = n2.slotAt(num, from - 1);
     assert.ok(cut.end <= from, `${num}: the old edition's last slot ends at the switch`);
   }
+});
+
+test('a sequential channel the new edition leaves as it was carries on across the change, uncut', () => {
+  const m2 = manifest();
+  const e1 = m2.editions[m2.editions.length - 1];
+  const from = net.dayStart(net.dayIndexAt(iso('2027-04-01T17:00:00Z')));
+  const e2 = JSON.parse(JSON.stringify(e1));
+  e2.id = 'test-same'; e2.from = from;
+  // what the build does when a run is unchanged: the loop is counted from where it began
+  for (const c of e2.channels) if (c.strategy === 'sequential') c.epoch = c.epoch != null ? c.epoch : e1.from;
+  m2.editions = [e1, e2];
+  const n2 = create(m2);
+  let checked = 0;
+  for (const c of e2.channels.filter(c => c.strategy === 'sequential' && numSet.has(c.num))) {
+    const a = net.slotsBetween(c.num, from - 6 * HOUR, from + 6 * HOUR).map(s => [s.start, s.end, s.progs.join()]);
+    const b = n2.slotsBetween(c.num, from - 6 * HOUR, from + 6 * HOUR).map(s => [s.start, s.end, s.progs.join()]);
+    assert.deepEqual(b, a, c.num + ': the same programmes at the same times on either side of the change');
+    const at = n2.slotAt(c.num, from - 1);
+    if (at.start < from && at.end > from) assert.ok(!at.cut, c.num + ': nothing is cut at the change');
+    checked++;
+  }
+  assert.ok(checked > 0);
 });

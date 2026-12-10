@@ -54,7 +54,8 @@ test('every series candidate with three playable episodes is on the air, and so 
   const tooFew = r => r[3] === 'held' && /^only [012] playable programmes?\b/.test(DIR.reasons[r[6]]);
   for (const r of DIR.series) {
     const sched = r[12];
-    if (sched >= 3) assert.ok(r[3] === 'on' || tooFew(r), r[0] + ' has ' + sched + ' playable episodes but is ' + r[3] + ': ' + DIR.reasons[r[6]]);
+    // ...or a series of adult films, which air on the Adult channel (818) instead
+    if (sched >= 3) assert.ok(r[3] === 'on' || tooFew(r) || r[3] === 'adult', r[0] + ' has ' + sched + ' playable episodes but is ' + r[3] + ': ' + DIR.reasons[r[6]]);
     if (r[3] === 'on') assert.ok(onAir.has(r[4]), r[0] + ' says it is on channel ' + r[4]);
   }
   for (const r of DIR.mixes) if (r[12] >= 3) assert.ok(r[3] === 'on' || tooFew(r), r[0] + ': ' + DIR.reasons[r[6]]);

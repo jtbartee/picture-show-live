@@ -15386,7 +15386,8 @@
   "series:filmography herschell gordon lewis": {
    "num": 3702,
    "name": "Filmography: Herschell Gordon Lewis",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:filmography ken hughes": {
    "num": 3703,
@@ -19765,7 +19766,8 @@
   "series:hot springs hotel": {
    "num": 4568,
    "name": "Hot Springs Hotel",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:hot ticket": {
    "num": 4569,
@@ -29156,7 +29158,8 @@
   "series:nightcap": {
    "num": 6421,
    "name": "Nightcap",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes"
   },
   "series:nightlight": {
    "num": 6422,
@@ -31691,7 +31694,8 @@
   "series:playboy erotic fantasies": {
    "num": 6923,
    "name": "Playboy Erotic Fantasies",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:playdays": {
    "num": 6924,
@@ -41461,7 +41465,8 @@
   "series:erotic traveler": {
    "num": 8850,
    "name": "The Erotic Traveler",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:espinosa archive": {
    "num": 8851,
@@ -46129,7 +46134,8 @@
   "series:thrills": {
    "num": 10773,
    "name": "Thrills",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:thumbs": {
    "num": 10774,
@@ -50079,7 +50085,8 @@
   "series:wood cock spock rocks the litter box of destiny overflows black doors science fiction cosmic body horror by daniel fx staal contains nudity and extreme gore": {
    "num": 11553,
    "name": "Wood Cock Spock Rocks, The Litter Box Of Destiny Overflows, Black Doors Science Fiction Cosmic Body-Horror: By: Daniel Fx Staal, Contains Nudity and Extreme Gore",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "off": "no longer in the lineup"
   },
   "series:woodsmith shop top 200 tips and techniques": {
    "num": 11554,
@@ -54464,6 +54471,11 @@
    "num": 11759,
    "name": "Total Recall (1990)",
    "since": "2026-12-09"
+  },
+  "adult": {
+   "num": 818,
+   "name": "Adult",
+   "since": "2026-12-10"
   }
  },
  "aliases": {
