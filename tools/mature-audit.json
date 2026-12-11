@@ -1225,21 +1225,25 @@
    "title": "The Image (1975)",
    "year": 1975,
    "previous": "erotic (keyword rules)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "art-house erotica",
    "genres": [
     "drama"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "art-house erotica",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
    "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content",
     "unsimulated sex"
    ],
    "confidence": "medium",
-   "why": "The Image (1975, Radley Metzger) was released with explicit scenes; the version of this upload is not established"
+   "why": "The Image (1975, Radley Metzger), an erotic drama about adults, released with explicit scenes; the version of this upload is not established. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "20260802_20260802_0147": {
    "title": "赤い娼婦 突き刺す (1981) Genji Nakamura",
@@ -2869,19 +2873,26 @@
    "title": "Alice in Wonderland (1976)",
    "year": 1976,
    "previous": "sexploitation (keyword rules)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "erotic comedy",
    "genres": [
+    "comedy",
     "fantasy",
     "musical"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "erotic comedy",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "released in a 72-minute X version and a 78-minute XXX version (DVD Compare); this copy runs 78 minutes"
+   "why": "musical sex comedy (1976) whose Alice is an adult librarian (Kristine DeBell); released in a 72-minute X and a 78-minute XXX version (DVD Compare) and this copy runs 78 minutes. Restored on review (11 Dec 2026): explicit adult cinema behind 18+ On Demand. Unscheduled: Channel 818 schedules no explicit films"
   },
   "all-at-sea_202508": {
    "title": "All At Sea",
@@ -3411,16 +3422,24 @@
    "title": "Bang Bang You Got It! (1976)",
    "year": 1975,
    "previous": "explicit (keyword rules)",
-   "cls": "withheld",
-   "genres": [],
+   "cls": "adult-cinema",
+   "genre": "sex comedy",
+   "genres": [
+    "comedy"
+   ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "sex comedy",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "high",
-   "why": "hardcore sketch film (1975) with adult-film performers"
+   "why": "hardcore sketch film (1975) with identified adult-film performers (C. J. Laing, Marlene Willoughby). Restored on review (11 Dec 2026): explicit adult cinema behind 18+ On Demand. Unscheduled: Channel 818 schedules no explicit films"
   },
   "basic-instinct_202611": {
    "title": "Basic Instinct",
@@ -3967,21 +3986,27 @@
    "title": "Cafe Flesh 1982",
    "year": 1982,
    "previous": "explicit (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "cult",
    "genres": [
-    "drama",
     "comedy",
+    "drama",
     "horror",
     "scifi"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "cult",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "high",
-   "why": "released as a hardcore X film (1982); cult reputation does not change that it is explicit pornography"
+   "why": "released as a hardcore X film (1982) with adult performers; a cult science-fiction film. Restored on review (11 Dec 2026): explicit adult cinema behind 18+ On Demand. Unscheduled: Channel 818 schedules no explicit films"
   },
   "caged.-hearts.-1995.720p": {
    "title": "Caged Hearts (1995)",
@@ -4710,9 +4735,9 @@
    "sexual": "central",
    "channel": "none",
    "od": "withheld",
-   "withheld": "explicit",
+   "withheld": "age",
    "confidence": "high",
-   "why": "hardcore pornographic film (1978); second copy"
+   "why": "second copy of Debbie Does Dallas (1978): as above"
   },
   "debbie-does-dallas-1978-blu-ray-1080p-ddp-2-0-x-265-sm-737": {
    "title": "Debbie Does Dallas (1978) (BluRay 1080p DDP 2 0 x265-SM737)",
@@ -4725,9 +4750,9 @@
    "sexual": "central",
    "channel": "none",
    "od": "withheld",
-   "withheld": "explicit",
+   "withheld": "age",
    "confidence": "high",
-   "why": "hardcore pornographic film (1978)"
+   "why": "hardcore film (1978) whose heroine is captain of her high-school cheerleading squad and whose sexual scenes involve her and her squad (Wikipedia; IMDb). Remains withheld: explicit sexual content involving characters presented as high-school pupils"
   },
   "deep-inside-1968": {
    "title": "Deep Inside (1967)",
@@ -6011,18 +6036,25 @@
    "title": "Fäbodjäntan Aka Come Blow The Horn (1978) Subtitle English, Portuguese, Spanish, and Italian",
    "year": 1978,
    "previous": "explicit (keyword rules)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "sex comedy",
    "genres": [
+    "comedy",
     "nordic"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "sex comedy",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "Joseph W. Sarno, 1978: released in Sweden with hardcore scenes; this 109-minute copy is the full version"
+   "why": "Joseph W. Sarno, 1978: a Swedish sex comedy released with hardcore scenes; this 109-minute copy is the full version. Restored on review (11 Dec 2026): explicit adult cinema behind 18+ On Demand. Unscheduled: Channel 818 schedules no explicit films"
   },
   "fairy-tales-1978_202609": {
    "title": "Fairy Tales 1978",
@@ -6223,7 +6255,8 @@
   "filmography-bill-zebub": {
    "title": "Filmography: Bill Zebub",
    "previous": "excluded (keyword rules)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "exploitation",
     "completeseries"
@@ -6232,13 +6265,13 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
    "advisories": [
+    "sexual content",
     "sexual violence"
    ],
    "confidence": "medium",
-   "why": "a compilation of Bill Zebub's shock films described by its uploader as including hardcore and sexual violence. Three music documentaries in it air on general channels (see parts)",
+   "why": "a compilation of Bill Zebub's shock films with adult performers, described by its uploader as including hardcore and sexual violence. Restored on review (11 Dec 2026): Mature On Demand behind 18+; its three music documentaries air on general channels (see parts)",
    "parts": [
     {
      "match": "Death Metal|Rap Sucks|Metalheads",
@@ -6262,7 +6295,8 @@
     },
     {
      "match": ".",
-     "cls": "withheld",
+     "cls": "mature",
+     "genre": "mature",
      "genres": [
       "exploitation",
       "completeseries"
@@ -6271,16 +6305,19 @@
      "documentary": false,
      "sexual": "central",
      "channel": "none",
-     "od": "withheld",
-     "withheld": "unverified-explicit",
-     "note": "shock film"
+     "od": "adult",
+     "advisories": [
+      "sexual content"
+     ],
+     "note": "shock film, behind 18+, unscheduled"
     }
    ]
   },
   "filmography-david-decoteau": {
    "title": "Filmography: David DeCoteau (1986–2009)",
    "previous": "excluded (keyword rules)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "completeseries"
    ],
@@ -6288,10 +6325,12 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "age",
+   "od": "adult",
+   "advisories": [
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "a compilation of 57 DeCoteau films that includes Test Tube Teens from the Year 2000 (characters at a girls' school). Its horror films air on general channels, its softcore films on 818 (see parts)",
+   "why": "a compilation of 57 DeCoteau films. Restored on review (11 Dec 2026): On Demand behind 18+, with Test Tube Teens from the Year 2000 (characters at a girls' school) left out of the item's list of films; its horror films air on general channels, its softcore films on 818 (see parts)",
    "parts": [
     {
      "match": "Test Tube Teens",
@@ -6350,7 +6389,8 @@
   "filmography-herschell-gordon-lewis": {
    "title": "Filmography: Herschell Gordon Lewis",
    "previous": "excluded (keyword rules)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "comedy",
     "horror",
@@ -6361,10 +6401,12 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "explicit",
+   "od": "adult",
+   "advisories": [
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "a compilation of 42 H. G. Lewis films that includes Black Love (1971, a hardcore sex manual), films about high-school girls (Scum of the Earth, The Girl, the Body and the Pill), Miss Nymphet's Zap-In and nudist-camp films. Its gore films and others air on general channels, its nudie-cuties on 818 (see parts)",
+   "why": "a compilation of 42 H. G. Lewis films. Restored on review (11 Dec 2026): On Demand behind 18+, with the films about high-school girls (Scum of the Earth, The Girl, the Body and the Pill, Miss Nymphet's Zap-In) and the nudist-camp films left out of the item's list of films; Black Love (1971, a hardcore sex manual) is restored behind 18+ unscheduled; its gore films and others air on general channels, its nudie-cuties on 818 (see parts)",
    "parts": [
     {
      "match": "Blood Feast|Two Thousand Maniacs|Color Me Blood Red|Taste of Blood|Gruesome Twosome|Something Weird|Wizard of Gore|Gore Gore Girls|2001 Maniacs|Chainsaw Sally|Smash Cut|Monster-a-Go-Go|Uh-Oh Show|Retardead",
@@ -6495,20 +6537,27 @@
     },
     {
      "match": "Black Love",
-     "cls": "withheld",
+     "cls": "adult-cinema",
+     "genre": "sexploitation",
      "genres": [
       "comedy",
-      "horror",
+      "completeseries",
       "crime",
-      "completeseries"
+      "exploitation",
+      "horror"
      ],
      "rating": "adult",
      "documentary": false,
-     "sexual": "central",
+     "sexual": "explicit",
+     "erotic": "sexploitation",
      "channel": "none",
-     "od": "withheld",
-     "withheld": "explicit",
-     "note": "a hardcore sex manual"
+     "od": "adult",
+     "advisories": [
+      "explicit sex",
+      "nudity",
+      "sexual content"
+     ],
+     "note": "a hardcore sex manual (1971), restored behind 18+ unscheduled"
     }
    ]
   },
@@ -6897,18 +6946,24 @@
    "title": "Fiona, Hardcore, Disposta Al Piacere 1977",
    "year": 1977,
    "previous": "explicit (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "sex comedy",
    "genres": [
     "comedy"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "sex comedy",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "Fiona (1977) was released in the UK as a softcore sex comedy; this upload is the Italian \"Hardcore\" release and its cut is not established"
+   "why": "Fiona (1977), a British sex comedy with Fiona Richmond; this upload is the Italian \"Hardcore\" release and its cut is not established. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "fire-house-vhs-1987": {
    "title": "Fire House VHS (1987)",
@@ -7102,16 +7157,24 @@
    "title": "Forbidden Letters (1979)",
    "year": 1979,
    "previous": "explicit (keyword rules)",
-   "cls": "withheld",
-   "genres": [],
+   "cls": "adult-cinema",
+   "genre": "erotic drama",
+   "genres": [
+    "drama"
+   ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "erotic drama",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "high",
-   "why": "Richard Abel, 1979: hardcore gay feature"
+   "why": "Richard Abel, 1979: hardcore gay feature with adult performers. Restored on review (11 Dec 2026): explicit adult cinema behind 18+ On Demand. Unscheduled: Channel 818 schedules no explicit films"
   },
   "frank-en-eva-1973": {
    "title": "Frank En Eva 1973",
@@ -7158,18 +7221,25 @@
    "title": "Friendly Favors | High Test Girls (1980)",
    "year": 1980,
    "previous": "erotic (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "erotic drama",
    "genres": [
-    "comedy"
+    "comedy",
+    "drama"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "erotic drama",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "low",
-   "why": "tagged X-rated by its uploader; likely an explicit feature, unverified"
+   "why": "tagged X-rated by its uploader; likely an explicit feature with adult performers, unverified. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "fritz-the-cat_202512": {
    "title": "Fritz the Cat",
@@ -9093,7 +9163,8 @@
   "labyrinth-1999": {
    "title": "Labyrinth (迷宮) (1996, Yonosuke Minamoto) - eng sub",
    "previous": "excluded (reviewed)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "comedy",
     "japanese"
@@ -9102,10 +9173,12 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unresolved-age",
+   "od": "adult",
+   "advisories": [
+    "sexual content"
+   ],
    "confidence": "low",
-   "why": "pink comedy (1996) about three \"students\" of unstated age"
+   "why": "Yonosuke Minamoto, 1996: listed by allcinema and TMDB as a direct-to-video SF adventure (three students search an ancient Chinese city for an elixir of youth); no source describes sexual content involving its students. Restored on review (11 Dec 2026): Mature On Demand behind 18+ until a viewing settles its genre"
   },
   "ladies-doctor-il-ginecologo-della-mutua-1977-renzo-montagnani-paola-senatore-mas": {
    "title": "Ladies Doctor, Il Ginecologo Della Mutua",
@@ -9203,7 +9276,8 @@
    "title": "Le Notti Porno Nel Mondo, Emmanualle Sinnlickeit 1977",
    "year": 1977,
    "previous": "explicit (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "sexploitation",
    "genres": [
     "comedy",
     "exploitation",
@@ -9211,12 +9285,17 @@
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "sexploitation",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "mondo compilation (1977) of which explicit versions circulated; the version of this upload is not established"
+   "why": "mondo compilation (1977) of which explicit versions circulated; the version of this upload is not established. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "les-belles-dames-du-temps-jadis": {
    "title": "Les Belles Dames Du Temps Jadis",
@@ -9554,7 +9633,8 @@
    "title": "Love Camp 7 (1969)",
    "year": 1969,
    "previous": "excluded (keyword rules)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "war",
     "exploitation"
@@ -9563,13 +9643,13 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "exploitation",
+   "od": "adult",
    "advisories": [
+    "sexual content",
     "sexual violence"
    ],
    "confidence": "high",
-   "why": "Nazisploitation (1969): sexual abuse of prisoners in a camp is its whole subject"
+   "why": "Nazisploitation (1969, Lee Frost; released on Blu-ray by Blue Underground): fictional sexual abuse of adult prisoners is its subject. Restored on review (11 Dec 2026): Mature On Demand behind 18+, not scheduled as erotic entertainment"
   },
   "love.-rites.-1987.1080p.-blu-ray.x-264.-aac-yts.-mx": {
    "title": "Love Rites (1987)",
@@ -11441,7 +11521,8 @@
    "title": "ReGOREgitated Sacrifice (2008)",
    "year": 2008,
    "previous": "excluded (keyword rules)",
-   "cls": "withheld",
+   "cls": "mature",
+   "genre": "mature",
    "genres": [
     "horror"
    ],
@@ -11449,13 +11530,13 @@
    "documentary": false,
    "sexual": "central",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "exploitation",
+   "od": "adult",
    "advisories": [
+    "sexual content",
     "sexual violence"
    ],
    "confidence": "high",
-   "why": "Lucifer Valentine, 2008: \"vomit gore\" with graphic sexual violence and real vomiting"
+   "why": "Lucifer Valentine, 2008: \"vomit gore\" horror with graphic sexual violence, adult performers. Restored on review (11 Dec 2026): Mature On Demand behind 18+, not scheduled"
   },
   "red-shoe-diaries-jakes-story": {
    "title": "Red Shoe Diaries, S01E08 - Jake's Story (1992)",
@@ -11684,18 +11765,24 @@
    "title": "Score ( 1974)",
    "year": 1974,
    "previous": "explicit (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "art-house erotica",
    "genres": [
     "drama"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "art-house erotica",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "medium",
-   "why": "Score (1974, Radley Metzger) exists in softcore and hardcore versions (Wikipedia; Slant); the uploader gives no version and also uploaded hardcore films"
+   "why": "Score (1974, Radley Metzger), a comedy of swinging couples that exists in softcore and hardcore versions (Wikipedia; Slant); this upload gives no version. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "screwballs-1983": {
    "title": "Screwballs 1983",
@@ -11830,16 +11917,24 @@
    "title": "Sensual Pleasures (1978) ENG SUB",
    "year": 1978,
    "previous": "explicit (keyword rules)",
-   "cls": "withheld",
-   "genres": [],
+   "cls": "adult-cinema",
+   "genre": "erotic drama",
+   "genres": [
+    "drama"
+   ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "erotic drama",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "low",
-   "why": "the uploader describes three \"hardcore\" vignettes; unverified"
+   "why": "the uploader describes three \"hardcore\" vignettes; unverified. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "sensuous-nurse-the-linfermiera-1975": {
    "title": "Sensuous Nurse, The, L'infermiera 1975",
@@ -12046,18 +12141,25 @@
    "title": "A She-Male’s Passion (1993) 有乜的女人 - Tin Chun [ENG SUB]",
    "year": 1993,
    "previous": "excluded (reviewed)",
-   "cls": "withheld",
+   "cls": "adult-cinema",
+   "genre": "erotic drama",
    "genres": [
+    "drama",
     "eastchina"
    ],
    "rating": "adult",
    "documentary": false,
-   "sexual": "central",
+   "sexual": "explicit",
+   "erotic": "erotic drama",
    "channel": "none",
-   "od": "withheld",
-   "withheld": "unverified-explicit",
+   "od": "adult",
+   "advisories": [
+    "explicit sex",
+    "nudity",
+    "sexual content"
+   ],
    "confidence": "low",
-   "why": "the uploader calls it \"very explicit\"; unverified"
+   "why": "Hong Kong adult feature (1993) the uploader calls \"very explicit\"; unverified. Restored on review (11 Dec 2026): adult cinema behind 18+ On Demand, treated as explicit. Unscheduled: Channel 818 schedules no explicit films"
   },
   "simon-king-of-the-witches-1971": {
    "title": "P-55",
@@ -12641,9 +12743,9 @@
    "sexual": "central",
    "channel": "none",
    "od": "withheld",
-   "withheld": "explicit",
+   "withheld": "age",
    "confidence": "high",
-   "why": "hardcore pornographic film (1980)"
+   "why": "hardcore film (1980) about a mother's sex with her son, described by its distributor (Vinegar Syndrome) and other synopses as a teenager. Remains withheld: explicit sexual content involving a character presented as a minor"
   },
   "take.an.-easy.-ride.-1976.-ken.-rowles": {
    "title": "Take An Easy Ride (1976)",
@@ -12776,7 +12878,7 @@
     "sexual violence"
    ],
    "confidence": "medium",
-   "why": "Hisayasu Sato, 1987: an arsonist's account of sexual abuse suffered as an orphaned child"
+   "why": "Hisayasu Sato, 1987: the arsonist was repeatedly raped as an adopted orphan boy, and the film shows his childhood (IMDb Pro; CGiii, which differ on the abusers). Remains withheld: depicted sexual abuse of a child"
   },
   "test-tube-teens-demo": {
    "title": "Test Tube Teens from the Year 2000 (1994) - Screener VHS Rip",

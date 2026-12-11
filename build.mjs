@@ -30,11 +30,14 @@ if (!process.env.CINEMA_DATA && fs.existsSync(CLASSES)) {
   cinema.cats.push(['adult','Adult Cinema','#5c1a2b','adult'], ['adultdoc','Adult Documentary','#4a2a3c','adult']);
   const catIx = new Map(cinema.cats.map((c,i) => [c[0], i]));
   const noAdult = new Set(cinema.cats.map((c,i) => ['family','satmorning'].includes(c[0]) ? i : -1));
-  const mature = {}; let withheld = 0, shelf = 0, docs = 0, general = 0;
+  const mature = {}, hideParts = {}; let withheld = 0, shelf = 0, docs = 0, general = 0, hidden = 0;
   cinema.films = cinema.films.filter(f => {
     const m = M[f[0]];
     if (!m) return true;
     if (m.od === 'withheld') { withheld++; return false; }
+    // a multi-film item decided film by film: its withheld films are left out of its list of films
+    const hide = (m.parts || []).filter(x => x.od === 'withheld').map(x => x.match);
+    if (hide.length) { hideParts[f[0]] = hide.join('|'); hidden++; }
     // a film for everyone: never Kids & Family if it has any mature content; its genres' shelves
     if (m.od === 'public') {
       if (m.rating !== 'general') f[6] = f[6].filter(i => !noAdult.has(i));
@@ -48,8 +51,9 @@ if (!process.env.CINEMA_DATA && fs.existsSync(CLASSES)) {
     return true;
   });
   cinema.mature = mature;
+  cinema.hideParts = hideParts;
   data = JSON.stringify(cinema);
-  adultNote = `  ${Object.keys(mature).length} adult titles behind the 18+ choice (${shelf} Adult Cinema, ${docs} Adult Documentary), ${withheld} not published, ${general} reclassified for everyone`;
+  adultNote = `  ${Object.keys(mature).length} adult titles behind the 18+ choice (${shelf} Adult Cinema, ${docs} Adult Documentary), ${withheld} not published, ${general} reclassified for everyone, ${hidden} multi-film items with films left out`;
 }
 // A film titled with a "<" would otherwise be able to close this very script
 // tag. \u003c is a plain JSON escape -- it parses back to "<" untouched.

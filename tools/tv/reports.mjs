@@ -72,7 +72,7 @@ export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, 
   const tallyOf = new Map(CANDS.series.map(t => [t.id, t]));
   const NO_TALLY = { n: 0, established: 0, review: 0, unresolved: 0, restricted: 0, compatible: 0, schedulable: 0, basis: '' };
   // a series of adult films airs on the Adult channel (818), not as a channel of its own
-  const seriesStatus = s => !channelOf(s.id) && withheldSeries.get(s.id) ? { code: 'adult', label: 'a compilation not published in On Demand because it holds explicit or restricted films (docs/MATURE-CINEMA.md); its other films air on the genre channels' }
+  const seriesStatus = s => !channelOf(s.id) && withheldSeries.get(s.id) ? { code: 'adult', label: 'a compilation that holds explicit or restricted films, On Demand only behind the 18+ choice (or not at all), with those films left out (docs/CLASSIFICATION-AUDIT.md); its other films air on the genre channels and 818' }
     : !channelOf(s.id) && adultSeries.get(s.id) ? { code: 'adult', label: 'its programmes are adult films, which air only on the Adult channel (818), for viewers who turn adult channels on' } : candidateStatus(tallyOf.get(s.id) || { ...NO_TALLY, n: s.episodes, compatible: s.episodes ? 1 : 0,
     basis: s.status === 'no-episodes' ? '' : 'no-authorization-on-record' }, channelOf(s.id), 3);
   const S = AUDIT.series;

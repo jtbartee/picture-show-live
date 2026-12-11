@@ -188,6 +188,7 @@ for (const t of eligible.titles) {
 for (const p of all) {
   let a = p.cls; delete p.cls;
   p.itemOd = a.od || '';
+  p.compilation = !!a.parts;   // a multi-film item decided film by film
   if (HOME) { p.channel = p.mature ? (p.mature === 'documentary' ? 'genre' : '818') : 'genre'; p.rating = p.mature ? 'adult' : 'general'; continue; }
   if (a.parts) {
     const label = `${p.title} ${p.file || ''}`;
@@ -363,9 +364,10 @@ const bySeries = new Map();
 const adultSeries = new Map();   // series id -> its episodes that are adult films (for the directory)
 const heldSeries = new Map();    // series id -> its episodes in a compilation withheld from On Demand
 for (const p of progs) if (p.sid && p.episode) {
-  // a compilation withheld from On Demand (it holds explicit or restricted films) lends its
-  // other films to the genre channels, but is not a channel of its own
-  if (p.itemOd === 'withheld') { heldSeries.set(p.sid, (heldSeries.get(p.sid) || 0) + 1); continue; }
+  // a compilation withheld from On Demand, or a multi-film item decided film by film that is behind
+  // the 18+ choice (it holds explicit or restricted films), lends its other films to the genre
+  // channels and 818, but is not a channel of its own
+  if (p.itemOd === 'withheld' || (p.compilation && p.itemOd !== 'public')) { heldSeries.set(p.sid, (heldSeries.get(p.sid) || 0) + 1); continue; }
   if (adultOnly(p) && p.channel !== 'series') { adultSeries.set(p.sid, (adultSeries.get(p.sid) || 0) + 1); continue; }
   (bySeries.get(p.sid) || bySeries.set(p.sid, []).get(p.sid)).push(p);
 }

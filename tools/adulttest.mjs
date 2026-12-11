@@ -22,6 +22,12 @@ const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(ROOT + 'data/tv-classes.jso
 const withheld = Object.keys(M).filter(k => M[k].od === 'withheld');
 const reclassified = Object.keys(M).filter(k => M[k].od === 'public' && M[k].cls === 'general');
 const TIERRA = 'el-ultimo-amor-en-tierra-del-fuego-isabel-sarli-full-movie-argentina-1979';
+// the review of the withheld titles (docs/CLASSIFICATION-AUDIT.md): restored ones are published behind 18+,
+// explicit adult films on the Adult Cinema shelf but on no channel; the rest stay unpublished
+const RESTORED = ['cafe-flesh101', 'bang-bang-usa-1976-cj-laing-marlene-willoughby', 'alice-in-wonderland-1976', 'love.-camp.-7.1969.1080p.-blu-ray.-h-264.-aac-rarbg',
+  'filmography-david-decoteau', 'filmography-herschell-gordon-lewis', 'filmography-bill-zebub', 'labyrinth-1999'];
+const STILL = ['debbie-does-dallas-1978-blu-ray-1080p-ddp-2-0-x-265-sm-737', 'taboo.-1980-720p', 'STAGANEW', 'screwballs-1983', 'DiaryofaNudist', 'temptation-of-the-mask'];
+const EXPLICIT = Object.keys(M).filter(k => M[k].sexual === 'explicit');
 
 // ---- a first visit: nothing adult in sight
 await fresh(); await ev(`localStorage.clear()`); await fresh();
@@ -52,6 +58,15 @@ ok('a film reclassified as an ordinary drama is for everyone, under its genres',
     && !P.CATS.find(c=>c.key==='family').films.includes(f);})()`), 'El último amor en Tierra del Fuego (1979)');
 ok('every reclassified film is browsable without the 18+ choice', (await ev(`(()=>{const ids=new Set(PICTURE_SHOW.FILMS.map(f=>f.id));return ${JSON.stringify(reclassified)}.filter(k=>!ids.has(k)).length;})()`)) === 0, reclassified.length + ' films');
 ok('the Adult Documentary chip is offered, marked 18+, and Real Sex is not browsable', await ev(`!!document.querySelector('#genreBoard .sec[data-sec="adult"] .chip .x18') && document.querySelectorAll('#genreBoard .sec[data-sec="adult"] .chip').length===2 && !PICTURE_SHOW.FILMS.some(f=>f.id==='hborealsex') && PICTURE_SHOW.mature.hborealsex==='adultdoc'`));
+ok('restored titles are published, behind the 18+ choice', (await ev(`(()=>{const s=new Set(CINEMA_DATA.films.map(f=>f[0]));return ${JSON.stringify(RESTORED)}.every(k=>s.has(k)&&PICTURE_SHOW.mature[k]&&!PICTURE_SHOW.FILMS.some(f=>f.id===k));})()`)), RESTORED.length + ' checked');
+ok('titles that remain withheld are not', withheld.length === 30 && STILL.every(k => withheld.includes(k)), withheld.length + ' withheld');
+ok('explicit adult films are on the Adult Cinema shelf and on no channel', EXPLICIT.length >= 12 && EXPLICIT.every(k => M[k].cls === 'adult-cinema' && M[k].channel === 'none' && M[k].od === 'adult') &&
+   (await ev(`(()=>{const ci=CINEMA_DATA.cats.findIndex(c=>c[0]==='adult');return ${JSON.stringify(EXPLICIT)}.every(k=>{const f=CINEMA_DATA.films.find(f=>f[0]===k);return f&&f[6].includes(ci);});})()`)), EXPLICIT.length + ' films');
+ok('a compilation\'s withheld films are left out of its list of films', await ev(`(()=>{const P=PICTURE_SHOW,h=(id,n)=>P.partHidden({id},{label:n,video:n+'.mp4'});
+  return h('filmography-david-decoteau','1994. Test Tube Teens from the Year 2000') && !h('filmography-david-decoteau','1986. Dreamaniac')
+    && h('filmography-herschell-gordon-lewis','1963. Scum of the Earth') && h('filmography-herschell-gordon-lewis','1963. Goldilocks and the Three Bares')
+    && !h('filmography-herschell-gordon-lewis','1961-1. Living Venus') && !h('filmography-herschell-gordon-lewis','1971. Black Love')
+    && !h('filmography-bill-zebub','2001. How Many Times Has This Happened to You') && !h('hborealsex','Real Sex 01');})()`));
 ok('nothing withheld (explicit, or a question of age or consent) is published', leak.length === 0 && withheld.length > 0, withheld.length + ' withheld' + (leak.length ? ', leaked: ' + leak.join(' ') : ''));
 await fresh();
 ok('recently watched leaves them out (after reload)', await ev(`document.getElementById('btnSeen').hidden`));
@@ -87,6 +102,8 @@ ok('no adult title under Family', on.fam === 0);
 ok('"hide adult titles" is offered', on.hideBtn);
 ok('search finds adult titles now', (await ev(`PICTURE_SHOW.search(${JSON.stringify(word)}).filter(f=>PICTURE_SHOW.mature[f.id]).length`)) > 0);
 await fresh('#/f/' + encodeURIComponent(st.sample));
+const dec = await c.eval(`PICTURE_SHOW.loadProgrammes(PICTURE_SHOW.byId['filmography-david-decoteau']).then(e=>({n:e.length,ttt:e.filter(x=>/test tube/i.test(x.label+x.video)).length}),e=>({err:String(e)}))`, true);
+ok('the DeCoteau compilation, as the Archive lists it, plays without Test Tube Teens', dec.n > 40 && dec.ttt === 0, JSON.stringify(dec));
 ok('a link to an adult film plays when they are on', await ev(`document.body.classList.contains('playing') && !document.getElementById('odAdultAsk').open`));
 
 // ---- hiding them while one plays closes it; the TV guide follows

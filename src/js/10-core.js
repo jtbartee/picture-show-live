@@ -18,6 +18,14 @@ var FILM_BY_ID = {}; ALL_FILMS.forEach(function(f){ FILM_BY_ID[f.id]=f; });
    on adult titles (18+). It is one choice with the TV guide's "Show adult
    channels", kept in the guide's preferences, so either place turns both on. */
 var MATURE = DATA.mature || {};
+/* a multi-film item decided film by film (docs/CLASSIFICATION-AUDIT.md): the films in it that are
+   not published, as a pattern on a programme's label and file, left out of its list of films */
+var HIDE_PARTS = DATA.hideParts || {};
+function partHidden(f,ep){
+  var src=f&&HIDE_PARTS[f.id];
+  if(!src) return false;
+  try{ return new RegExp(src,'i').test(ep.label+' '+ep.video); }catch(e){ return true; }
+}
 var ADULT_PK = 'pictureshow.tv.v1';
 var adultTitles = false;
 try{ var aj=JSON.parse(localStorage.getItem(ADULT_PK)||'null'); adultTitles=!!(aj&&aj.v===1&&aj.adult===true); }catch(e){}

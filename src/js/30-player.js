@@ -371,7 +371,7 @@ function fetchMeta(f){
   metaWait[f.id]=pr;
   return pr;
 }
-function loadProgrammes(f){ return fetchMeta(f).then(function(j){ return programmesOf(j); }); }
+function loadProgrammes(f){ return fetchMeta(f).then(function(j){ return programmesOf(j).filter(function(ep){ return !partHidden(f,ep); }); }); }
 
 var pAbout=$('#pAbout'), pInfo=$('#pInfo');
 

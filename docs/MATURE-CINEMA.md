@@ -5,8 +5,9 @@ Japanese pink films, Hong Kong Category III, art-house erotica, adult cult films
 sexuality and adult film beside the rest of the catalogue, kept apart from it: hidden from On Demand until a
 viewer turns on adult titles, and on television only on channels shown to viewers who turn adult channels on
 (the Adult channel, 818, and the channels of documentary series for adults such as *Real Sex*, 7229;
-[TV.md](TV.md#adult-programming)). No explicit pornography is published, nor anything with a question of age,
-consent or exploitation left open.
+[TV.md](TV.md#adult-programming)). Explicit films with adult performers are published behind the 18+ choice but
+scheduled on no channel; nothing is published that involves a child, a character presented as a minor or
+performers whose ages cannot be established.
 
 A mature rating, nudity or sexual scenes do not make a film adult cinema. An ordinary drama, thriller or
 comedy with such content is a film for everyone, kept off Kids & Family and out of daytime; a documentary
@@ -49,11 +50,20 @@ channel (*Real Sex*, 7229; *Pornography: The Secret History of Civilisation*, 70
 channels on; a documentary feature about adult cinema may air on 818. A documentary with nothing graphic in it
 (*All the Colors of Giallo*) is an ordinary documentary. No channel is created for a classification as such.
 
-**Withheld**: explicit pornography; sexual content involving minors or characters presented as minors; films
-whose subject is sexual violence as exploitation (Nazisploitation, "vomit gore"); and — until someone settles
-them — uploads that may be an explicit version (*Score*, *Alice in Wonderland* 1976) and nudist-camp films in
-which it is not established that no minor appears unclothed. Films whose central erotic content is
-non-consensual (rape, coercion, sexual slavery) stay in On Demand behind 18+ but are not scheduled.
+**Explicit adult cinema** (`sexual` explicit; *Cafe Flesh*, *Score*, *The Image*, *Alice in Wonderland* 1976):
+films with adult performers that are, or may be, hard-core. They are on the Adult Cinema shelf behind the 18+
+choice and on no channel: Channel 818 schedules no explicit films.
+
+**Withheld** (since the review of 11 December 2026, 30 titles): sexual content involving a real child or a
+character presented as a minor (*Debbie Does Dallas*, whose heroine is a high-school cheerleader; *Taboo*, whose
+son is a teenager; teen sex comedies set among high-school pupils; *Sweet Movie*; *Malizia*); hard-core stag
+compilations whose performers cannot be identified or their ages established; and — until a viewing or a source
+settles them — nudist-camp films in which it is not established that no minor appears unclothed, and a pink film
+whose "students" are of unstated age. Films whose subject is sexual violence among adults (Nazisploitation,
+"vomit gore", rape as the central erotic content) are in On Demand behind 18+ but not scheduled. In a multi-film
+item decided film by film (a director's filmography), a withheld film is left out of the item's list of films
+(`CINEMA_DATA.hideParts`, a pattern on each programme's label and file) and off every channel, and the item
+is not a channel of its own.
 
 
 ## The reviewed list: `tools/mature-cinema.json`
@@ -97,6 +107,8 @@ would not play.
      titles on;
    - the **Adult Cinema** shelf (`adult`) for adult cinema and the **Adult Documentary** shelf (`adultdoc`) for
      adult documentaries, both in the *Adult* section; an adult title never stays under *Family*;
+   - `CINEMA_DATA.hideParts` — for a multi-film item with withheld films in it, the pattern that leaves them out
+     of the list of films the player gets from the Archive;
    - a title for everyone (`od` public) with its classification's genres added to its shelves (a reclassified
      drama joins *Drama*), and off *Family* if its rating is not general;
    - not at all: a title `od` withheld.
