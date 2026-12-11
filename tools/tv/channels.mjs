@@ -75,9 +75,10 @@ export const CATEGORIES = [
     .map(d => ({ id: 'd' + d, label: d + 's', kind: 'decade' })),
 ];
 
-// The mature-cinema tiers of tools/tv/classify.py that the public Adult channel
-// may schedule. 'explicit' (pornography) and 'excluded' (anything suggesting
-// minors, non-consent or exploitation) never are.
+// The mature-cinema tiers of tools/tv/classify.py that the Adult channel schedules at home.
+// On the public network a programme airs on 818 when its classification says so (its
+// `channel` attribute, tools/mature-audit.json); 'explicit' (pornography) and 'excluded'
+// (anything suggesting minors, non-consent or exploitation) never do.
 export const ADULT_TIERS = ['erotic', 'sexploitation', 'sexcomedy', 'rated', 'nudity', 'mature'];
 
 // Channel types. 'series' is kept for a channel devoted to one recurring
@@ -694,7 +695,7 @@ export const CHANNELS = [
     strategy: 'shuffle', dayparts: false },
   // ------------------------------------------------------------ 818 ADULT (opt-in: docs/TV.md, "Adult programming")
   { num: 818, id: 'adult', name: 'Adult', short: 'Adult', cat: 'adult', type: 'specialty', adult: true,
-    desc: 'Mature cinema from the catalogue, around the clock: erotic dramas and thrillers, European sex comedies, Japanese pink films, Hong Kong Category III, art-house erotica, sexploitation and adults-only films. Shown only to viewers who turn on adult channels (18+). No explicit pornography.',
+    desc: 'Adult cinema from the catalogue, around the clock: erotic dramas and thrillers, European sex comedies, Japanese pink films, Hong Kong Category III, art-house erotica, vintage sexploitation, adult cult films and documentaries about adult cinema. Shown only to viewers who turn on adult channels (18+). No explicit pornography.',
     color: '#5c1a2b', logo: { mark: '18+', shape: 'rect' },
     rules: { mature: ADULT_TIERS, kinds: ['feature', 'mid'] },
     strategy: 'shuffle', dayparts: true, min: { count: 5 } },

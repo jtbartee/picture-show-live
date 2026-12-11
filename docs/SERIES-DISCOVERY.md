@@ -42,7 +42,7 @@ the item title, and from "Series: Episode" titles that recur across separate upl
 | Duplicate episode copies set aside | 72,220 |
 | Series with at least one playable episode | 13,503 |
 | Series with three or more playable episodes | 9,115 |
-| **Dedicated series channels on the air** | **9107** |
+| **Dedicated series channels on the air** | **9108** |
 
 The candidate count includes single-episode uploads that discovery could not tie to a longer run, such as a lone game-show
 episode titled with its date and guests. The figure that matters for television is series with three or more unique episodes.
@@ -2266,7 +2266,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 3298 | Dr Stone S 01,02 | cartoon series | 20 | 8.0 | 0.3 d | gaps in numbering | S1 E1 S1 E1 · S1 E2 S1 E2 · S1 E3 S1 E3 |
 | 3299 | Dr Who-wirrn-saga & Sontaran Experiment | film series | 3 | 2.3 | 0.1 d | unknown | S12 E3 The Sontaran Experiment · Dr-Who-Wirrn-Dawn · Dr-Who |
 | 3300 | Dr Zitbags Transylvania Pet Shop | television series | 95 | 36.4 | 1.5 d | unknown | Episode 1 Welcome to the Transylvania · Episode 2 Every Dog Has Its Show · Episode 3 Bungle in the Jungle |
-| 3301 | Dr. E. Michael Jones Archive | television series | 33 | 25.3 | 1.1 d | unknown | Dr. E. Michael Jones on Mayor Pete Buttigieg- Philosopher King · Dr. E. Michael Jones on Mayor Pete's Candidacy · Dr. E. Michael Jones on Medjugorje |
+| 3301 | Dr. E. Michael Jones Archive | television series | 41 | 31.9 | 1.3 d | unknown | A Chat With Dr. E. Michael Jones · Acceptance or Rejection of Christ · AIPAC in Decline |
 | 3302 | Dr. Insanity Archive | film series | 23 | 8.1 | 0.3 d | unknown | A Cop Realizes He's Going To Jail For Life · A Dad Realizes His Son Is Actually The Killer · A Detective Realizes The Nurse Is Actually The Killer |
 | 3304 | Dr. Slump Arale-chan | cartoon series | 227 | 88.5 | 3.7 d | unknown | Episode 1 Episode 1 · Episode 2 Episode 2 · Episode 3 Episode 3 |
 | 3305 | Dr. Terrible's House of Horrible 2001 | television series | 6 | 2.9 | 0.1 d | unknown | Episode 1 Lesbian Vampire Lovers of Lust · Episode 2 Frenzy of Tongs · Episode 3 Curse of the Blood of the Lizard of Doom |
@@ -5732,7 +5732,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 7001 | Popular | television series | 45 | 33.1 | 1.4 d | no gaps observed | S1 E1 yt- Sito Vision · S1 E1 only works for first 9 minutes · S1 E2 Mo' Menace, Mo' Problems ft Sandra Oh |
 | 7002 | Popular Mechanics For | film series | 72 | 27.3 | 1.1 d | no gaps observed | S1 E1 Underground · S1 E2 Submarines · S1 E3 Special Effects |
 | 7003 | Porgy and Bess | television series | 5 | 2.1 | 0.1 d | unknown | Vts 01 1 · Vts 01 2 · Vts 01 3 |
-| 7004 | Pornography: The Secret History Of Civilisation | television series | 6 | 5.0 | 0.2 d | no gaps observed | S1 E1 the road to ruin · S1 E2 the sacred and profane · S1 E3 the mechanical eye |
+| 7004 | Pornography: The Secret History Of Civilisation | documentary series | 6 | 5.0 | 0.2 d | no gaps observed | S1 E1 the road to ruin · S1 E2 the sacred and profane · S1 E3 the mechanical eye |
 | 7005 | Porridge | television series | 21 | 10.7 | 0.4 d | no gaps observed | S0 E1 Prisoner and Escort - Pilot · S0 E2 No Way Out · S0 E3 The Desperate Hours |
 | 7006 | Possible Possum | television series | 24 | 2.1 | 0.1 d | unknown | Episode 1 Freight Fright · Episode 2 Darn Barn · Episode 3 Git That Guitar |
 | 7008 | Postcards From Buster | television series | 55 | 24.4 | 1.0 d | no gaps observed | S1 E1 Meet Me at the Fair · S1 E2 A Sense of Direction · S1 E3 Buster and Beatrice |
@@ -5943,6 +5943,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 | 7225 | Ready or Not | television series | 67 | 26.7 | 1.1 d | no gaps observed | S1 E1 Thirty-Two Double A · S1 E2 Smoke Screen · S1 E3 Model Perfect |
 | 7227 | Real | television series | 5 | 2.1 | 0.1 d | unknown | TV · Everything And The Kitchen Sink · Everything And The Kitchen Sink1 |
 | 7228 | Real Life with Jane Pauley | television series | 12 | 5.2 | 0.2 d | unknown | Real Life w Jane Pauley - Crime Victims · Real Life w Jane Pauley - First Show · Real Life w Jane Pauley - Raising Kids |
+| 7229 | Real Sex | documentary series | 33 | 26.0 | 1.1 d | unknown | Episode 1 Episode 1 · Episode 2 Episode 2 · Episode 3 Episode 3 |
 | 7230 | Real Wheels | television series | 27 | 16.2 | 0.7 d | no gaps observed | S1 E1 There Goes a Fire Truck · S1 E2 There Goes a Bulldozer · S1 E3 There Goes an Airplane |
 | 7231 | Real Wheels/Live Action Videos for Kids/There Goes | television series | 21 | 10.4 | 0.4 d | unknown | Episode 1 There Goes a Fire Truck · Episode 2 There Goes a Bulldozer · Episode 3 There Goes an Airplane |
 | 7232 | Real World/Road Rules Challenge: The Gauntlet | television series | 16 | 5.9 | 0.2 d | gaps in numbering | S7 E3 Masquerade · S7 E4 Mud Bath · S7 E5 I Scream |
@@ -10723,7 +10724,7 @@ still recorded in [series-audit.tsv](series-audit.tsv) and the directory, for in
 - **Gunslinger**: only 1 playable programme (0.8 h); a dedicated series needs three unique playable episodes.
 - **Gunsmith Cats**: only 1 playable programme (0.5 h); a dedicated series needs three unique playable episodes.
 - **Gurren Lagann E 7-8**: only 2 playable programmes (0.8 h); a dedicated series needs three unique playable episodes.
-- **Gwar (1992)**: only 1 playable programme (1.1 h); a dedicated series needs three unique playable episodes.
+- **Gwar (1992)**: only 2 playable programmes (2.1 h); a dedicated series needs three unique playable episodes.
 - **Gwar (2013)**: only 1 playable programme (1.5 h); a dedicated series needs three unique playable episodes.
 - **Gypsy**: only 2 playable programmes (0.8 h); a dedicated series needs three unique playable episodes.
 - **Hagar the Horrible**: only 1 playable programme (0.4 h); a dedicated series needs three unique playable episodes.
@@ -14187,6 +14188,7 @@ On the air like every other series; discovery's doubts about the name, kept for 
 - **7212 RCA blank 2**: 100% of its episodes also air on the channel for RCA blank 1.
 - **7218 Re ZERO Starting Life In Another World**: 50% of its episodes also air on the channel for The Brave Police J Decker.
 - **7221 Read the Description**: 62% of its episodes also air on the channel for Dragon Ball.
+- **7229 Real Sex**: an anthology of separate films, not a series.
 - **7231 Real Wheels/Live Action Videos for Kids/There Goes**: 90% of its episodes also air on the channel for Real Wheels.
 - **7283 Resident Evil**: feature-length instalments: a film collection, not a series.
 - **7285 Respectable**: 71% of its episodes also air on the channel for Mighty Mouse.

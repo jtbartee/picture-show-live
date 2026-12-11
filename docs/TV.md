@@ -265,12 +265,27 @@ mature tags, so it is found by the documented work (2) and its star (1): tier *e
 like any other, so every viewer who has it on sees the same programme at the same moment. Its pool is every
 feature and mid-length programme in the public tiers (*erotic*, *sexploitation*, *sexcomedy*, *rated*, *mature*).
 In edition `e1hcjaky` that was 237 programmes, 279 hours, 25.8% of a fortnight's programmes again within seven days.
-With the reviewed mature cinema ([MATURE-CINEMA.md](MATURE-CINEMA.md)), edition `el4760x` has 585 programmes
+With the reviewed mature cinema ([MATURE-CINEMA.md](MATURE-CINEMA.md)), edition `el4760x` had 585 programmes
 (498 films), 738 hours: 241 different programmes air in a fortnight, 2.1% of them again within seven days, never
-twice within 1.7 days (`docs/CHANNEL-AUDIT.md`). Its logo is a dark burgundy *18+* card.
+twice within 1.7 days (`docs/CHANNEL-AUDIT.md`). The classification audit
+([MATURE-CINEMA.md](MATURE-CINEMA.md#classification)) moved the mainstream dramas, thrillers and art films that had
+been put there by their rating, cast or keywords to their genre channels and withheld the remaining hard-core and
+unresolved titles: edition `e1b8sfzc` has 560 programmes, 674 hours, 250 different programmes in a fortnight, 1.6% of
+them again within seven days, never twice within 2.7 days. Its logo is a dark burgundy *18+* card.
 It schedules no explicit pornography.
 
-**Mature films air only on the Adult channel.** Version 4 scheduled them wherever their genre and decade put
+**Classification decides the channel.** Since edition `e1b8sfzc` every audited mature title
+(`tools/mature-audit.json`, 640 titles) carries separate attributes — genres, rating, advisories, documentary
+status, sexual subject matter, erotic classification, channel and On Demand visibility — and the build follows its
+`channel` attribute: `818` (adult cinema and documentary features about adult film), `series` (an adult documentary
+series keeps its own channel), `genre` (a film with mature themes that is not adult cinema airs on the channels of
+its genres) or `none`. A programme rated *mature* but not adult airs on its genre channels only in the evening:
+the `mature` tag is in those channels' watershed (not between 6:00 AM and 9:00 PM ET), and never on Kids & Family.
+*Real Sex* (7229) and *Pornography: The Secret History of Civilisation* (7004) are adult documentary series:
+channels of their own, shown only to viewers who show adult channels, like 818. Withheld titles air nowhere.
+Programmes not in the audit keep the rule tiers below.
+
+**Mature films air only on the Adult channel** (until edition `e1b8sfzc`; see above). Version 4 scheduled them wherever their genre and decade put
 them — X-rated fairy-tale parodies and sex comedies on the Kids & Family channels 401 and 402, stag films and
 pornographic features on The Silver Screen (101), the channel a first visit opens. Version 5 takes every programme
 with a public adult tier off every other channel, series channel and mix, so that nothing adult plays on a
@@ -295,7 +310,7 @@ first, in a dialog that says it is a viewing preference stored in this browser a
 - nothing of the channel is drawn, so no thumbnail or title appears, and the channel directory leaves out the
   series whose films air on it.
 
-On, the Adult chip appears with its one channel. Turning it off while watching 818 leaves it at once. The choice
+On, the Adult chip appears with 818 and the adult documentary series channels. Turning it off while watching 818 leaves it at once. The choice
 is stored as `adult` in `localStorage["pictureshow.tv.v1"]`, and it is the same choice as On Demand's adult titles
 ([MATURE-CINEMA.md](MATURE-CINEMA.md#the-viewers-choice)): turning either on or off does both.
 
@@ -482,7 +497,7 @@ rehosted or proxied.
 |---|---|---|
 | `node --test tests/tv/layers.test.mjs` | built data | a candidate for every series of 3+ episodes and every genre/decade/media type; authorization is metadata and holds nothing back; every series with 3+ playable episodes and every mix with 3+ programmes is on the air; Pete & Pete's 39 episodes play in order; sampled records are playable catalogue programmes |
 | `node --test tests/tv/catalogue.test.mjs` | unit, **synthetic** | catalogue editions: the codec; a series schedules from its inline range; a shuffle channel waits for its pools, then matches the inline engine exactly; records fill titles in any order; an inline edition hands over to a catalogue edition seamlessly |
-| `node --test tests/tv/categories.test.mjs` | built data | every channel has its categories; the animated series of the spec (Dungeons & Dragons … Popeye, Rugrats) are under Animation; anime ⊂ Animation; Cowboy Bebop's and Dungeons & Dragons' memberships; adult animation is not Kids & Family; Classic Cinema is films; numbers and schedules carry across the edition change; counts are channels, once each; the Adult channel (one, 818, shuffle, mature tiers only, Emmanuelle in its pool, nothing explicit or excluded); Kids & Family pools hold no mature film |
+| `node --test tests/tv/categories.test.mjs` | built data | every channel has its categories; the animated series of the spec (Dungeons & Dragons … Popeye, Rugrats) are under Animation; anime ⊂ Animation; Cowboy Bebop's and Dungeons & Dragons' memberships; adult animation is not Kids & Family; Classic Cinema is films; numbers and schedules carry across the edition change; counts are channels, once each; the Adult category (818, shuffle, Emmanuelle in its pool, plus the adult documentary series channels, Real Sex on 7229); every programme airs only where its classification puts it (818, its own adult series channel or its genre channels; nothing withheld); Kids & Family pools hold no mature film |
 | `node --test tests/tv/home.test.mjs` | unit, **synthetic library** | Home television: file-name parsing, container probes, scanning, the home build, and a server that refuses paths outside the library |
 | `node --test tests/tv/*.test.mjs` | unit (injected clock) | DST and broadcast-day maths, continuity across DST, month, year and leap day; determinism; live offset; sequential loop; far-future performance; watershed; events; repeat control; edition switch; rights and evidence on every scheduled programme; registry ranges; per-edition day coverage |
 | `node --test tests/tv/scale.test.mjs` | unit, **synthetic** | 100, 500, 1,000 and 5,000 channels: distinct numbers, a programme on every channel, per-channel cost, guide-window cost, determinism; and that no synthetic channel is in the committed manifest |
@@ -517,10 +532,10 @@ computes that during idle time after the guide opens.
   nothing about what they are is in Television Series and its decade only (*Get Smart*'s uploads are dated by
   their upload year). Where an uploader's own series record is wrong — *The Addams Family* uploads mix the 1964
   show with the cartoons and are recorded as animated — the channel inherits it.
-- **Adult classification is conservative at the edges.** An uploader's tag can still mislead it (a horror film
-  tagged *sexploitation*), and a few mainstream erotic thrillers (*Basic Instinct*, *Single White Female*) are on
-  the Adult channel because the genre says so. Known mis-tags are corrected in `mature-works.json`. The
-  exclusions are broad on purpose, so some legitimate adult films are left off.
+- **Adult classification is conservative at the edges.** The 640 mature titles are reviewed by hand
+  (`docs/CLASSIFICATION-AUDIT.md` lists the decisions and the classifications left unresolved); a catalogue item
+  outside the audit is still classified by the rules, and an uploader's tag can mislead them. The exclusions are
+  broad on purpose, so some legitimate adult films are withheld until their age or rights questions are settled.
 - **Adult visibility is a preference, not a gate.** It is stored in the browser and anyone using that browser can
   change it; the site does no age verification.
 - **Interludes are shared.** The network's filler shorts (pre-1912 family films) can appear on any shuffle channel,

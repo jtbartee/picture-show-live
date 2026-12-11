@@ -67,12 +67,13 @@ export function candidateStatus(t, ch, need) {
   return { code: 'few', label: `${t.schedulable} playable programme${t.schedulable === 1 ? '' : 's'} after duplicates and extras are set aside; a channel needs ${need}` };
 }
 
-export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, progs, used, version, eligibleCount, home, adultSeries = new Map() }) {
+export function writeReports({ ROOT, AUDIT, CANDS, lineup, reg, edition, stats, progs, used, version, eligibleCount, home, adultSeries = new Map(), heldSeries: withheldSeries = new Map() }) {
   const channelOf = (() => { const m = new Map(lineup.filter(ch => ch.cfg.type === 'series').map(ch => [ch.cfg.id.slice(7), ch])); return sid => m.get(sid); })();
   const tallyOf = new Map(CANDS.series.map(t => [t.id, t]));
   const NO_TALLY = { n: 0, established: 0, review: 0, unresolved: 0, restricted: 0, compatible: 0, schedulable: 0, basis: '' };
   // a series of adult films airs on the Adult channel (818), not as a channel of its own
-  const seriesStatus = s => !channelOf(s.id) && adultSeries.get(s.id) ? { code: 'adult', label: 'its programmes are adult films, which air only on the Adult channel (818), for viewers who turn adult channels on' } : candidateStatus(tallyOf.get(s.id) || { ...NO_TALLY, n: s.episodes, compatible: s.episodes ? 1 : 0,
+  const seriesStatus = s => !channelOf(s.id) && withheldSeries.get(s.id) ? { code: 'adult', label: 'a compilation not published in On Demand because it holds explicit or restricted films (docs/MATURE-CINEMA.md); its other films air on the genre channels' }
+    : !channelOf(s.id) && adultSeries.get(s.id) ? { code: 'adult', label: 'its programmes are adult films, which air only on the Adult channel (818), for viewers who turn adult channels on' } : candidateStatus(tallyOf.get(s.id) || { ...NO_TALLY, n: s.episodes, compatible: s.episodes ? 1 : 0,
     basis: s.status === 'no-episodes' ? '' : 'no-authorization-on-record' }, channelOf(s.id), 3);
   const S = AUDIT.series;
   const active = lineup.filter(ch => ch.active);

@@ -52,6 +52,12 @@ genres, so `build.py` splits it (see the comment there).
 | 4 | `python3 tools/build.py` | ~30 s | `cinema-data.json` |
 | 5 | `node build.mjs` | ~2 s | `index.html` |
 
+Before step 5, the television pipeline (`docs/TV.md`) runs `tools/tv/eligible.py`, `tools/tv/classify.py` and
+`tools/tv/build-tv.mjs`. `classify.py` reads `tools/mature-audit.json`, the classification audit of every mature
+title (each attribute — genre, rating, advisories, documentary status, erotic classification, channel, On Demand
+visibility — decided on its own; [docs/MATURE-CINEMA.md](../docs/MATURE-CINEMA.md#classification)), and `build.mjs`
+publishes, hides behind 18+ or withholds each title by its `od` attribute.
+
 Step 2 must follow step 1 every time: `scrape.mjs` rewrites `all_films.json` from
 scratch, and `sweep.py` is what adds the swept items back (and step 2b the reviewed mature cinema). It skips anything already
 there, so running it twice is harmless.

@@ -1,12 +1,68 @@
 # Mature cinema
 
 Picture Show Live carries adult cinema — erotic dramas and thrillers, European sex comedies, sexploitation,
-Japanese pink films, Hong Kong Category III, historically X-rated and NC-17 pictures, mature art-house — beside
-the rest of the catalogue, kept apart from it: hidden from On Demand until a viewer turns on adult titles, and on
-television only on the Adult channel, 818 ([TV.md](TV.md#adult-programming)). No explicit pornography is
-published, nor anything with a question of age, consent or exploitation left open.
+Japanese pink films, Hong Kong Category III, art-house erotica, adult cult films — and documentaries about
+sexuality and adult film beside the rest of the catalogue, kept apart from it: hidden from On Demand until a
+viewer turns on adult titles, and on television only on channels shown to viewers who turn adult channels on
+(the Adult channel, 818, and the channels of documentary series for adults such as *Real Sex*, 7229;
+[TV.md](TV.md#adult-programming)). No explicit pornography is published, nor anything with a question of age,
+consent or exploitation left open.
+
+A mature rating, nudity or sexual scenes do not make a film adult cinema. An ordinary drama, thriller or
+comedy with such content is a film for everyone, kept off Kids & Family and out of daytime; a documentary
+about sexuality is a documentary, behind the 18+ choice when its images call for it.
+
+## Classification
+
+Each title's classification is a set of attributes decided **independently** — one never decides another:
+
+| Attribute | Values |
+|---|---|
+| `genre`, `genres` | primary genre ("romantic drama", "erotic thriller", "pink film") and secondary genres (catalogue ids: `drama`, `romance`, `argentine` …) |
+| `rating` | maturity: `general`, `mature` (nudity or sexual scenes), `adult` (sexual content central, X/NC-17, unsimulated sex) |
+| `advisories` | content advisories: sexual content, nudity, sexual violence, unsimulated sex, frank sexual discussion |
+| `documentary` | documentary status |
+| `sexual` | sexual subject matter: none, incidental, subject (a documentary's subject), central |
+| `erotic` | the erotic-cinema subgenre, only for films that are erotic cinema |
+| `cls` | the classification: **adult-cinema**, **adult-documentary**, **mature** (18+ On Demand, unscheduled), **general**, **documentary** (general), **duplicate**, **withheld** |
+| `channel` | channel eligibility: `818`, `series` (the title's own series channel, behind 18+), `genre` (the general channels its genres reach), `none` |
+| `od` | On Demand visibility: `public`, `adult` (behind the 18+ choice), `withheld` (not published) |
+| `confidence` | high, medium, low, with the reason (`why`) and any conflict between sources |
+
+The attributes come from `tools/mature-audit.json`, one record per title, written by
+`~/Projects/picture-show-live-research/scripts/audit.py`. A multi-film upload (a director's filmography, a box
+of Category III films) may be decided **programme by programme** (`parts`, matched on each programme's own
+title). The audit overrides both the keyword rules and the tiers of the reviewed list below; a title nobody has
+audited keeps what the rules say, attribute by attribute (an erotic tier is `cls` adult-cinema, channel 818,
+On Demand 18+). The decisions and the reason for each are in [CLASSIFICATION-AUDIT.md](CLASSIFICATION-AUDIT.md).
+
+What decides: the film's established genre (national archives, distributors, streaming platforms, reference
+works, festival documentation, criticism), its synopsis and its central subject. What does **not**: a rating, a
+director's or performer's reputation, an Archive collection, an uploader's tags, isolated nudity, a suggestive
+title, sexual references or mature romance. Internet Archive metadata alone is not taken as settled where it is
+doubtful; where sources conflict the record says so.
+
+**Adult Documentary** is a classification of its own: documentaries and documentary series on human sexuality,
+sexual health, relationships, education, subcultures, nudism and naturism, the history of adult entertainment
+and attitudes to sex. They are behind the 18+ choice, on their own On Demand shelf; a series keeps its own
+channel (*Real Sex*, 7229; *Pornography: The Secret History of Civilisation*, 7004), shown only with adult
+channels on; a documentary feature about adult cinema may air on 818. A documentary with nothing graphic in it
+(*All the Colors of Giallo*) is an ordinary documentary. No channel is created for a classification as such.
+
+**Withheld**: explicit pornography; sexual content involving minors or characters presented as minors; films
+whose subject is sexual violence as exploitation (Nazisploitation, "vomit gore"); and — until someone settles
+them — uploads that may be an explicit version (*Score*, *Alice in Wonderland* 1976) and nudist-camp films in
+which it is not established that no minor appears unclothed. Films whose central erotic content is
+non-consensual (rape, coercion, sexual slavery) stay in On Demand behind 18+ but are not scheduled.
+
 
 ## The reviewed list: `tools/mature-cinema.json`
+
+*The tiers in this list were the first review (10 December 2026). The classification audit of 11 December
+([CLASSIFICATION-AUDIT.md](CLASSIFICATION-AUDIT.md)) re-decided every one of them attribute by attribute, and
+its record wins: 25 of the 44 titles this review withheld are published again (among them* Real Sex*,* Pink
+Flamingos*,* Fritz the Cat *and* The Story of O*), and 90 titles it or the rules had put on the Adult channel are
+ordinary dramas, thrillers, comedies and documentaries again.*
 
 Most of the catalogue's adult films are found by `tools/tv/classify.py` from their tags and descriptions. The
 reviewed list adds films the automatic sweep of the Archive never reached, and settles the cases the rules get
@@ -36,14 +92,14 @@ would not play.
 4. `tools/tv/classify.py` classifies **every On Demand film**, not only those on television, and a listed film's
    tier is the reviewed one (`"reviewed": true`). The network does not re-test a reviewed film's title against
    the exclusion words.
-5. `node build.mjs` reads `data/tv-classes.json.gz` and writes into the page:
-   - `CINEMA_DATA.mature` — every adult title and its tier. All tiers but *documentary* are hidden until the viewer
-     turns adult titles on;
-   - the **Adult Cinema** shelf (`adult` category), holding the public tiers (*erotic*, *sexploitation*,
-     *sexcomedy*, *rated*, *nudity*, *mature*); an adult title never stays under *Family*;
-   - not at all: a film **reviewed** as *explicit* or *excluded* (44). A film only the rules put in those tiers
-     stays, behind the 18+ choice, off the shelf and off television, since the words that put it there are often
-     innocent (*Cell 2455, Death Row*; *The Dreamers*).
+5. `node build.mjs` reads `data/tv-classes.json.gz` and, by each title's On Demand visibility (`od`), writes into the page:
+   - `CINEMA_DATA.mature` — every title behind the 18+ choice (`od` adult), hidden until the viewer turns adult
+     titles on;
+   - the **Adult Cinema** shelf (`adult`) for adult cinema and the **Adult Documentary** shelf (`adultdoc`) for
+     adult documentaries, both in the *Adult* section; an adult title never stays under *Family*;
+   - a title for everyone (`od` public) with its classification's genres added to its shelves (a reclassified
+     drama joins *Drama*), and off *Family* if its rating is not general;
+   - not at all: a title `od` withheld.
 
 ## The viewer's choice
 
@@ -63,3 +119,9 @@ The list is written by the research scripts (`~/Projects/picture-show-live-resea
 film, add it there with its evidence and run steps 1–5 above, then the build in `tools/README.md`: a film added to
 `films` must be in the list **and** in `all_films.json`. To take one out, remove it from the list and rebuild: the
 next `build.py` drops it.
+
+To change a classification, change its decision in `~/Projects/picture-show-live-research/scripts/audit.py`
+(with its reason and confidence), run `python3 scripts/audit.py ~/Projects/picture-show-live` there — it writes
+`tools/mature-audit.json` and `docs/CLASSIFICATION-AUDIT.md` — then `python3 tools/tv/classify.py`, the TV build
+and `node build.mjs`. `tools/adulttest.mjs` and `tests/tv/categories.test.mjs` check that every programme airs only
+where its classification puts it and that nothing withheld is published.

@@ -26,17 +26,17 @@ function buildGenreBoard(){
     while(box.firstChild) box.removeChild(box.firstChild);
     sec.hidden=false;
     /* the adult shelf is offered even while its films are hidden: it is where they are turned on */
-    var list=CATS.filter(function(c){ return c.sec===which && (c.films.length || c.key==='adult'&&MATURE_ANY); });
+    var list=CATS.filter(function(c){ return c.sec===which && (c.films.length || c.sec==='adult'&&MATURE_ANY); });
     if(which!=='decade') list.sort(function(a,b){ return b.films.length-a.films.length; });
     if(!list.length){ sec.hidden=true; return; }
     list.forEach(function(c){
       var b=el('button','chip');
       b.style.setProperty('--c',c.color);
       b.appendChild(el('span','n',c.label));
-      if(c.key==='adult'&&!adultTitles){
+      if(c.sec==='adult'&&!adultTitles){
         b.appendChild(el('span','x18','18+'));
         b.setAttribute('aria-label',c.label+', for viewers 18 and over: asks before showing adult titles');
-        b.addEventListener('click',function(){ askAdult(function(){ go('#/g/adult'); }); });
+        b.addEventListener('click',function(){ askAdult(function(){ go('#/g/'+c.key); }); });
         box.appendChild(b); return;
       }
       b.appendChild(el('span','q',nfmt(c.films.length)));
@@ -76,7 +76,7 @@ adultHooks.push(function(on){
   buildGenreBoard(); fillCount();
   if(on) return;
   if(current&&isHidden(current)) closeCurtains();
-  if(view.cat&&view.cat.key==='adult') go('#/');
+  if(view.cat&&view.cat.sec==='adult') go('#/');
   else if(view.cat||view.query) showShowcase(view.cat,view.query);
 });
 

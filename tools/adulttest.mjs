@@ -19,7 +19,9 @@ async function fresh(hash = '') {
 }
 
 const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(ROOT + 'data/tv-classes.json.gz'))).mature;
-const withheld = Object.keys(M).filter(k => M[k].reviewed && (M[k].tier === 'explicit' || M[k].tier === 'excluded'));
+const withheld = Object.keys(M).filter(k => M[k].od === 'withheld');
+const reclassified = Object.keys(M).filter(k => M[k].od === 'public' && M[k].cls === 'general');
+const TIERRA = 'el-ultimo-amor-en-tierra-del-fuego-isabel-sarli-full-movie-argentina-1979';
 
 // ---- a first visit: nothing adult in sight
 await fresh(); await ev(`localStorage.clear()`); await fresh();
@@ -35,7 +37,7 @@ const st = await ev(`(()=>{const P=PICTURE_SHOW, M=P.mature, ids=Object.keys(M);
     secHidden:document.querySelector('#genreBoard .sec[data-sec="adult"]').hidden,
     hideBtn:!!document.querySelector('#genreBoard .sec[data-sec="adult"] .btn'),
     on:P.adultTitles(), chips:document.querySelectorAll('#genreBoard .chip').length, cats:CINEMA_DATA.cats.length};})()`);
-ok('adult titles are classified', st.n > 500, st.n + ' titles');
+ok('adult titles are classified', st.n > 400, st.n + ' titles');
 ok('hidden from browsing by default', st.inBrowse === 0 && st.inCats === 0 && st.browse === st.all - st.n, `${st.browse} of ${st.all} browsable`);
 ok('the lobby counts only what it shows', st.count.startsWith(st.browse.toLocaleString('en-US') + ' titles'), st.count);
 ok('the TV guide can still find every adult film', st.byId);
@@ -45,7 +47,12 @@ const word = st.sampleTitle.replace(/\(.*/, '').trim();
 ok('search finds no adult title', (await ev(`PICTURE_SHOW.search(${JSON.stringify(word)}).filter(f=>PICTURE_SHOW.mature[f.id]).length`)) === 0, word);
 ok('recently watched leaves them out', await ev(`(()=>{localStorage.setItem('pictureshow.v1',JSON.stringify({seen:{${JSON.stringify(st.sample)}:Date.now()},pos:{}}));return true;})()`));
 const leak = await ev(`(()=>{const s=JSON.stringify(CINEMA_DATA.films.map(f=>f[0]));return ${JSON.stringify(withheld)}.filter(k=>s.indexOf(JSON.stringify(k))>=0);})()`);
-ok('nothing reviewed as explicit or excluded is published', leak.length === 0 && withheld.length > 0, withheld.length + ' withheld' + (leak.length ? ', leaked: ' + leak.join(' ') : ''));
+ok('a film reclassified as an ordinary drama is for everyone, under its genres', await ev(`(()=>{const P=PICTURE_SHOW,f=P.FILMS.find(f=>f.id===${JSON.stringify(TIERRA)});
+  return !!f && !P.mature[f.id] && P.CATS.find(c=>c.key==='drama').films.includes(f) && P.CATS.find(c=>c.key==='romance').films.includes(f)
+    && !P.CATS.find(c=>c.key==='family').films.includes(f);})()`), 'El último amor en Tierra del Fuego (1979)');
+ok('every reclassified film is browsable without the 18+ choice', (await ev(`(()=>{const ids=new Set(PICTURE_SHOW.FILMS.map(f=>f.id));return ${JSON.stringify(reclassified)}.filter(k=>!ids.has(k)).length;})()`)) === 0, reclassified.length + ' films');
+ok('the Adult Documentary chip is offered, marked 18+, and Real Sex is not browsable', await ev(`!!document.querySelector('#genreBoard .sec[data-sec="adult"] .chip .x18') && document.querySelectorAll('#genreBoard .sec[data-sec="adult"] .chip').length===2 && !PICTURE_SHOW.FILMS.some(f=>f.id==='hborealsex') && PICTURE_SHOW.mature.hborealsex==='adultdoc'`));
+ok('nothing withheld (explicit, or a question of age or consent) is published', leak.length === 0 && withheld.length > 0, withheld.length + ' withheld' + (leak.length ? ', leaked: ' + leak.join(' ') : ''));
 await fresh();
 ok('recently watched leaves them out (after reload)', await ev(`document.getElementById('btnSeen').hidden`));
 
@@ -67,13 +74,15 @@ const on = await ev(`(()=>{const P=PICTURE_SHOW;return {on:P.adultTitles(), hash
   title:document.getElementById('scTitle').textContent, meta:document.getElementById('scMeta').textContent,
   pref:JSON.parse(localStorage.getItem('pictureshow.tv.v1')||'{}').adult, tv:document.getElementById('gAdult').getAttribute('aria-pressed'),
   browse:P.FILMS.length, fam:P.CATS.filter(c=>c.key==='family').reduce((a,c)=>a+c.films.filter(f=>P.mature[f.id]).length,0),
-  shelf:P.CATS.find(c=>c.key==='adult').films.filter(f=>!/^(erotic|sexploitation|sexcomedy|rated|nudity|mature)$/.test(P.mature[f.id])).length,
+  shelf:P.CATS.find(c=>c.key==='adult').films.filter(f=>!/^(erotic|sexploitation|sexcomedy|cult|rated|nudity|mature)$/.test(P.mature[f.id])).length,
+  docs:P.CATS.find(c=>c.key==='adultdoc').films.map(f=>f.id),
   hideBtn:!!document.querySelector('#genreBoard .sec[data-sec="adult"] .btn')};})()`);
 ok('"show adult titles" opens the shelf', on.on && on.hash === '#/g/adult' && on.show && /Adult Cinema/.test(on.title), on.meta);
 ok('remembered with the TV guide\'s preferences', on.pref === true);
 ok('the TV guide follows', on.tv === 'true');
 ok('every title is browsable', on.browse === st.all, on.browse + '');
-ok('the shelf holds only the public tiers', on.shelf === 0);
+ok('the Adult Cinema shelf holds only adult cinema', on.shelf === 0);
+ok('the Adult Documentary shelf holds Real Sex once adult titles are on', on.docs.includes('hborealsex'), on.docs.length + ' documentaries');
 ok('no adult title under Family', on.fam === 0);
 ok('"hide adult titles" is offered', on.hideBtn);
 ok('search finds adult titles now', (await ev(`PICTURE_SHOW.search(${JSON.stringify(word)}).filter(f=>PICTURE_SHOW.mature[f.id]).length`)) > 0);

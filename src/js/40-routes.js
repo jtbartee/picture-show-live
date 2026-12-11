@@ -35,7 +35,7 @@ function route(){
   }
   if((m=h.match(/^g\/(.+)$/))){
     var cat=CAT_BY_KEY[decodeURIComponent(m[1])];
-    if(cat&&cat.key==='adult'&&!adultTitles){ if(current) closeCurtains(); showLobby(); askAdult(route,function(){ go('#/'); }); return; }
+    if(cat&&cat.sec==='adult'&&!adultTitles){ if(current) closeCurtains(); showLobby(); askAdult(route,function(){ go('#/'); }); return; }
     if(cat){ if(current) closeCurtains(); qInput.value=''; showShowcase(cat,''); return; }
   }
   if((m=h.match(/^s\/(.+)$/))){

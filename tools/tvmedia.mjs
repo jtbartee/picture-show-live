@@ -47,7 +47,11 @@ for (const ch of all.filter((c, i) => c.num < 1000 || i % 97 === 0)) {
   for (const slot of attachChannel(net, ch.num, start, end)) {
     for (const it of slot.items) {
       if (it.card || it.end - it.start < 6 * 60e3) continue;
-      const pr = net.prog(slot.start, it.p), id = pr[0];
+      // a programme carried across an edition change belongs to the previous edition's store,
+      // which attachChannel does not load: sample only programmes of the edition being tested
+      const pr = net.prog(slot.start, it.p);
+      if (!pr) continue;
+      const id = pr[0];
       if (seen.has(id)) continue;
       const kinds = [];
       if (ch.num >= 1000 && ch.type === 'series') kinds.push('series');

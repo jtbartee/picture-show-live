@@ -1086,7 +1086,7 @@ var TV=(function(){
   $('#gAdult').addEventListener('click',function(){
     if(prefs.adult){ setAdult(false); return; }
     if(adultAsk&&adultAsk.showModal){ adultAsk.showModal(); $('#tvAdultYes').focus(); }
-    else if(window.confirm('Adult channels show mature films with sexual content and nudity, for viewers 18 and over. Show them?')) setAdult(true);
+    else if(window.confirm('Adult channels show adult cinema and documentaries about sexuality, with sexual content and nudity, for viewers 18 and over. Show them?')) setAdult(true);
   });
   $('#gAdult').setAttribute('aria-pressed',prefs.adult?'true':'false');
   if(adultAsk){

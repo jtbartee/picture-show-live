@@ -16,31 +16,40 @@ let data = fs.readFileSync(DATA,'utf8');
 let cinema = JSON.parse(data); // fail loudly on malformed data
 
 // Mature cinema (docs/MATURE-CINEMA.md). tools/tv/classify.py rates every On Demand
-// film; the page hides the mature ones until a viewer turns on adult titles (18+),
-// the same choice as the TV guide's adult channels. A film reviewed by hand as
-// explicit pornography, or with a question of age or consent left open, is not
-// published at all. Without the classes file (a test catalogue) nothing changes.
+// film, and each attribute is decided on its own (tools/mature-audit.json): On Demand
+// visibility (`od`) says whether a film is for everyone, behind the 18+ choice (the same
+// choice as the TV guide's adult channels) or not published; the shelves follow its
+// classification -- Adult Cinema for adult cinema, Adult Documentary for documentaries
+// that need the 18+ choice -- and a film reclassified as an ordinary drama, thriller or
+// comedy joins its genres' shelves. Without the classes file (a test catalogue) nothing changes.
 const CLASSES = path.join(ROOT,'data','tv-classes.json.gz');
-const PUBLIC_TIERS = new Set(['erotic','sexploitation','sexcomedy','rated','nudity','mature']);
 let adultNote = '';
 if (!process.env.CINEMA_DATA && fs.existsSync(CLASSES)) {
   const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(CLASSES))).mature || {};
-  const ci = cinema.cats.length;
-  cinema.cats.push(['adult','Adult Cinema','#5c1a2b','adult']);
+  const ci = cinema.cats.length, di = ci + 1;
+  cinema.cats.push(['adult','Adult Cinema','#5c1a2b','adult'], ['adultdoc','Adult Documentary','#4a2a3c','adult']);
+  const catIx = new Map(cinema.cats.map((c,i) => [c[0], i]));
   const noAdult = new Set(cinema.cats.map((c,i) => ['family','satmorning'].includes(c[0]) ? i : -1));
-  const mature = {}; let withheld = 0, shelf = 0;
+  const mature = {}; let withheld = 0, shelf = 0, docs = 0, general = 0;
   cinema.films = cinema.films.filter(f => {
     const m = M[f[0]];
-    if (!m || m.tier === 'documentary') return true;
-    if (m.reviewed && (m.tier === 'explicit' || m.tier === 'excluded')) { withheld++; return false; }
+    if (!m) return true;
+    if (m.od === 'withheld') { withheld++; return false; }
+    // a film for everyone: never Kids & Family if it has any mature content; its genres' shelves
+    if (m.od === 'public') {
+      if (m.rating !== 'general') f[6] = f[6].filter(i => !noAdult.has(i));
+      if (m.cls === 'general') { for (const g of m.genres || []) { const i = catIx.get(g); if (i != null && !noAdult.has(i) && !f[6].includes(i)) f[6].push(i); } general++; }
+      return true;
+    }
     mature[f[0]] = m.tier;
     f[6] = f[6].filter(i => !noAdult.has(i));
-    if (PUBLIC_TIERS.has(m.tier)) { f[6].push(ci); shelf++; }
+    if (m.cls === 'adult-cinema') { f[6].push(ci); shelf++; }
+    else if (m.cls === 'adult-documentary') { f[6].push(di); docs++; }
     return true;
   });
   cinema.mature = mature;
   data = JSON.stringify(cinema);
-  adultNote = `  ${Object.keys(mature).length} adult titles behind the 18+ choice (${shelf} on the Adult Cinema shelf), ${withheld} not published`;
+  adultNote = `  ${Object.keys(mature).length} adult titles behind the 18+ choice (${shelf} Adult Cinema, ${docs} Adult Documentary), ${withheld} not published, ${general} reclassified for everyone`;
 }
 // A film titled with a "<" would otherwise be able to close this very script
 // tag. \u003c is a plain JSON escape -- it parses back to "<" untouched.

@@ -471,16 +471,22 @@ console.log('\nPicture Show TV — browser tests\n');
      await p.eval('document.getElementById("tvNote").textContent'));
   let sp = new Set();
   for (let i = 0; i < 25; i++) { await p.eval('PICTURE_SHOW_TV.surprise()'); sp.add((await p.st()).num); }
-  ok('Surprise never picks an adult channel', !sp.has(818), sp.size + ' channels picked');
+  ok('Surprise never picks an adult channel', !sp.has(818) && !sp.has(7229) && !sp.has(7004), sp.size + ' channels picked');
+  await p.eval('PICTURE_SHOW_TV.tune(7229)'); await sleep(300);
+  ok('an adult documentary series channel (Real Sex, 7229) is refused too while adult channels are off', (await p.st()).num !== 7229 && !(await p.eval('PICTURE_SHOW_TV.guideRows()')).includes(7229));
   await p.click('#gAdult');
   ok('turning adult channels on asks first', await p.waitFor('document.getElementById("tvAdultAsk").open', 3000));
   await p.click('#tvAdultNo');
   ok('…and "Not now" leaves them off', await p.eval('!document.getElementById("tvAdultAsk").open&&!JSON.parse(localStorage.getItem("pictureshow.tv.v1")||"{}").adult&&!PICTURE_SHOW_TV.guideRows().includes(818)'));
   await p.click('#gAdult'); await p.waitFor('document.getElementById("tvAdultAsk").open', 3000);
   await p.click('#tvAdultYes');
-  ok('with adult channels on, the Adult category appears with its one channel', await p.waitFor('(()=>{const b=document.querySelector(\'.gFilters .chip[data-f="adult"]\'); return !!b&&b.querySelector(".q").textContent==="1"&&PICTURE_SHOW_TV.guideRows().includes(818);})()', 3000));
+  ok('with adult channels on, the Adult category appears', await p.waitFor('(()=>{const b=document.querySelector(\'.gFilters .chip[data-f="adult"]\'); return !!b&&+b.querySelector(".q").textContent>=1&&PICTURE_SHOW_TV.guideRows().includes(818);})()', 3000));
+  const adultQ = +(await p.eval('document.querySelector(\'.gFilters .chip[data-f="adult"] .q\').textContent'));
   await p.click('.gFilters .chip[data-f="adult"]'); await sleep(150);
-  ok('…the Adult chip shows exactly channel 818', JSON.stringify(await p.eval('PICTURE_SHOW_TV.guideRows()')) === '[818]');
+  // 818 and the channels of adult documentary series (Real Sex, 7229), nothing else, as many as the chip says
+  const adultRows = await p.eval('PICTURE_SHOW_TV.guideRows()');
+  ok('…the Adult chip shows 818 and the adult documentary series channels, as many as it counts', adultRows[0] === 818 && adultRows.includes(7229) &&
+     adultRows.every(n => n === 818 || n >= 1000) && adultRows.length === adultQ, JSON.stringify(adultRows) + ' chip ' + adultQ);
   await p.click('.gFilters .chip[data-f="family"]'); await sleep(150);
   ok('Kids & Family never lists the Adult channel', !(await p.eval('PICTURE_SHOW_TV.guideRows()')).includes(818));
   await p.eval('PICTURE_SHOW_TV.tune(818)');
@@ -489,7 +495,7 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('the preference is remembered in this browser', await p.waitFor('JSON.parse(localStorage.getItem("pictureshow.tv.v1")).adult===true', 3000));
   sp = new Set();
   for (let i = 0; i < 25; i++) { await p.eval('PICTURE_SHOW_TV.surprise()'); sp.add((await p.st()).num); }
-  ok('Surprise still never picks the Adult channel', !sp.has(818));
+  ok('Surprise still never picks the Adult channel', !sp.has(818) && !sp.has(7229) && !sp.has(7004));
   await p.eval('PICTURE_SHOW_TV.tune(818)'); await p.waitFor('PICTURE_SHOW_TV.state().num===818', 5000);
   await p.click('#gAdult');
   ok('turning adult channels off leaves the Adult channel at once', await p.waitFor('PICTURE_SHOW_TV.state().num!==818&&!document.querySelector(\'.gFilters .chip[data-f="adult"]\')&&!PICTURE_SHOW_TV.guideRows().includes(818)', 4000));

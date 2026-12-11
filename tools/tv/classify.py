@@ -268,6 +268,36 @@ def load_reviewed():
     for i, c in L['corrections'].items(): R[i] = {'tier': c['tier'], 'why': 'reviewed: ' + c['why']}
     return R
 
+# The classification audit (tools/mature-audit.json, docs/MATURE-CINEMA.md "Classification"):
+# a record per title in which genre, rating, advisories, documentary status, sexual subject,
+# erotic-cinema classification, channel and On Demand visibility are each decided on their own.
+# It overrides both the keyword rules and the reviewed tiers above.
+def load_audit():
+    p = os.path.join(HERE, '..', 'mature-audit.json')
+    return json.load(open(p))['titles'] if os.path.exists(p) else {}
+
+# The legacy tier of an audited title (kept so that older readers of tv-classes still work)
+def audit_tier(a):
+    c = a['cls']
+    if c == 'adult-cinema':
+        e = a.get('erotic') or ''
+        return ('sexcomedy' if 'comedy' in e else 'sexploitation' if re.search(r'sexploitation|nudie', e)
+                else 'cult' if re.search(r'cult|animation', e) else 'erotic')
+    return {'adult-documentary': 'adultdoc', 'mature': 'restricted', 'withheld': 'withheld',
+            'general': 'general', 'documentary': 'documentary', 'duplicate': 'duplicate'}[c]
+
+# What the keyword rules' tiers mean, attribute by attribute, for a title nobody has audited
+RULE_ATTRS = {
+    'documentary': {'cls': 'documentary', 'rating': 'general', 'documentary': True, 'sexual': 'subject', 'channel': 'genre', 'od': 'public'},
+    'explicit': {'cls': 'mature', 'rating': 'adult', 'sexual': 'central', 'channel': 'none', 'od': 'adult'},
+    'excluded': {'cls': 'mature', 'rating': 'adult', 'sexual': 'central', 'channel': 'none', 'od': 'adult'},
+}
+def rule_attrs(tier):
+    return RULE_ATTRS.get(tier) or {'cls': 'adult-cinema', 'rating': 'adult', 'sexual': 'central', 'erotic': tier, 'channel': '818', 'od': 'adult'}
+
+AUDIT_KEYS = ('cls', 'genre', 'genres', 'rating', 'advisories', 'documentary', 'sexual', 'erotic', 'channel', 'od',
+              'confidence', 'duplicateOf', 'withheld', 'parts')
+
 def main():
     elig = json.load(gzip.open(D + 'tv-eligible.json.gz', 'rt', encoding='utf-8'))
     # On Demand hides adult films until a viewer opts in, so every film in it is classified
@@ -278,6 +308,7 @@ def main():
     extra = [{'id': f[0], 'title': f[1], 'year': f[3] or 0, 'cats': [ckeys[i] for i in f[6]], 'creator': f[7], 'od': True}
              for f in cd['films'] if f[0] not in seen]
     reviewed = load_reviewed()
+    audit = load_audit()
     ids = seen | {t['id'] for t in extra}
     meta = {x['identifier']: x for x in json.load(open(D + 'all_films.json')) if x['identifier'] in ids}
     desc = {x['identifier']: x.get('description') or '' for x in json.load(open(D + 'all_desc.json')) if x['identifier'] in ids}
@@ -301,6 +332,12 @@ def main():
         if t['id'] in reviewed:
             v = reviewed[t['id']]
             r = {'tier': v['tier'], 'points': max(2, r['points'] if r else 0), 'why': [v['why']] + (r['why'] if r else []), 'reviewed': True}
+        if t['id'] in audit:
+            a = audit[t['id']]
+            r = {'tier': audit_tier(a), 'points': r['points'] if r else 0, 'why': ['audited: ' + a['why']] + (r['why'] if r else []),
+                 'reviewed': True, 'audited': True, **{k: a[k] for k in AUDIT_KEYS if k in a}}
+        elif r:
+            r = {**r, **rule_attrs(r['tier']), 'confidence': 'low'}
         if r:
             mat[t['id']] = r
             tiers[r['tier']] += 1
@@ -312,6 +349,8 @@ def main():
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     by = collections.Counter(k for v in items.values() for k, s in v.items() if s >= .5)
     print('classified', len(items), 'of', len(ids), 'items;', ', '.join(f'{k} {n}' for k, n in by.most_common()))
+    print('audited', sum(1 for v in mat.values() if v.get('audited')), 'of', len(audit), '| On Demand',
+          dict(collections.Counter(v['od'] for v in mat.values())), '| channel', dict(collections.Counter(v['channel'] for v in mat.values())))
     print('mature:', dict(tiers), '| reviewed', sum(1 for v in mat.values() if v.get('reviewed')), 'of', len(reviewed),
           '| On Demand only', sum(1 for t in extra if t['id'] in mat))
 

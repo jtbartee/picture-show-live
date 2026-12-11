@@ -2,7 +2,7 @@
 
 How the whole Picture Show catalogue was processed for television, measured by `python3 tools/tv/eligible.py` and
 `node tools/tv/build-tv.mjs`. Catalogue of 2026-12-10, public-domain cutoff 1930, rights-evidence manifest
-version 2, schedule version 2.2, edition `el4760x`. Every number below is counted from the data.
+version 2, schedule version 2.2, edition `e1b8sfzc`. Every number below is counted from the data.
 None is estimated.
 
 ## The catalogue
@@ -154,7 +154,7 @@ Generated from every catalogue programme (`tools/tv/candidates.py`); every candi
 
 | | Candidates | On the air |
 |---|---:|---:|
-| Series (three or more unique episodes) | 9,194 | 9,107 |
+| Series (three or more unique episodes) | 9,194 | 9,108 |
 | Genre, decade and media-type mixes (eight or more programmes) | 916 | 913 |
 
 Every candidate is also in the channel directory (`tv-directory.json`).
@@ -176,11 +176,11 @@ On Demand catalogue is unchanged.
 |---|---:|
 | Technically playable programmes | 830,330 |
 | Programmes the TV build schedules from (after its own trailer/extra and duplicate-short checks) | 811,671 |
-| Unique programmes actually scheduled on at least one channel | 757,135 |
-| Channel memberships (a programme on five channels counts five times) | 10,664,070 |
-| Unique scheduled programming hours | 459668 |
-| Enabled channels | 10114 |
-| Dedicated television series channels | 9107 |
+| Unique programmes actually scheduled on at least one channel | 757,342 |
+| Channel memberships (a programme on five channels counts five times) | 10,667,409 |
+| Unique scheduled programming hours | 459923 |
+| Enabled channels | 10115 |
+| Dedicated television series channels | 9108 |
 | Disabled candidate channels | 4391 |
 
-Channels by number band (the guide's categories, which overlap, are counted in docs/CHANNEL-AUDIT.md): cinema 30 · retro 18 · anim 8 · family 4 · eras 12 · doc 6 · arts 3 · special 8 · tv 4 · adult 1 · series 9107 · mixes 913.
+Channels by number band (the guide's categories, which overlap, are counted in docs/CHANNEL-AUDIT.md): cinema 30 · retro 18 · anim 8 · family 4 · eras 12 · doc 6 · arts 3 · special 8 · tv 4 · adult 1 · series 9108 · mixes 913.
