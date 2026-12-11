@@ -153,6 +153,12 @@
       "match": "^\\s*blood beach\\b",
       "tier": "mature",
       "points": -2
+    },
+    {
+      "name": "Toxic Yuri Game Jam 2026: Lacuna Theater (a video game about the film industry)",
+      "match": "\\btoxic yuri game jam\\b",
+      "tier": "mature",
+      "points": -3
     }
   ]
 }

@@ -1,0 +1,2928 @@
+{
+ "_note": "Mature cinema for On Demand and the Adult channel (818). Written by the mature-cinema discovery project (see docs/MATURE-CINEMA.md). `films` are added to the catalogue as the synthetic shelf mature_cinema (tools/mature.mjs); `replace` swaps a broken catalogue copy for a complete upload; `corrections` set the mature tier of titles already in the catalogue. tools/tv/classify.py applies every tier here over its own evidence. Tiers: erotic, sexploitation, sexcomedy, rated, nudity, mature (public, channel 818); documentary (general channels); explicit, excluded (no public channel). Every entry was reviewed by hand.",
+ "generated": "2026-12-10",
+ "films": [
+  {
+   "id": "crgs_20221103",
+   "title": "Chinese Erotic Ghost Story",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; word tag: sex; sexual-content wording: erotic; documented work: Hong Kong Category III (non-violent erotic)",
+   "year": 1998
+  },
+  {
+   "id": "devils-women-web",
+   "title": "Devils Women",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: cat iii",
+   "year": 1996
+  },
+  {
+   "id": "dont-stop-my-crazy-love-for-you-1993",
+   "title": "Don't Stop My Crazy Love for You (1993)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: category iii",
+   "year": 1993
+  },
+  {
+   "id": "erotic-ghost-story-ii-1991",
+   "title": "Erotic Ghost Story II 1991",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: sex; word tag: nudity; genre tag: cat iii; sexual-content wording: erotic; documented work: Hong Kong Category III (non-violent erotic); documented filmmaker/performer: Amy Yip",
+   "year": 1991
+  },
+  {
+   "id": "erotic-ghost-story-iii-1992",
+   "title": "Erotic Ghost Story III 1992",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: sex; word tag: nudity; genre tag: cat iii; documented work: Hong Kong Category III (non-violent erotic)",
+   "year": 1992
+  },
+  {
+   "id": "expensivetasteshofan",
+   "title": "Ho Fan's Expensive Tastes (1982)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: cat iii",
+   "year": 1982
+  },
+  {
+   "id": "ms-butterfly",
+   "title": "Lam Fai-Wong's Ms Butterfly",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: cat iii",
+   "year": 1993
+  },
+  {
+   "id": "pretty-ghostess-story-web",
+   "title": "Pretty Ghostress Story",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: cat iii; sexual-content wording: sex scene",
+   "year": 1992
+  },
+  {
+   "id": "viva.-erotica.-1996",
+   "title": "Viva Erotica (1996)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: Category III; sexual-content wording: nudity",
+   "year": 1996,
+   "note": "\"forced\" appears in the description of a film about filmmaking"
+  },
+  {
+   "id": "hong-kong-night-guide-1997",
+   "title": "豪情夜生活 (Hong Kong Night Guide) (1997)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: category iii; lead sentence: category III",
+   "year": 1997
+  },
+  {
+   "id": "fanny-hill-1964",
+   "title": "Fanny Hill (1964)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "documented work: Russ Meyer: roughies/nudies; documented filmmaker/performer: Russ Meyer",
+   "year": 1964
+  },
+  {
+   "id": "les-belles-dames-du-temps-jadis",
+   "title": "Les Belles Dames Du Temps Jadis",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: film erotique"
+  },
+  {
+   "id": "the.immoral.mr.teas.1959",
+   "title": "The Immoral Mr. Teas (1959)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "documented work: Russ Meyer: roughies/nudies; documented filmmaker/performer: Russ Meyer",
+   "year": 1959
+  },
+  {
+   "id": "behind-convent-walls-1978",
+   "title": "Behind Convent Walls (1978)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Walerian Borowczyk works; documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1978,
+   "note": "convent: adult nuns (Borowczyk)"
+  },
+  {
+   "id": "cat-in-heat-the-la-gatta-in-calore-1972",
+   "title": "Cat In Heat, The La Gatta In Calore 1972",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; documented work: Warhol/Morrissey, Anger, Smith, Waters underground",
+   "year": 1972
+  },
+  {
+   "id": "la-marge",
+   "title": "La Marge",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: nude; word tag: nudité; description/title: film érotique; documented work: Walerian Borowczyk works; documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1976
+  },
+  {
+   "id": "top-sensation-1969_20261128",
+   "title": "Top Sensation 1969",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "word tag: sex; word tag: nudity; documented filmmaker/performer: Edwige Fenech",
+   "year": 1969
+  },
+  {
+   "id": "alyse-et-chloe",
+   "title": "Alyse et Chloé",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "tag: erotique; word tag: nudité; word tag: nudity",
+   "year": 1970
+  },
+  {
+   "id": "fleshy-doll-1",
+   "title": "Andrea Bianchi's Fleshy Doll -Misinnocence",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; lead sentence: A late erotic film; sexual-content wording: erotic",
+   "year": 1995
+  },
+  {
+   "id": "attack-of-the-60-foot-centerfolds-1995-rus-avo",
+   "title": "Attack of the 60 Foot Centerfolds 1995 RUS VO",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: erotica; sexual-content wording: erotic",
+   "year": 1995
+  },
+  {
+   "id": "ceremonie-damour",
+   "title": "Cérémonie d'amour",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: érotique; documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1987
+  },
+  {
+   "id": "der-ruf-der-blonden-gottin-1977",
+   "title": "Der Ruf Der Blonden Göttin (1977)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "tag: erótico; documented filmmaker/performer: Jess Franco",
+   "year": 1977
+  },
+  {
+   "id": "dont.-change.-hands.-1975",
+   "title": "Don´t Change Hands (Change Pas de Main, 1975",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; genre tag: erotic cinema",
+   "year": 1975
+  },
+  {
+   "id": "emmanuelle-first-contact",
+   "title": "Emmanuelle First Contact",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "sexual-content wording: erotic; documented work: Emmanuelle series",
+   "year": 1994
+  },
+  {
+   "id": "erotic-confessions-pleasure",
+   "title": "Erotic Confessions Pleasure",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: erotic; sexual-content wording: erotic",
+   "year": 1994
+  },
+  {
+   "id": "expertos-en-tetologia-1992-roman-grumberg-480p",
+   "title": "Expertos En Tetología (1992 )",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: sexy; tag: erotik",
+   "year": 1992
+  },
+  {
+   "id": "friendly.-favors.-1980",
+   "title": "Friendly Favors | High Test Girls (1980)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; word tag: 18+; genre tag: x-rated",
+   "year": 1980
+  },
+  {
+   "id": "l-histoire-tres-bonne-et-tres-joyeuse-de-colinot-trousse-chemise",
+   "title": "Colinot trousse-chemise (1973)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: érotique; word tag: nude; word tag: nudité",
+   "year": 1973,
+   "note": "\"kidnapped\" in a farce plot"
+  },
+  {
+   "id": "LeCaldeNottiDiDonGiovanni1971EFenechBBouchet",
+   "title": "Le Calde Notti Di Don Giovanni",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "tag: erotico; documented filmmaker/performer: Edwige Fenech",
+   "year": 1971
+  },
+  {
+   "id": "liao-zhai-home-for-the-intimate-ghosts-1991",
+   "title": "Liao Zhai Home For The Intimate Ghosts (1991)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "tag: erotic; sexual-content wording: erotic, nudity",
+   "year": 1991
+  },
+  {
+   "id": "madame-aema-aema-buin-1982-english-subtitles",
+   "title": "Madame Aema (1982)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; word tag: adult; description/title: the first erotic film; sexual-content wording: erotic; documented work: Korean ero films",
+   "year": 1982,
+   "note": "prison: the heroine's husband is in prison"
+  },
+  {
+   "id": "madame-claude_202309",
+   "title": "Madame Claude",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotique; word tag: nudité; word tag: nudity; sexual-content wording: prostitution; documented filmmaker/performer: Just Jaeckin",
+   "year": 1977
+  },
+  {
+   "id": "madame-claude-2",
+   "title": "Madame Claude 2",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "tag: erotique; word tag: nudité; word tag: nudity; sexual-content wording: voyeur",
+   "year": 1981
+  },
+  {
+   "id": "o-gosto-do-pecado.-1980.720p.-hdtvrip.-avc-gooz",
+   "title": "O Gosto Do Pecado 1980",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; genre tag: erotic cinema",
+   "year": 1980
+  },
+  {
+   "id": "pra.-ficar.-nua",
+   "title": "Pra Ficar Nua, Cachê Dobrado (1977)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "lead sentence: filme erótico",
+   "year": 1977
+  },
+  {
+   "id": "swann.in.-love.-1984",
+   "title": "Swann In Love (1984)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: erotic; sexual-content wording: courtesan",
+   "year": 1984
+  },
+  {
+   "id": "10333115910683",
+   "title": "The Velvet Vampire (1971)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: cine erótico",
+   "year": 1971
+  },
+  {
+   "id": "kinky-kong-360p",
+   "title": "kinky kong 2006",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotica; lead sentence: An excellent erotic film; sexual-content wording: erotic",
+   "year": 2006
+  },
+  {
+   "id": "an_empty_dream",
+   "title": "An Empty Dream (1965)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; genre tag: erotic film; lead sentence: a 1965 South Korean avant-garde erotic drama; sexual-content wording: erotic, sexual fantasies",
+   "year": 1965
+  },
+  {
+   "id": "chatrak-2011",
+   "title": "Chatrak (2011)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 2011 Indian Bengali erotic drama; sexual-content wording: erotic",
+   "year": 2011
+  },
+  {
+   "id": "different-strokes",
+   "title": "Different Strokes",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 1998 erotic drama; sexual-content wording: erotic",
+   "year": 1998
+  },
+  {
+   "id": "as3-tobetwenty-dc-hd",
+   "title": "Fernando Di Leo's To Be Twenty - Avere Vent'anni (1978) HD Director's Cut Reconstruction",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: erotic film; description/title: a cheeky sex comedy; sexual-content wording: erotic",
+   "year": 1978
+  },
+  {
+   "id": "manji-mai-3",
+   "title": "Keiichirō Yoshida's Manji Mai 3",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; lead sentence: An edo period erotic drama; sexual-content wording: erotic",
+   "year": 1996
+  },
+  {
+   "id": "lovers_are_wet",
+   "title": "Lovers Are Wet (1973)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: nikkatsu roman porno; tag: erotic; lead sentence: a 1973 Japanese erotic drama; sexual-content wording: erotic, steamy; documented filmmaker/performer: Tatsumi Kumashiro",
+   "year": 1973
+  },
+  {
+   "id": "lucia-e-o-sexo.-2001.1080p.-web-dl.x-264.-dual.-2.0",
+   "title": "Lucía y el sexo (2001)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: erotic drama; documented work: European art-house mature",
+   "year": 2001
+  },
+  {
+   "id": "office_pisawat",
+   "title": "Office Pisawat (2011)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotica; genre tag: erotic film; lead sentence: a 2011 Thai erotic drama; sexual-content wording: erotic",
+   "year": 2011
+  },
+  {
+   "id": "play-imoral",
+   "title": "Play Imoral",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: cat3; tag: erotic; word tag: sex; sexual-content wording: erotic"
+  },
+  {
+   "id": "lovers-time",
+   "title": "Shinichirô Sawai's Lover's Time",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: A Japanese erotic drama; sexual-content wording: erotic",
+   "year": 1987
+  },
+  {
+   "id": "the-girl-in-a-swing-american-supernatural-erotic-drama-film-in-full-length-milkomida-movies",
+   "title": "The Girl In A Swing",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 1988 American supernatural erotic drama; sexual-content wording: erotic",
+   "year": 1988
+  },
+  {
+   "id": "when-will-i-be-loved-2004",
+   "title": "When Will I Be Loved (2004)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 2004 American erotic drama; sexual-content wording: erotic",
+   "year": 2004
+  },
+  {
+   "id": "downtown-die-nackten-puppen-der-unterwelt-1975",
+   "title": "Downtown, Die Nackten Puppen Der Unterwelt 1975",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "word tag: sex; word tag: nudity; documented filmmaker/performer: Jess Franco",
+   "year": 1975
+  },
+  {
+   "id": "il_profumo_del_male",
+   "title": "Il profumo del male (1987)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: erotic horror; tag: erotic; lead sentence: a 1987 Italian erotic horror; sexual-content wording: erotic",
+   "year": 1987
+  },
+  {
+   "id": "lonely-road-camino-solitario-1984",
+   "title": "Lonely Road, Camino Solitario 1984",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "word tag: nudity; word tag: sex; documented filmmaker/performer: Jess Franco",
+   "year": 1984
+  },
+  {
+   "id": "24-exposures-2013",
+   "title": "24 Exposures (2013)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 2013 erotic thriller; sexual-content wording: erotic, fetish",
+   "year": 2013
+  },
+  {
+   "id": "a-night-in-nude",
+   "title": "A Night In Nude (ヌードの夜)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "tag: erotic; sexual-content wording: nude",
+   "year": 1993
+  },
+  {
+   "id": "donna_1997",
+   "title": "Donna? (1997)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: softcore; tag: erotic; lead sentence: a 1997 Italian erotic thriller; sexual-content wording: erotic",
+   "year": 1997,
+   "note": "\"revenge\" in an adult erotic-thriller plot"
+  },
+  {
+   "id": "half-moon-street-1986",
+   "title": "Half Moon Street (1986)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "lead sentence: a 1986 American erotic thriller; sexual-content wording: erotic",
+   "year": 1986
+  },
+  {
+   "id": "il-miele-del-diavolo-the-devils-honey-1986-1080p-h-264-ac-3-ita-eng-sub-eng-mircrew",
+   "title": "Il Miele Del Diavolo (The Devils Honey, 1986)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "tag: erotic; lead sentence: softcore thriller; sexual-content wording: erotic",
+   "year": 1986
+  },
+  {
+   "id": "no-man-no-cry",
+   "title": "No Man, No Cry",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: pinku; lead sentence: A haunting erotic thriller; sexual-content wording: erotic",
+   "year": 1998
+  },
+  {
+   "id": "1963jacksmithflamingcreaturesokok",
+   "title": "1963 Jack Smith Flaming Creatures",
+   "tier": "mature",
+   "confidence": "medium",
+   "evidence": "word tag: sex; documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Jack Smith",
+   "year": 1963
+  },
+  {
+   "id": "inauguration-of-the-pleasure-dome-kenneth-anger-usa-1954",
+   "title": "Inauguration of the pleasure dome (Kenneth Anger, USA, 1954)",
+   "tier": "mature",
+   "confidence": "low",
+   "evidence": "documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Kenneth Anger",
+   "year": 1954
+  },
+  {
+   "id": "kenneth_anger_1963",
+   "title": "Kenneth Anger's Scorpio Rising (1963)",
+   "tier": "mature",
+   "confidence": "low",
+   "evidence": "documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Kenneth Anger",
+   "year": 1963
+  },
+  {
+   "id": "my-hustler-1965",
+   "title": "My Hustler 1965",
+   "tier": "mature",
+   "confidence": "low",
+   "evidence": "documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Andy Warhol",
+   "year": 1965
+  },
+  {
+   "id": "the-cloud-door-1994",
+   "title": "The Cloud Door (1994)",
+   "tier": "mature",
+   "confidence": "low",
+   "evidence": "tag: erotica; sexual-content wording: sensual",
+   "year": 1994
+  },
+  {
+   "id": "cherry-harry-and-raquel-1969",
+   "title": "Cherry, Harry and Raquel (1969)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "sexual-content wording: full frontal male nudity, nude; documented work: Russ Meyer: Cherry, Harry & Raquel; documented filmmaker/performer: Russ Meyer",
+   "year": 1969
+  },
+  {
+   "id": "the-shiver-of-the-vampires-1971",
+   "title": "Le Frisson des vampires (Shiver of the Vampires) (1971)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "word tag: nude; word tag: sex; sexual-content wording: erotic; documented filmmaker/performer: Jean Rollin",
+   "year": 1971,
+   "creator": "Jean Rollin"
+  },
+  {
+   "id": "TheSatanist1968240p",
+   "title": "THE SATANIST 1968",
+   "tier": "sexploitation",
+   "confidence": "low",
+   "evidence": "word tag: nudity; description/title: softcore sex; sexual-content wording: lots of nudity",
+   "year": 1968
+  },
+  {
+   "id": "00004-3",
+   "title": "Arietta: Uncut (1989) Akio Jissoji",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1989
+  },
+  {
+   "id": "ballads-1993",
+   "title": "Ballads (1993)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: pink film; lead sentence: pink film",
+   "year": 1993
+  },
+  {
+   "id": "big-t-monastery",
+   "title": "Big T Monastery",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1995
+  },
+  {
+   "id": "Bijoryoshokukokishin",
+   "title": "Bijo: Ryôshoku Kôkishin (1985) Tsutomu Watanabe",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1985
+  },
+  {
+   "id": "Boinkai",
+   "title": "Boin no o-yado: Jukujo dai enkai!",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2016
+  },
+  {
+   "id": "bumpkin-soup-what-a-great-movie-also-i-love-you-yoriko-doguchi-mwah",
+   "title": "Bumpkin Soup (1985) - dir. Kiyoshi Kurosawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1985
+  },
+  {
+   "id": "cinema-homo-paradise",
+   "title": "Cinema Homo Paradise",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku; description/title: pink film",
+   "year": 1993
+  },
+  {
+   "id": "dream-labyrinth-1988",
+   "title": "Dream's Labyrinth",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1988
+  },
+  {
+   "id": "hong-kong-requeim",
+   "title": "Erotic Journey: Love Affair in Hong Kong [France] [Region 2]",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; word tag: mature; genre tag: roman porno",
+   "year": 2010
+  },
+  {
+   "id": "female-neo-ninjas-pinku-eiga",
+   "title": "Female Neo Ninjas Pinku Eiga (ピンク映画)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "lead sentence: Pinku Eiga"
+  },
+  {
+   "id": "gokuraku-onsen-bakunyuu-hot-water",
+   "title": "Gokuraku Sento",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2011
+  },
+  {
+   "id": "the-harlem-valentine-day-1982",
+   "title": "Harlem Valentines Day: Blood Is Sex (1982)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku eiga",
+   "year": 1982
+  },
+  {
+   "id": "hell-in-a-bottle",
+   "title": "Hell In A Bottle",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: roman porno",
+   "year": 1986
+  },
+  {
+   "id": "hitozuma-dragon",
+   "title": "Hitozuma Dragon",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2017
+  },
+  {
+   "id": "HITODUMAONANIEAMAISHIBIRE",
+   "title": "Hitozuma onanie: Amai shibire (1990) Kazuhiro Sano",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1990,
+   "note": "人妻 means married woman"
+  },
+  {
+   "id": "hunters-sense-of-touch.-1995.-vhsrip.-cg_202602",
+   "title": "Hunters' Sense of Touch (狩人たちの触覚, 1995)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku eiga",
+   "year": 1995
+  },
+  {
+   "id": "yuko-sawaki",
+   "title": "I Can't Wait Until It Gets Hot",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku eiga; sexual-content wording: erotic",
+   "year": 1987
+  },
+  {
+   "id": "i-wanna-drive-you-insane-kuruwasetaino-1998",
+   "title": "I Wanna Drive You Insane (Kuruwasetai no 1998)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku; sexual-content wording: sadomasochistic",
+   "year": 1998
+  },
+  {
+   "id": "flesh-futon",
+   "title": "Kan Mukai's Flesh Futon",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: pink film; lead sentence: pink film",
+   "year": 1971
+  },
+  {
+   "id": "tcv-j-5x-yh",
+   "title": "Kokan no junshin - porori to tsunagaru",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2017
+  },
+  {
+   "id": "00005-3-1",
+   "title": "La Valse: Uncut (1990) Akio Jissoji",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1990
+  },
+  {
+   "id": "love-doll-angela",
+   "title": "Love Doll Angela",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2018
+  },
+  {
+   "id": "love_foolery_case_for_a_severed_head",
+   "title": "Love Foolery Case for a Severed Head / 生首情痴事件",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: pinku eiga; lead sentence: Pinku Eiga",
+   "year": 1967
+  },
+  {
+   "id": "metomic-action-0011-maruhi-spy-zeccho-daisakusen",
+   "title": "Metomic Action 0011 Maruhi Spy Zeccho Daisakusen (1992) Takao Nakano",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1992
+  },
+  {
+   "id": "00006-4",
+   "title": "Mibôjin geshuku: Hatsunaki (1979) Shinya Yamamoto",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1979,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00002-2",
+   "title": "Monzetsu biyôshi: Iro geshô (1984) Yukio Kitazawa",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1984
+  },
+  {
+   "id": "00001-4",
+   "title": "Nami Etsuko in Aoi Tori Doko ni (1984) Masaharu Segawa",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: adult; genre tag: pink film; description/title: Roman Porno; sexual-content wording: erotic, nudity, seductive",
+   "year": 1984
+  },
+  {
+   "id": "01-toshiki",
+   "title": "New Apartment Complex Wife: Adultery is a Taste of Honey",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1999,
+   "note": "団地妻 apartment wife"
+  },
+  {
+   "id": "apartment-wife-swapping",
+   "title": "New Apartment Wife: Swapping",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1975,
+   "note": "apartment wife"
+  },
+  {
+   "id": "hage_20260112",
+   "title": "Nippon sex Manyûki (1973) Shun Akiyama",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1973
+  },
+  {
+   "id": "00004-4",
+   "title": "Nureta kuchibiru: Shinayaka ni atsuku (1980) Genji Nakamura",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: adult; genre tag: pink film; description/title: pink film",
+   "year": 1980
+  },
+  {
+   "id": "ol_20260805",
+   "title": "OL 濡れて堕ちる (1983) Toshimitsu Masuda",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1983
+  },
+  {
+   "id": "ol-gokuhikankei",
+   "title": "OL・極秘関係",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku"
+  },
+  {
+   "id": "2004-pink-ribbon",
+   "title": "Pink Ribbon (2004) - pink film documentary, subtitled - D: Kenjiro Fujii",
+   "tier": "documentary",
+   "confidence": "high",
+   "evidence": "genre tag: pink film; lead sentence: pink film; documented filmmaker/performer: Koji Wakamatsu",
+   "year": 2004
+  },
+  {
+   "id": "20260106_20260106_1319",
+   "title": "Rough Sketch of a Spiral: Rasen no Sobyo (1991) Yasufumi Kojima",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku eiga",
+   "year": 1991
+  },
+  {
+   "id": "SHIRAKAWAKAZUKO",
+   "title": "SEX奥の手秘話 (1971) Kaoru Umezawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1971
+  },
+  {
+   "id": "sadistichandmasochistic",
+   "title": "Sadistic and Masochistic (2001)",
+   "tier": "documentary",
+   "confidence": "high",
+   "evidence": "genre tag: pinku eiga; lead sentence: Roman Porno; documented filmmaker/performer: Masaru Konuma",
+   "year": 2001
+  },
+  {
+   "id": "wakamonokibunochisso",
+   "title": "Saya Takagi in Wakamono Kibun no Kiso Chisiki (1985) Hiroto Yamagishi",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1985
+  },
+  {
+   "id": "sensual-forest-beauty-copy",
+   "title": "Sensual Forest Beauty",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 2002
+  },
+  {
+   "id": "sexual-drive-2021",
+   "title": "Sexual Drive (セクシャルドライブ) (2021, Kota Yoshida)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pink film; description/title: pink film",
+   "year": 2021
+  },
+  {
+   "id": "SHIMIZUSETSUKOLOVEJUICE",
+   "title": "Shimizu Setsuko no Love Juice (1983) Hisashi Watanabe",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1983
+  },
+  {
+   "id": "00005-3-1_202601",
+   "title": "Shin Miboujin Geshuku Iroiro Oshiemasu (1977) Shinya Yamamoto",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1977,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00007-2_202601",
+   "title": "Shin Miboujin Geshuku Magari Anagari (1986) Akira Fukamachi",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1986,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00004-3_202601",
+   "title": "Shin Miboujin Geshuku Sugu Hairemasu (1976) Shinya Yamamoto",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1976,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "20260107_20260107_0720",
+   "title": "Shufu baishun takkyûbin (1985) Shinji Miura",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1985
+  },
+  {
+   "id": "20260108_20260108_1046",
+   "title": "Sukebe Tenkomori (1995) Takahisa Zeze",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1995
+  },
+  {
+   "id": "survey-map-of-a-paradise-lost-1988",
+   "title": "Survey Map Of A Paradise Lost (1988)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku eiga; word tag: adult",
+   "year": 1988
+  },
+  {
+   "id": "840671365845",
+   "title": "Tamamono (Lunch Box) 2004",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: pink film; lead sentence: Pink Film",
+   "year": 2004
+  },
+  {
+   "id": "the-fetist-atsui-toiki-1998-480p-audio-original-em-japones",
+   "title": "The Fetist (熱い吐息) (1998)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1998
+  },
+  {
+   "id": "the-glamorous-life-of-sachiko-hanai_202410",
+   "title": "The Glamorous Life Of Sachiko Hanai (2003)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku eiga",
+   "year": 2003
+  },
+  {
+   "id": "2titlevhs",
+   "title": "Toshirō Enomoto's Slow Motion + Masanori Sasaki's White Coat Performance",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pink film; word tag: adult",
+   "year": 1996
+  },
+  {
+   "id": "VICEACADEMY",
+   "title": "Vice Academy (1988) Rick Sloane Japanese VHS Version",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1988
+  },
+  {
+   "id": "wet-bomb",
+   "title": "Wet Bomb",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1987,
+   "note": "\"daughter\" is a sex-robot model"
+  },
+  {
+   "id": "2045_20251208",
+   "title": "Yasunari Izuma's 2045- The City of Women –Perverted City",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1994
+  },
+  {
+   "id": "abunaijouji-kedamononoshitatari",
+   "title": "あぶない情事 獣のしたたり (1998) Yoshitaka Kamata",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1998
+  },
+  {
+   "id": "1_20260223_202602",
+   "title": "いん画な落とし穴 (1987) Goro Azumaji",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1987
+  },
+  {
+   "id": "1970-1_202611",
+   "title": "うす濡れパンティー (2001) Kazuyoshi Sekine",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2001
+  },
+  {
+   "id": "20260306_20260306_1108",
+   "title": "おんな地獄唄 尺八弁天 (1970) Mamoru Watanabe",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1970
+  },
+  {
+   "id": "20260809_20260809_0513",
+   "title": "さすらいの性 (1978) Yukio Kitazawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1978
+  },
+  {
+   "id": "00006_20261124_0907",
+   "title": "そこが私の性感帯",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku"
+  },
+  {
+   "id": "20260805_20260805_2311",
+   "title": "ぬるぬる燗燗 (1996) Yoichi Nishiyama",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1996
+  },
+  {
+   "id": "1_20260922_20260922_0239",
+   "title": "わいせつ性楽園 ～おじさまと私～ (2009) Naoyuki Tomomatsu",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2009
+  },
+  {
+   "id": "00003_20261024",
+   "title": "イヴちゃんの花びら (1984) Shun Nakahara",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984
+  },
+  {
+   "id": "a-1_20260926",
+   "title": "ザ・種馬 (1986) Gunji Kawasaki",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1986
+  },
+  {
+   "id": "20260225_20260225_1101",
+   "title": "ザ・穴場痴帯 (1983) Kinya Ogawa",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1983
+  },
+  {
+   "id": "00002_20261024_1052",
+   "title": "スキャンダラス・ボディ (1993) Kan Mukai",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1993
+  },
+  {
+   "id": "20260910_20260910_0939",
+   "title": "タクシードライバー 白昼の陶酔 (1983) Koji Kamoda",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1983
+  },
+  {
+   "id": "20260916_20260916_1213",
+   "title": "チコという女 可愛い肌 (1965) Giichi Nishihara",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1965
+  },
+  {
+   "id": "b-1_20260926",
+   "title": "ハウスレス・ホーム (2003) Taro Araki",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2003
+  },
+  {
+   "id": "c-1_20261010",
+   "title": "ブルーフィルムの狂宴 (1982) Kensuke Sawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1982
+  },
+  {
+   "id": "heavysex-87",
+   "title": "ヘビーSEX'87 感度良好 (1987) Naokazu Chinzei",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1987
+  },
+  {
+   "id": "maggie_202608",
+   "title": "マギーへの伝言 (1985) Banmei Takahashi",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1985
+  },
+  {
+   "id": "00004_20260921",
+   "title": "三人の浮気妻 (1975) Sanpei Nawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1975
+  },
+  {
+   "id": "20261118_20261118_0337",
+   "title": "三十路の後家さん よがり泣き (2001) Yuzuru Kenzaki",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2001
+  },
+  {
+   "id": "00002_20261011",
+   "title": "下半身美人 狂いそう (1980) Tsuyoshi Kuga",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1980
+  },
+  {
+   "id": "chinge-kusaman-4",
+   "title": "不倫 (1986) Chusei Sone",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1986
+  },
+  {
+   "id": "00004_20261011",
+   "title": "主婦の体験レポート わいせつな肌 (1980) Mamoru Watanabe",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1980
+  },
+  {
+   "id": "00001_20260807",
+   "title": "北原ちあき 桃色体験…する？(1984) Isao Hayashi",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984
+  },
+  {
+   "id": "danchizuma_hirusagari_no_joji",
+   "title": "団地妻 昼下がりの情事 / 団地妻 昼下りの情事",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1971,
+   "note": "団地妻 apartment wife (the first Roman Porno)"
+  },
+  {
+   "id": "kokusai-seikan-chitai",
+   "title": "国際性感地帯 (1980) Kensuke Sawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1980
+  },
+  {
+   "id": "hentai-fuufu",
+   "title": "変態夫婦 (1980) Koji Seki",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1980
+  },
+  {
+   "id": "NATSUREIKO",
+   "title": "夏麗子 ディープキッスは♀(ナニ)にして (1982) Jiro Komoro",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1982
+  },
+  {
+   "id": "00007_20261124_0907",
+   "title": "好色夫婦 罪つくりな蜜壺",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku"
+  },
+  {
+   "id": "00002_20261127",
+   "title": "好色未亡人オナニー塾 (1984) Akifumi Kageyama",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "asoko-2",
+   "title": "完全なる同性愛 (1971) Genji Nakamura",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1971
+  },
+  {
+   "id": "00002-2_20260911",
+   "title": "山本晋也のほとんどビョーキシリーズ セックス怪談 弁天様の浮気 Shinya Yamamoto",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku"
+  },
+  {
+   "id": "MORIKAWAMARIKO",
+   "title": "巨乳修道院 (1995) Sachi Hamano",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1995
+  },
+  {
+   "id": "post195-tt0261786",
+   "title": "巨根伝説 美しき謎 (Beautiful Mystery) (1983)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pink film",
+   "year": 1983
+  },
+  {
+   "id": "maboroshi-no-onna-phantom-lady",
+   "title": "幻の女 ファントム・レディ (1983) Akiyuki Nosaka",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1983
+  },
+  {
+   "id": "YOKUJOUKANGOFU",
+   "title": "強烈セックス診断 欲情看護婦 (1981) Kazuo Komizu",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1981
+  },
+  {
+   "id": "oppaiman-4",
+   "title": "志麻いづみのスワッピング㊙セックス講座 (1981) Koyu Ohara",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1981
+  },
+  {
+   "id": "koukotsu-tenshi-nikushin-no-izanai",
+   "title": "恍惚天使 肉芯の誘い",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku"
+  },
+  {
+   "id": "survival_202608",
+   "title": "愛染恭子 ザ・サバイバル (1984) Tadashi Yoyogi",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984
+  },
+  {
+   "id": "20260213_20260213_1113",
+   "title": "朝比奈めぐみ 血は立ったまま濡れている (1990) Tomoaki Hosoyama",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1990
+  },
+  {
+   "id": "bbbbbb-7",
+   "title": "未亡人旅館2 女将は寝上手 (2001) Akira Fukamachi",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2001,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00005_20261008_0457",
+   "title": "未亡人理容室 痺れる指先 (2000) Futoshi Sakamoto",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 2000,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00003_20261011",
+   "title": "杉佳代子・美野真琴の 未亡人・濡れて待ってます (1982) Sakae Nitta",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1982,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "00005_20261125",
+   "title": "桃色探偵物語 Obscure 70s Pinku Eiga",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku; description/title: Pinku Eiga"
+  },
+  {
+   "id": "00001_20260804",
+   "title": "淫情金髪狂乱 (1974) Kinya Ogawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1974
+  },
+  {
+   "id": "00001_20260815",
+   "title": "淫紋 (1967) Kan Mukai",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1967
+  },
+  {
+   "id": "stewardess_202609",
+   "title": "渡辺良子 スチュワーデス・レズ (1983) Hidehiro Ito",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1983
+  },
+  {
+   "id": "1_20260307_202603",
+   "title": "牝獣の体臭 (1974) Akifumi Kageyama",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1974
+  },
+  {
+   "id": "TOKUDASHI",
+   "title": "特出し かぶりつき (1975) Kaoru Umezawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1975
+  },
+  {
+   "id": "00002_20261026",
+   "title": "生まれ変わるとしたら (1996) Takahisa ZZ",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1996
+  },
+  {
+   "id": "aaaddd-2",
+   "title": "立体映画 ザ・アクメ (1984) Koji Seki",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984
+  },
+  {
+   "id": "00009_20261019",
+   "title": "美人秘書テレホンONANIE (1994) Rumi Tama",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1994
+  },
+  {
+   "id": "b-2_20260926",
+   "title": "美保純 ダンシング・ドール (1982) Tsuyoshi Kuga",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1982
+  },
+  {
+   "id": "20260305_20260305_0158",
+   "title": "美保純 ディスコクイーン 狂った果実 狂熱の乱行 (1982) Satoshi Mikami",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1982
+  },
+  {
+   "id": "00001_20261004_0632",
+   "title": "若奥様の生下着 いかせて! (1990) Fujiro Mitsuishi",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1990
+  },
+  {
+   "id": "1964_20260225",
+   "title": "裸虫 (1964) Tsutomu Konno",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "word tag: adult; genre tag: pink film",
+   "year": 1964
+  },
+  {
+   "id": "hadaka-no-miboujin",
+   "title": "裸身(はだか)の未亡人 (1973) Wataru Nakagawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1973,
+   "note": "未亡人 widow"
+  },
+  {
+   "id": "2_20260927",
+   "title": "赤い報告書2 密室の淫戯－ホテトル嬢殺人事件－ (1988) Toshiki Sato",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1988
+  },
+  {
+   "id": "20260802_20260802_0147",
+   "title": "赤い娼婦 突き刺す (1981) Genji Nakamura",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1981
+  },
+  {
+   "id": "00003-1_202601",
+   "title": "赤い帽子の女 Woman with the Red Hat (1982) Tatsumi Kumashiro",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "word tag: adult; genre tag: pink film; documented filmmaker/performer: Tatsumi Kumashiro",
+   "year": 1982
+  },
+  {
+   "id": "akasen-danchi-koukotsu-no-modae_202609",
+   "title": "赤線団地 恍惚の悶え (1973) Shingo Yoshizawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1973
+  },
+  {
+   "id": "00002-2_202610",
+   "title": "輪舞 ＜りんぶ＞ (1988) Masaru Konuma",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: pinku; documented filmmaker/performer: Masaru Konuma",
+   "year": 1988
+  },
+  {
+   "id": "00008_20261001",
+   "title": "銀行2億円事件 性男と淫女たち (1975) Kinya Ogawa",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1975
+  },
+  {
+   "id": "00004_20261125",
+   "title": "陽炎のエトランゼ (1984) Yoshifumi Kamoda",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: pinku",
+   "year": 1984
+  },
+  {
+   "id": "las-ficheras-bellas-de-noche-2_202507",
+   "title": "Bellas de Noche 2 \"Las Ficheras\" (1979) – Archivo Cultural Tigrepop",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: cine de ficheras",
+   "year": 1979
+  },
+  {
+   "id": "bellas-de-media-noche-60fps",
+   "title": "Bellas de media noche",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: comedia erótica",
+   "year": 1975
+  },
+  {
+   "id": "champagnegalopp-1975",
+   "title": "Champagnegalopp 1975",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy; sexual-content wording: erotic",
+   "year": 1975
+  },
+  {
+   "id": "comezon-a-la-mexicana-1989",
+   "title": "Comezón A La Mexicana (1989)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras",
+   "year": 1989
+  },
+  {
+   "id": "cuatro-mujeres-y-un-lio.-pelicula-completa.-comedia-erotica.-esteso-ozores",
+   "title": "Cuatro mujeres y un lío",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: Película erótica"
+  },
+  {
+   "id": "05-diario-intimo-de-una-cabaretera",
+   "title": "Diario Intimo De Una Cabaretera",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "genre tag: ficheras; sexual-content wording: prostituta"
+  },
+  {
+   "id": "dona-flor-and-her-two-husbands-1976",
+   "title": "Dona Flor And Her Two Husbands 1976",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "tag: sex comedy; description/title: the occasional sex comedy",
+   "year": 1976
+  },
+  {
+   "id": "drei-lederhosen-in-st-tropez-1980",
+   "title": "Drei Lederhosen In St Tropez 1980",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "genre tag: lederhosen; word tag: sex; word tag: nudity",
+   "year": 1980
+  },
+  {
+   "id": "el-nacotraficante",
+   "title": "El Nacotraficante",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras"
+  },
+  {
+   "id": "erotic-confidences-of-a-bed-too-inviting",
+   "title": "Erotic Confidences Of A Bed Too Inviting",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "tag: erotic; word tag: sex; word tag: nudity; tag: sex comedy; documented filmmaker/performer: Janine Reynaud",
+   "year": 1973
+  },
+  {
+   "id": "erotic-tales-forbidden-adventures-1972",
+   "title": "Erotic Tales, Forbidden Adventures 1972",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1972
+  },
+  {
+   "id": "et-la-tendresse-bordel-1978_202601",
+   "title": "Et La Tendresse Bordel 1979",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "tag: sex comedy; word tag: nudity",
+   "year": 1979
+  },
+  {
+   "id": "frank-en-eva-1973",
+   "title": "Frank En Eva 1973",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "tag: sex comedy; word tag: nudity; documented filmmaker/performer: Sylvia Kristel",
+   "year": 1973
+  },
+  {
+   "id": "ghost-in-my-bed-a-ce-un-fantasma-nel-mio-letto-1981",
+   "title": "Ghost In My Bed, A, C'e Un Fantasma Nel Mio Letto 1981",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "tag: sex comedy",
+   "year": 1981
+  },
+  {
+   "id": "giovannona-long-thigh-giovannona-coscialunga-disonorata-con-onore-1973",
+   "title": "Giovannona Long Thigh, Giovannona Coscialunga Disonorata Con Onore 1973",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "word tag: sex; tag: sex comedy; word tag: nudity; documented work: Commedia sexy all'italiana; documented filmmaker/performer: Edwige Fenech",
+   "year": 1973
+  },
+  {
+   "id": "girl-with-the-suitcases-to-koritsi-me-tis-valitses-1994",
+   "title": "Girl With The Suitcases, To Koritsi Me Tis Valitses 1994",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1994
+  },
+  {
+   "id": "il-merlo-maschio",
+   "title": "Il Merlo Maschio (1971)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "genre tag: commedia sexy all'italiana; documented filmmaker/performer: Laura Antonelli",
+   "year": 1971
+  },
+  {
+   "id": "keep.-it.-up.-jack.-1974.1080p.-blu-ray.-h-264.-aac-rarbg",
+   "title": "Keep It Up Jack",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "tag: sex comedy",
+   "year": 1974
+  },
+  {
+   "id": "la-novizia-1975",
+   "title": "La Novizia 1975",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1975,
+   "note": "novice nun, adult"
+  },
+  {
+   "id": "la-venexiana",
+   "title": "La Venexiana (1986)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "genre tag: commedia sexy all'italiana; documented filmmaker/performer: Laura Antonelli",
+   "year": 1986
+  },
+  {
+   "id": "las-karnachas",
+   "title": "Las Karnachas",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras"
+  },
+  {
+   "id": "las-limpias",
+   "title": "Las Limpias",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras"
+  },
+  {
+   "id": "liebesgrusse-aus-der-lederhose-5-die-bruchpiloten-vom-konigssee-1978",
+   "title": "Liebesgrusse Aus Der Lederhose 5, Die Bruchpiloten Vom Konigssee 1978",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "genre tag: lederhosen; word tag: sex; word tag: nudity",
+   "year": 1978
+  },
+  {
+   "id": "los-verduleros-1986-sd-x-264-1.8-mbps-eng",
+   "title": "Los Verduleros (1986)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras",
+   "year": 1986
+  },
+  {
+   "id": "mig-og-mafiaen-1973_202606",
+   "title": "Mig Og Mafiaen 1973",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1973
+  },
+  {
+   "id": "my-wife-goes-back-to-school-mia-moglie-torna-a-scuola-1980",
+   "title": "My Wife Goes Back To School, Mia Moglie Torna A Scuola 1980",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy; description/title: an sex comedy",
+   "year": 1981,
+   "creator": "Giuliano Camimeo",
+   "note": "adult wife returns to school"
+  },
+  {
+   "id": "naked-countess-the-die-nackte-grafin-1971",
+   "title": "Naked Countess, The, Die Nackte Gräfin 1971",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1971
+  },
+  {
+   "id": "night-call-nurses-1972",
+   "title": "Night Call Nurses 1972",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: a 1972 American sex comedy",
+   "year": 1972,
+   "note": "adult student nurses"
+  },
+  {
+   "id": "our-lady-of-lust-loves-of-a-nymphomaniac-cristiana-monaca-indemoniata-1972",
+   "title": "Our Lady Of Lust, Loves Of A Nymphomaniac, Cristiana Monaca Indemoniata 1972",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; word tag: nudity; tag: sex comedy",
+   "year": 1972,
+   "note": "convent, adult"
+  },
+  {
+   "id": "perfume.de.-gardenia",
+   "title": "Perfume de Gardênia (1992)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: pornochanchada",
+   "year": 1992
+  },
+  {
+   "id": "Ponterosa",
+   "title": "Ponterosa",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: A sleazy sex comedy",
+   "year": 2001
+  },
+  {
+   "id": "se-declara-asesina",
+   "title": "Se Declara Asesina",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras"
+  },
+  {
+   "id": "sex-machine-the-conviene-far-bene-lamore-1975",
+   "title": "Sex Machine, The, Conviene Far Bene L'amore 1975",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "tag: sex comedy; word tag: nudity; word tag: sex",
+   "year": 1975
+  },
+  {
+   "id": "sexy-adventures-of-the-arabian-nights",
+   "title": "Sexy Adventures Of The Arabian Nights [English Dubbed version of \"Finalmente le mille e una notte\"]",
+   "tier": "sexcomedy",
+   "confidence": "high",
+   "evidence": "tag: erotica; lead sentence: the Italian sex comedy",
+   "year": 1983
+  },
+  {
+   "id": "the.-bikini.-carwash.-company.-1992.1080p.-blu-ray.x-264.-aac-yts.-mx",
+   "title": "The Bikini Carwash Company (1992)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "tag: sex comedy",
+   "year": 1992
+  },
+  {
+   "id": "the-touchables-1968-full-movie",
+   "title": "The Touchables (1968)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: a very cool British sex comedy",
+   "year": 1968,
+   "note": "four adult women kidnap a pop star (comedy)"
+  },
+  {
+   "id": "tivoli-1975",
+   "title": "Tívoli 1975",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "word tag: sex; tag: sex comedy",
+   "year": 1975
+  },
+  {
+   "id": "tres-mexicanos-ardientes-1986",
+   "title": "Tres Mexicanos Ardientes (1986)",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "genre tag: ficheras",
+   "year": 1986
+  },
+  {
+   "id": "5.9-viva-2007",
+   "title": "Viva 2007",
+   "tier": "sexcomedy",
+   "confidence": "low",
+   "evidence": "lead sentence: a 2007 American sex comedy",
+   "year": 2007
+  },
+  {
+   "id": "49764-uncle-si-and-the-sirens",
+   "title": "\" UNCLE SI AND THE SIRENS \" 1929 NUDIE CUTIE SHORT FILM w/ TELEVISION BASED PLOT 49764",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "genre tag: nudie cutie; description/title: nudie cutie; sexual-content wording: nude",
+   "year": 1929
+  },
+  {
+   "id": "crazy-wild-and-crazy-1964",
+   "title": "Crazy, Wild, And Crazy (1964)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "genre tag: nudie cutie; word tag: nudism; description/title: nudie cuties; sexual-content wording: nude, nudist camp; documented filmmaker/performer: Doris Wishman",
+   "year": 1964
+  },
+  {
+   "id": "la-condesa-negra-female-vampire-francia-belgica-1975-subtitulada-en-espanol-audio-in-englis",
+   "title": "Female Vampire (1973)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "genre tag: sexploitation; documented filmmaker/performer: Jess Franco",
+   "year": 1973
+  },
+  {
+   "id": "MyTaleIsHot1964",
+   "title": "MY TALE IS HOT (1964)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "word tag: nudity; genre tag: nudie cutie",
+   "year": 1964
+  },
+  {
+   "id": "lusting-hours-1967",
+   "title": "Lusting Hours (1967)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "tag: erotic; word tag: nudity; genre tag: sexploitation",
+   "year": 1967
+  },
+  {
+   "id": "supervixens-1975_20251115",
+   "title": "Supervixens (1975)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "genre tag: sexploitation; word tag: nudity; tag: erotic; documented filmmaker/performer: Russ Meyer",
+   "year": 1975
+  },
+  {
+   "id": "hip-hot-and-21-1967",
+   "title": "Hip Hot & 21 (1967)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "genre tag: sexploitation; tag: erotic; word tag: nudity; lead sentence: sexploitation movie",
+   "year": 1967
+  },
+  {
+   "id": "satan-in-high-heels-1962_202603",
+   "title": "Satan in High Heels (1962)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "word tag: burlesque; lead sentence: a 1962 American sexploitation film; sexual-content wording: burlesque",
+   "year": 1962,
+   "creator": "Jerald Intrator"
+  },
+  {
+   "id": "secret-places-secret-things",
+   "title": "Secret Places Secret Things",
+   "tier": "sexploitation",
+   "confidence": "low",
+   "evidence": "genre tag: sexploitation",
+   "year": 1973
+  },
+  {
+   "id": "tarzana-sesso-selvaggio-1969-360p",
+   "title": "Tarzana Sesso Selvaggio (1969)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "genre tag: sexploitation; rating tag: adults only; word tag: 18+",
+   "year": 1969,
+   "note": "\"daughter\" of an adult explorer"
+  },
+  {
+   "id": "the-girl-from-s.-i.-n.-1966",
+   "title": "The Girl from S.I.N. (1966)",
+   "tier": "sexploitation",
+   "confidence": "high",
+   "evidence": "genre tag: nudie; word tag: nudity; word tag: sex; documented filmmaker/performer: Doris Wishman",
+   "year": 1966
+  },
+  {
+   "id": "the.-sex.-perils.-of.-paulette.-1965",
+   "title": "The Sex Perils of Paulette (1965)",
+   "tier": "sexploitation",
+   "confidence": "low",
+   "evidence": "genre tag: sexploitation",
+   "year": 1965
+  },
+  {
+   "id": "tomb-it-may-concern_202602",
+   "title": "Tomb Itmay Concern (1950)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "genre tag: sexploitation; word tag: burlesque; sexual-content wording: burlesque",
+   "year": 1950
+  },
+  {
+   "id": "Tonight_for_Sure_1962",
+   "title": "Tonight for Sure (1962)",
+   "tier": "sexploitation",
+   "confidence": "low",
+   "evidence": "genre tag: sexploitation",
+   "year": 1962
+  },
+  {
+   "id": "andromina-the-pleasure-planet-1999",
+   "title": "Andromina The Pleasure Planet (1999)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "genre tag: softcore; tag: erotica",
+   "year": 1999
+  },
+  {
+   "id": "blazing-stewardesses-1",
+   "title": "Blazing Stewardesses 1",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: softcore",
+   "year": 1975
+  },
+  {
+   "id": "blonde-heaven-1995-tvrip-xvi-d-maestro-cg",
+   "title": "Blonde Heaven (1995)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: skinemax; documented filmmaker/performer: Julie Strain",
+   "year": 1995
+  },
+  {
+   "id": "el-abrazo-del-vampiro-1995-castellano",
+   "title": "El Abrazo del Vampiro (1995)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "genre tag: softcore; word tag: nudity",
+   "year": 1995
+  },
+  {
+   "id": "emmanuelle-2-1975_202607",
+   "title": "Emmanuelle 2 1975",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "sexual-content wording: erotic; documented work: Emmanuelle series; documented filmmaker/performer: Sylvia Kristel",
+   "year": 1975
+  },
+  {
+   "id": "emmanuelle-3-goodbye-emmanuelle-1977",
+   "title": "Emmanuelle 3 Goodbye Emmanuelle 1977",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Emmanuelle series; documented filmmaker/performer: Sylvia Kristel",
+   "year": 1977
+  },
+  {
+   "id": "emmanuelle6",
+   "title": "Emmanuelle 6",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "description/title: The screenplay was written by cult erotic horror; sexual-content wording: erotic; documented work: Emmanuelle series; documented filmmaker/performer: Jean Rollin",
+   "year": 1988
+  },
+  {
+   "id": "emmanuelle-a-world-of-desire",
+   "title": "Emmanuelle A World of Desire",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "lead sentence: softcore sex; sexual-content wording: sex scenes; documented work: Emmanuelle series",
+   "year": 1994
+  },
+  {
+   "id": "jakes.-booty.-call.-2003",
+   "title": "Jakes Booty Call",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "genre tag: softcore",
+   "year": 2003
+  },
+  {
+   "id": "secret-games-jeux-secrets",
+   "title": "Secret Games (Jeux Secrets)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Erotic thrillers (DTV / cable)",
+   "year": 1992
+  },
+  {
+   "id": "IAmCuriousBlueyoSoyCuriosaAzul",
+   "title": "( I Am Curious Blue)yo Soy Curiosa Azul",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: I Am Curious (Yellow/Blue)",
+   "year": 1968
+  },
+  {
+   "id": "40-gradi-all-ombra-del-lenzuolo-1976",
+   "title": "40 Gradi All' Ombra Del Lenzuolo (1976)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "description/title: Commedia sexy; documented filmmaker/performer: Edwige Fenech",
+   "year": 1976
+  },
+  {
+   "id": "the-nude-restaurant-1967",
+   "title": "Andy Warhol The Nude Restaurant (1967)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "sexual-content wording: nude, nudity; documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Andy Warhol",
+   "year": 1967
+  },
+  {
+   "id": "common-law-cabin-1967",
+   "title": "Common Law Cabin [ 1967]",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Russ Meyer: roughies/nudies; documented filmmaker/performer: Russ Meyer",
+   "year": 1967
+  },
+  {
+   "id": "et-dieu-crea-la-femme",
+   "title": "ET DIEU CREA LA FEMME",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: European art-house mature; documented filmmaker/performer: Roger Vadim",
+   "year": 1956
+  },
+  {
+   "id": "ElValleDeLosPlaceresBeyondTheValleyOfTheDollsZv",
+   "title": "El Valle De Los Placeres ( Beyond The Valley Of The Dolls) Zv",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Beyond the Valley of the Dolls (X)"
+  },
+  {
+   "id": "emmanuelles-intimate-encounters",
+   "title": "Emmanuelle's Intimate Encounters",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Emmanuelle series",
+   "year": 2000
+  },
+  {
+   "id": "empire-of-passion-1978-jpn",
+   "title": "Empire of Passion (1978)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Japanese pink / roman porno",
+   "year": 1978
+  },
+  {
+   "id": "enemy-gold-film-vf-hd-720-p",
+   "title": "Enemy Gold / Opération panthère noire",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Andy Sidaris (Malibu Express etc.); documented filmmaker/performer: Andy Sidaris",
+   "year": 1993
+  },
+  {
+   "id": "heat-andy-warhol-paul-morrissey-1972-heat_202208",
+   "title": "Heat Andy Warhol & Paul Morrissey 1972 Heat-MOVIE",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Andy Warhol",
+   "year": 1972
+  },
+  {
+   "id": "hideout.-in.-the.-sun.-1960.1080p",
+   "title": "Hideout In The Sun (1960)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Nudist-camp films; documented filmmaker/performer: Doris Wishman",
+   "year": 1960
+  },
+  {
+   "id": "IRaccontiDiCanterburypierPaoloPasolini1972",
+   "title": "I racconti di Canterbury (Pier Paolo Pasolini, 1972)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Pasolini Trilogy of Life; documented filmmaker/performer: Pasolini",
+   "year": 1972
+  },
+  {
+   "id": "1979-les-he-769-roi-776-nes-du-mal-immoral-women-dir.w.borowczyk",
+   "title": "Immoral Women (1979)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Walerian Borowczyk works; documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1979
+  },
+  {
+   "id": "intimate-confessions-of-a-chinese-courtesan-1972",
+   "title": "Intimate Confessions of a Chinese Courtesan (1972)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "sexual-content wording: courtesan; documented work: Hong Kong Category III (non-violent erotic)",
+   "year": 1972
+  },
+  {
+   "id": "JagrNyfikenEnFilmIGultZo",
+   "title": "Jag Är Nyfiken En Film I Gult Zo",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: I Am Curious (Yellow/Blue)",
+   "year": 1967
+  },
+  {
+   "id": "limmorale-1967",
+   "title": "L'immorale (1967)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Italian erotic dramas",
+   "year": 1967
+  },
+  {
+   "id": "linsegnante-viene-a-casa-1978",
+   "title": "L'insegnante Viene A Casa (1978)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Commedia sexy all'italiana; documented filmmaker/performer: Edwige Fenech",
+   "year": 1978
+  },
+  {
+   "id": "lurlo-tinto-brass-1968",
+   "title": "L'urlo (1970)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Tinto Brass works; documented filmmaker/performer: Tinto Brass",
+   "year": 1970
+  },
+  {
+   "id": "la-chiave-tinto-brass-1983",
+   "title": "La Chiave - Tinto Brass - 1983",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Tinto Brass works; documented filmmaker/performer: Tinto Brass",
+   "year": 1983
+  },
+  {
+   "id": "manji-1964-yasuzo-masumura",
+   "title": "Manji (1964)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Japanese pink / roman porno",
+   "year": 1964
+  },
+  {
+   "id": "meat-joy-1964-Carolee-Schneemann",
+   "title": "Meat Joy (1964)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Warhol/Morrissey, Anger, Smith, Waters underground; documented filmmaker/performer: Carolee Schneemann",
+   "year": 1964
+  },
+  {
+   "id": "miranda_202608",
+   "title": "Miranda (1985)",
+   "tier": "erotic",
+   "confidence": "high",
+   "evidence": "sexual-content wording: sensual; documented work: Tinto Brass works; documented filmmaker/performer: Tinto Brass",
+   "year": 1985
+  },
+  {
+   "id": "nerosubianco-tinto-brass-1968",
+   "title": "Nerosubianco - Tinto Brass - 1968",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Tinto Brass works; documented filmmaker/performer: Tinto Brass",
+   "year": 1968
+  },
+  {
+   "id": "NikutaiNoMon",
+   "title": "Nikutai No Mon",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Japanese pink / roman porno",
+   "year": 1964
+  },
+  {
+   "id": "savage-beach-film-vf-hd-720-p",
+   "title": "Savage Beach",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Andy Sidaris (Malibu Express etc.); documented filmmaker/performer: Andy Sidaris",
+   "year": 1989
+  },
+  {
+   "id": "swedish-wildcats",
+   "title": "Swedish Wildcats",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Scandinavian bedroom comedies; documented filmmaker/performer: Joe Sarno",
+   "year": 1972
+  },
+  {
+   "id": "the-decameron-1971-italiano-completos",
+   "title": "Il Decameron (1971)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work: Pasolini Trilogy of Life; documented filmmaker/performer: Pasolini",
+   "year": 1971
+  },
+  {
+   "id": "the-libertine",
+   "title": "La Matriarca (1968)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "sexual-content wording: libertine; documented work: Italian erotic dramas",
+   "year": 1968
+  },
+  {
+   "id": "the-lickerish-quartet-1970_202609",
+   "title": "The Lickerish Quartet - 1970",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Radley Metzger works",
+   "year": 1970
+  },
+  {
+   "id": "the-stewardesses-1969",
+   "title": "The Stewardesses (1969)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Stewardesses / Minx / Curious Female",
+   "year": 1969
+  },
+  {
+   "id": "Two_Moon_Junction_1988",
+   "title": "Two Moon Junction (1988)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Zalman King / Red Shoe Diaries",
+   "year": 1988
+  },
+  {
+   "id": "vivir-a-tope-spetters-paul-verhoeven-1980",
+   "title": "Spetters (1980)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: European art-house mature; documented filmmaker/performer: Verhoeven",
+   "year": 1980
+  },
+  {
+   "id": "women-in-love-1969",
+   "title": "Women in Love (1969)",
+   "tier": "erotic",
+   "confidence": "low",
+   "evidence": "documented work: Ken Russell / British art-house X; documented filmmaker/performer: Ken Russell",
+   "year": 1969
+  },
+  {
+   "id": "ars-amandi.-1983.576p.-bdrip-avc.-zone",
+   "title": "Art of Love (1983)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1983
+  },
+  {
+   "id": "castros-abbess-the-la-badessa-di-castro-1974",
+   "title": "Castro's Abbess, The, La Badessa Di Castro 1974",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: word tag: sex; word tag: nudity; documented filmmaker/performer: Barbara Bouchet",
+   "year": 1974
+  },
+  {
+   "id": "el-ultimo-amor-en-tierra-del-fuego-isabel-sarli-full-movie-argentina-1979",
+   "title": "El último amor en Tierra del Fuego (1979)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Isabel Sarli / Armando Bó",
+   "year": 1979
+  },
+  {
+   "id": "el-trueno-entre-las-hojas_202407",
+   "title": "El Trueno Entre Las Hojas (1957)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Isabel Sarli / Armando Bó",
+   "year": 1957
+  },
+  {
+   "id": "faster-pussycat-kill-kill-1965",
+   "title": "Faster, Pussycat! Kill! Kill! (1965)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Russ Meyer",
+   "year": 1965
+  },
+  {
+   "id": "glissements-progressifs-du-plaisir_202309",
+   "title": "Glissements progressifs du plaisir",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: word tag: nude; word tag: nudité; documented filmmaker/performer: Alain Robbe-Grillet",
+   "year": 1974
+  },
+  {
+   "id": "isabel-sarli-la-mujer-de-mi-padre-1968",
+   "title": "Isabel Sarli La mujer de mi padre 1968",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Isabel Sarli / Armando Bó",
+   "year": 1968
+  },
+  {
+   "id": "jamon_202604",
+   "title": "Jamon Jamon",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: European art-house mature"
+  },
+  {
+   "id": "KeetjeTippelZo",
+   "title": "Keetje Tippel Zo",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: European art-house mature"
+  },
+  {
+   "id": "lo.-strano.-vizio.della.-signora.-wardh",
+   "title": "Lo Strano Vizio della Signora Wardh (1971)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Edwige Fenech",
+   "year": 1971
+  },
+  {
+   "id": "love.-rites.-1987.1080p.-blu-ray.x-264.-aac-yts.-mx",
+   "title": "Love Rites (1987)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Walerian Borowczyk",
+   "year": 1987
+  },
+  {
+   "id": "mas.-alla.-del.-valle.-de.-las.-ultravixens.-1979",
+   "title": "Más allá del valle de las Ultravixens (Beneath the Valley of the Ultra-Vixens) (1979)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Russ Meyer",
+   "year": 1979
+  },
+  {
+   "id": "matador.-1986.-spanish.-1080p.-blu-ray.x-265-vxt",
+   "title": "Matador (1986)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: European art-house mature",
+   "year": 1986
+  },
+  {
+   "id": "mysteries-of-the-organism",
+   "title": "Mysteries Of The Organism",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: word tag: sex; word tag: sexuality; documented filmmaker/performer: Makavejev",
+   "year": 1971
+  },
+  {
+   "id": "red.-roses.of.-passion.-mkv",
+   "title": "Red Roses of Passion (1966)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Joe Sarno",
+   "year": 1966
+  },
+  {
+   "id": "all-the-sins-of-sodom-1968",
+   "title": "All The Sins Of Sodom 1968",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Joe Sarno",
+   "year": 1968
+  },
+  {
+   "id": "sabaleros-1959-de-armando-bo-con-isabel-sarli-y-alba-mujica-cine-argentino",
+   "title": "SABALEROS 1959 De Armando Bó Con Isabel Sarli Y Alba Mujica Cine Argentino",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Isabel Sarli / Armando Bó",
+   "year": 1959
+  },
+  {
+   "id": "Sebastiane",
+   "title": "Sebastiane",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: Warhol/Morrissey, Anger, Smith, Waters underground"
+  },
+  {
+   "id": "sex-and-zen-1991",
+   "title": "Sex And Zen (1991)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: Hong Kong Category III (non-violent erotic)",
+   "year": 1991
+  },
+  {
+   "id": "southern.-comforts",
+   "title": "Southern Comforts (1971)",
+   "tier": "sexploitation",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Bethel Buckalew",
+   "year": 1971
+  },
+  {
+   "id": "ecstasy-of-the-angels",
+   "title": "天使の恍惚 / Ecstasy of the Angels",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Koji Wakamatsu",
+   "year": 1972
+  },
+  {
+   "id": "immoral-midara-na-kankei",
+   "title": "インモラル 淫らな関係 (1995) Tatsumi Kumashiro",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Tatsumi Kumashiro",
+   "year": 1995
+  },
+  {
+   "id": "simongarfuck-2",
+   "title": "噛む女 (1988) Tatsumi Kumashiro",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Tatsumi Kumashiro",
+   "year": 1988
+  },
+  {
+   "id": "00001_20261017_1157",
+   "title": "妖女伝説'88 (1988) Masaru Konuma",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Masaru Konuma",
+   "year": 1988
+  },
+  {
+   "id": "bedtime-eyes-1987",
+   "title": "Bedtime Eyes (1987)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Tatsumi Kumashiro",
+   "year": 1987
+  },
+  {
+   "id": "fascination-1979_202406",
+   "title": "Fascination (1979)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Jean Rollin",
+   "year": 1979
+  },
+  {
+   "id": "exit_20260921",
+   "title": "Exit",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Shannon Whirry",
+   "year": 1996
+  },
+  {
+   "id": "human-desires_202606",
+   "title": "Human Desires (1997)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Shannon Tweed",
+   "year": 1997
+  },
+  {
+   "id": "dallas-connection-film-vf-hd-720-p",
+   "title": "Dallas Connection",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Andy Sidaris",
+   "year": 1994
+  },
+  {
+   "id": "videoplayback_20260405_0947",
+   "title": "GUNS – 1990 Dona Speir, Erik Estrada, Roberta Vasquez Director: Andy Sidaris",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Andy Sidaris",
+   "year": 1990
+  },
+  {
+   "id": "boca-1994",
+   "title": "Boca (1994)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented filmmaker/performer: Zalman King",
+   "year": 1994
+  },
+  {
+   "id": "querelle",
+   "title": "Querelle",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented work or filmmaker, reviewed: documented work: Warhol/Morrissey, Anger, Smith, Waters underground",
+   "year": 1982
+  },
+  {
+   "id": "brick-layers-day-part-2-dia-albaniles-2-1985",
+   "title": "Día de los albañiles 2 (1985)",
+   "tier": "sexcomedy",
+   "confidence": "medium",
+   "evidence": "sex comedy (Mexican albures); \"Part 2\" is the sequel title, not an instalment",
+   "year": 1985
+  },
+  {
+   "id": "AVirginAmongTheLivingDead1973",
+   "title": "A Virgin Among the Living Dead (1973)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented filmmaker: Jess Franco; erotic horror",
+   "year": 1973,
+   "creator": "Jesús Franco",
+   "note": "recovered: \"virgin\" is the title of an adult horror film"
+  },
+  {
+   "id": "the-living-dead-girl-la-morte-vivante-1982.mpeg-4",
+   "title": "La Morte Vivante (The Living Dead Girl) (1982)",
+   "tier": "erotic",
+   "confidence": "medium",
+   "evidence": "documented filmmaker: Jean Rollin; erotic horror",
+   "year": 1982,
+   "creator": "Jean Rollin",
+   "note": "recovered: excluded only for \"childhood friend\" in the synopsis"
+  }
+ ],
+ "replace": [
+  {
+   "id": "midnight-cowboy-1969deluxe-25th-anniversary-edition",
+   "replaces": "midnight-cowboy-1969",
+   "title": "MIDNIGHT COWBOY (1969) Deluxe 25th Anniversary Edition",
+   "year": 1969,
+   "why": "the catalogue copy runs 2 minutes; the catalogue already holds the complete film (Deluxe 25th Anniversary Edition, 105 minutes), so the stub goes and no second copy is added"
+  },
+  {
+   "id": "run_and_kill",
+   "replaces": "run-and-kill-1993-kent-cheng-simon-yam-melvin-wong",
+   "title": "Run and Kill (1993)",
+   "year": 1993,
+   "why": "the catalogue copy runs 1 minute; this upload is the complete 91-minute film"
+  },
+  {
+   "id": "wild.-side.-1995.-directors.-cut.-dvdrip.-reflections",
+   "replaces": "wild-side-1995-dc",
+   "title": "Wild Side (1995) Director's Cut",
+   "year": 1995,
+   "tier": "erotic",
+   "why": "the catalogue copy runs 14 minutes; this upload is the complete 110-minute director's cut"
+  },
+  {
+   "id": "erotikon",
+   "replaces": "silent-erotikon",
+   "title": "Erotikon (1920)",
+   "year": 1920,
+   "why": "the catalogue copy runs 31 minutes; this upload is the complete 97-minute film"
+  }
+ ],
+ "corrections": {
+  "cafe-flesh101": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Cafe Flesh 1982)"
+  },
+  "debbie-does-dallas-1978-blu-ray-1080p-ddp-2-0-x-265-sm-737": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Debbie Does Dallas (1978) (BluRay 1080p DDP 2 0 x265-SM737))"
+  },
+  "taboo.-1980-720p": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Taboo. 1980 - 720p)"
+  },
+  "fiona-hardcore-disposta-al-piacere-1977": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Fiona, Hardcore, Disposta Al Piacere 1977)"
+  },
+  "le-notti-porno-nel-mondo-emmanualle-sinnlickeit-1977": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Le Notti Porno Nel Mondo, Emmanualle Sinnlickeit 1977)"
+  },
+  "a-labor-of-love": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (A Labor of Love)"
+  },
+  "hborealsex": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Real Sex (HBO Series: 1990-2009) - Complete Docuseries)"
+  },
+  "score-1974_202512": {
+   "tier": "explicit",
+   "why": "documented or self-described explicit/hardcore work: kept off every public channel (Score ( 1974))"
+  },
+  "playboy-inside-out-1": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Playboy Inside Out 1)"
+  },
+  "playboy-inside-out-2": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Playboy Inside Out 2)"
+  },
+  "playboy-inside-out-4": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Playboy Inside Out 4)"
+  },
+  "pinkflamingos1972_202211": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Pink Flamingos (1972))"
+  },
+  "pink-flamingos-john-waters-full-frame-vhs-rip-1972-210082629-456242284-480p": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Pink Flamingos VHS rip (1972))"
+  },
+  "DiaryOfANudistwidescreen": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Diary Of A Nudist (widescreen))"
+  },
+  "DiaryofaNudist": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Diary of a Nudist)"
+  },
+  "NotTonightHenry": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Not Tonight Henry)"
+  },
+  "mad-bull-34-full-movie-all-4-ova": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Mad Bull 34 Full Movie ( All 4 OVA's))"
+  },
+  "fritz-the-cat_202512": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Fritz the Cat)"
+  },
+  "test-tube-teens-demo": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Test Tube Teens from the Year 2000 (1994) - Screener VHS Rip)"
+  },
+  "ThereseAndIsabelle": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Therese And Isabelle)"
+  },
+  "angel-guts-nami-1979-noboru-tanaka-1080p.mkv": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Angel Guts: Nami (1979))"
+  },
+  "dutch.-wife.in.the.-desert.-1967": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Inflatable Sex Doll of the Wastelands. 1967)"
+  },
+  "flesh-gordon-meets-the-cosmic-cheerleaders_202204": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Flesh Gordon Meets The Cosmic Cheerleaders)"
+  },
+  "immoral-tales-1973": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Immoral Tales (1973) ENG SUB)"
+  },
+  "masterpiece-necrodrome-can-be-compared-with-being-john-malkovich-versus-hellraiser-body-horror": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Masterpiece: 18+ Adults Only: Black Doors of The Necrodrome.)"
+  },
+  "since-i-left-you-jfd": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (SINCE I LEFT YOU)"
+  },
+  "stop-the-bitch-campaign-2001": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Stop the Bitch Campaign (2001)「援助交際撲滅運動」- Kosuke Suzuki [ENG)"
+  },
+  "temptation-of-the-mask": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Temptation Of The Mask (1987 with Eng subs))"
+  },
+  "20260830_20260830_1801": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Yokujo Saserareta Onna (1986) - pink film - D: Hidekazu Taka)"
+  },
+  "pervert-ward-s-mclinic": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Pervert Ward: S&M Clinic (1989))"
+  },
+  "the_lustful_turk": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (The Lustful Turk (1968))"
+  },
+  "tosatsu-repooto.-insha": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Turtle Vision. 1991)"
+  },
+  "friday_20260830": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Tosatsu Mania: Friday no Onna (1986) - D: Ryuichi Hiroki)"
+  },
+  "hanky-code-THE-MOVIE": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (HANKY CODE: THE MOVIE)"
+  },
+  "hatsujo-musume": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Hatsujo Musume: Guriguri Asobi (1986) - D: Ryuichi Hiroki)"
+  },
+  "labyrinth-1999": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Labyrinth (迷宮) (1996, Yonosuke Minamoto) - eng sub)"
+  },
+  "mudhoney.-1965.-dvdrip.x-264-worldmkv": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Mudhoney (1965) Russ Meyer)"
+  },
+  "sweet-movie-dusan-makavejev-1974_202509": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Sweet Movie - Dušan Makavejev - 1974 sub ita-eng)"
+  },
+  "the-nudist-story-pussycats-paradise-gb-1967-hd": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (The Nudist Story Pussycats Paradise GB 1967 HD)"
+  },
+  "vts-02-1_20241228": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (The Slave Widow (1967) Japanese Pink Film)"
+  },
+  "watch-angel-guts-high-school-co-ed-1978-sd": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (Angel Guts High School Co Ed 1978)"
+  },
+  "watch-movie-the-story-of-o-1975-on-lookmovie-2-in-1080p-high-defi": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (The Story of O (1975))"
+  },
+  "x-night-of-vengeance": {
+   "tier": "excluded",
+   "why": "mature, with an age, consent, bondage or nudist-camp theme: on no public channel, hidden in On Demand unless adult titles are shown (X Night Of Vengeance)"
+  },
+  "Nude.on.the.Moon.1961.AVI1Gb": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Nude on the Moon)"
+  },
+  "WildGalsOfTheNakedWest": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Wild Gals Of The Naked West)"
+  },
+  "deadly-weapons-1974": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Deadly Weapons - 1974 - 4K - AI Enhanced (J909))"
+  },
+  "double-agent-73": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Double Agent 73)"
+  },
+  "russ-meyer-up-1976": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Russ Meyers Up 1976)"
+  },
+  "vixen68": {
+   "tier": "sexploitation",
+   "why": "documented sexploitation work, not previously classified (Vixen!)"
+  },
+  "pleasures-of-the-flesh": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Pleasures Of The Flesh)"
+  },
+  "vampire-ecstasy-1973": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Vampire Ecstasy 1973)"
+  },
+  "erotic-ghost-story-1990-amy-yip-hitomi-kudo-so-man-chi-jan-ha-kiyoko-kamimura-li": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Erotic Ghost Story 1990)"
+  },
+  "electra-1996_202501": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Electra (1996))"
+  },
+  "erotic-rites-of-frankenstein-the-la-maldicion-de-frankenstein-1973": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Erotic Rites Of Frankenstein, The, La Maldicion De Frankenst)"
+  },
+  "hard-ticket-to-hawaii-1987_202404": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Hard Ticket To Hawaii 1987)"
+  },
+  "little-mother-1973-radley-metzger": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Little Mother 1973 Radley Metzger)"
+  },
+  "love-zero-infinity.-1994": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Love - Zero = Infinity (いやらしい人妻 濡れる) (Hisayasu Sato, 1994) -)"
+  },
+  "malibu-express-1985": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Malibu Express (1985) Full Movie)"
+  },
+  "mo-mi-scn": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (The M.O. of M.I. (The Modus Operandi of Male Intimacy) (DVD )"
+  },
+  "sex-zone-1968": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Sex Zone ( 1968))"
+  },
+  "she-killed-in-ecstacy-bluray": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (She Killed In Ecstacy ( Bluray))"
+  },
+  "the-pamela-principle-1992": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (The Pamela Principle - Veronica Cash, Troy Donahue, Aestonis)"
+  },
+  "pamela-principle-2-seduce-me-1994": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (The Pamela Principle 2: Seduce Me - India Allen, Alina Thomp)"
+  },
+  "beach-babes-from-beyond-dc_202204": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Beach Babes From Beyond - Screener VHS Rip)"
+  },
+  "bikini-bistro-vhs": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Bikini Bistro Movie (VHS))"
+  },
+  "all-ladies-do-it-2002": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (All Ladies Do It 1992)"
+  },
+  "christina-1984": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Christina 1984)"
+  },
+  "door-ii-tokyo-diary-1991": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Door II: Tokyo Diary (1991, Banmei Takahashi) - eng/esp sub)"
+  },
+  "inner-sanctum-1991": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Inner Sanctum (1991))"
+  },
+  "interno-de-un-convento-1977-audio-italian-and-english-subtitle-portuguese-spanish-and-french": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Interno De Un Convento (1977) Audio Italian And English Subt)"
+  },
+  "turkish.-delight.-1973.720p.-web-dl.x-264.-esub.-hollymoviehd-792x-480": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Turkish Delight 1973 English Subs (Turks Fruit))"
+  },
+  "woman.-on.-the.-night.-train.-1972.-dvdrip.-xvi-d-mnauce": {
+   "tier": "erotic",
+   "why": "documented erotic work, not previously classified (Woman On The Night Train 1972 Nikkatsu No English subs)"
+  },
+  "montenegro.-1981.-dusan.-makavejev.-div-x": {
+   "tier": "erotic",
+   "why": "recovered: excluded only for a misleading word (\"children\" of a married woman / \"revenge\" in a thriller plot) (Montenegro, or, Pigs and Pearls - Dusan Makavejev (1981))"
+  },
+  "zandalee-screener": {
+   "tier": "erotic",
+   "why": "recovered: excluded only for a misleading word (\"children\" of a married woman / \"revenge\" in a thriller plot) (Zandalee (1991) (Unrated) Full Screener VHS Rip)"
+  },
+  "intimate-games-1976-george-baker-monika-ringwald-anna-bergman-maria-st-clare-hea": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (Intimate Games, 1976)"
+  },
+  "alice-goodbody": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (Alice Goodbody)"
+  },
+  "erotic-adventures-of-robin-hood-the-1969-german": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (Erotic Adventures Of Robin Hood, The 1969 German)"
+  },
+  "telephonebook1971": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (The Telephone Book (1971))"
+  },
+  "babe.watch-forbidden-parody.1996.x264": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (Babe Watch: Forbidden Parody (AKA Bikini Academy) [1996] NTS)"
+  },
+  "gatta-alla-pari-1994-malu-cristina-barsacchi-antonio-zequila-cristina-barascchi-": {
+   "tier": "sexcomedy",
+   "why": "recovered: excluded only for a misleading word (\"revenge\", \"boy\") in an adult comedy (Gatta Alla Pari, Just like a Cat)"
+  },
+  "WHAMBAMTHANKYOUSPACEMAN": {
+   "tier": "sexcomedy",
+   "why": "recovered: excluded only for a misleading word (\"revenge\", \"boy\") in an adult comedy (Wham Bam Thank You Spaceman (1975) VHS)"
+  },
+  "virgin.-witch.-1972.1080p.-blu-ray.-h-264.-aac-rarbg": {
+   "tier": "sexploitation",
+   "why": "recovered: \"virgin\" is a plot element of an adult witchcraft story (Virgin Witch, 1972)"
+  },
+  "8052654410309": {
+   "tier": "sexploitation",
+   "why": "recovered: \"virgin\" is a plot element of an adult witchcraft story (Virgin Witch, 1972)"
+  },
+  "h.o.t.s.-1979-dvdrip-x-264": {
+   "tier": "sexcomedy",
+   "why": "documented sex comedy, not previously classified (H.O.T.S., 1979)"
+  },
+  "la-grande-bouffe-1973-720p-w-eng-subs": {
+   "tier": "mature",
+   "why": "mature art-house or underground work, not previously classified (La Grande Bouffe [ENG SUB])"
+  },
+  "sparkles_tavern": {
+   "tier": "mature",
+   "why": "mature art-house or underground work, not previously classified (Sparkle's Tavern (1984))"
+  },
+  "she-males-passion-1993": {
+   "tier": "excluded",
+   "why": "the uploader calls it \"very explicit\"; unverified, so kept off the public page (A She-Male’s Passion, 1993)"
+  }
+ }
+}

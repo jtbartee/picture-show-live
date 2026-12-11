@@ -47,12 +47,13 @@ genres, so `build.py` splits it (see the comment there).
 |---|---|---|---|
 | 1 | `node tools/scrape.mjs` | ~6 min | `all_films.json`, `all_desc.json`, `sweep_pool.json` |
 | 2 | `python3 tools/sweep.py` | ~1 min | appends to `all_films.json`, `all_desc.json` |
+| 2b | `node tools/mature.mjs` | ~1 min | appends the reviewed mature cinema ([docs/MATURE-CINEMA.md](../docs/MATURE-CINEMA.md)) |
 | 3 | `node tools/resolve.mjs` | **many hours** | `cands.jsonl` |
 | 4 | `python3 tools/build.py` | ~30 s | `cinema-data.json` |
 | 5 | `node build.mjs` | ~2 s | `index.html` |
 
 Step 2 must follow step 1 every time: `scrape.mjs` rewrites `all_films.json` from
-scratch, and `sweep.py` is what adds the swept items back. It skips anything already
+scratch, and `sweep.py` is what adds the swept items back (and step 2b the reviewed mature cinema). It skips anything already
 there, so running it twice is harmless.
 
 **Step 3 is the slow one.** It asks `archive.org/metadata/<id>` for every item to find out

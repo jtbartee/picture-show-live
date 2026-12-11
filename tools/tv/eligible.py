@@ -179,6 +179,13 @@ def _same_but_number(a, b):
 
 # ---- a work key: one film under several titles
 STOP = {'the','a','an','le','la','les','der','die','das','el','il','of','and'}
+# Films reviewed one by one (tools/mature-cinema.json) were checked against the catalogue for
+# duplicates already. A title in Japanese or Chinese has no a-z key and would join every other
+# such title of its year in one "work" (the same gap tools/build.py's base_title() has): these
+# keep a work of their own. The rest of the catalogue is left as it was.
+REVIEWED = (lambda L: {f['id'] for f in L['films']} | {f['id'] for f in L['replace']})(
+    json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mature-cinema.json'))))
+
 def work_title(t):
     t = re.sub(r'^\s*(?:18|19|20)\d\d\s+', '', t)                          # "1919 Harold Lloyd The Chef"
     t = re.sub(r'[“”"«»]', '', t)
@@ -397,7 +404,7 @@ def main():
             continue
         dropped = len(mine) - (len(srows) if kind != 'single' else 1)
         if dropped > 0: primary['unreliable shape (alternate prints or parts)'] += dropped
-        rec = dict(base, kind=kind, work=work_title(title) + '|' + str(year))
+        rec = dict(base, kind=kind, work=(work_title(title) or ('#' + fid if fid in REVIEWED else '')) + '|' + str(year))
         if kind == 'single':
             r = srows[0]; rec['s'] = r['s']
             if r['f'] != video: rec['f'] = r['f']; rec['alts'] = r['alts']

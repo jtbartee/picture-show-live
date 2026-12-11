@@ -694,7 +694,7 @@ export const CHANNELS = [
     strategy: 'shuffle', dayparts: false },
   // ------------------------------------------------------------ 818 ADULT (opt-in: docs/TV.md, "Adult programming")
   { num: 818, id: 'adult', name: 'Adult', short: 'Adult', cat: 'adult', type: 'specialty', adult: true,
-    desc: 'Mature cinema from the catalogue, around the clock: erotic dramas and thrillers, European sex comedies, sexploitation and adults-only films. Shown only to viewers who turn on adult channels (18+). No explicit pornography.',
+    desc: 'Mature cinema from the catalogue, around the clock: erotic dramas and thrillers, European sex comedies, Japanese pink films, Hong Kong Category III, art-house erotica, sexploitation and adults-only films. Shown only to viewers who turn on adult channels (18+). No explicit pornography.',
     color: '#5c1a2b', logo: { mark: '18+', shape: 'rect' },
     rules: { mature: ADULT_TIERS, kinds: ['feature', 'mid'] },
     strategy: 'shuffle', dayparts: true, min: { count: 5 } },

@@ -1,0 +1,101 @@
+// Adult titles in On Demand (docs/MATURE-CINEMA.md): hidden until the viewer turns
+// them on, one choice with the TV guide's adult channels, nothing reviewed as
+// explicit or excluded published at all. Needs the page on 8733 and Chrome on 9333,
+// like tools/smoke.mjs.
+import { connect, sleep } from './cdp.mjs';
+import fs from 'fs';
+import zlib from 'zlib';
+const ROOT = new URL('../', import.meta.url).pathname;
+const U = 'http://localhost:8733/index.html';
+const c = await connect(9333);
+const errors = [];
+c.on(m => { if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
+await c.send('Runtime.enable'); await c.send('Page.enable');
+await c.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+function ok(label, cond, extra = '') { console.log((cond ? '  PASS  ' : '  FAIL  ') + label + (extra ? ' — ' + extra : '')); if (!cond) process.exitCode = 1; }
+const ev = s => c.eval(s);
+async function fresh(hash = '') {
+  await c.send('Page.navigate', { url: U + '?cb=' + Date.now() + hash }); await sleep(2500);
+}
+
+const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(ROOT + 'data/tv-classes.json.gz'))).mature;
+const withheld = Object.keys(M).filter(k => M[k].reviewed && (M[k].tier === 'explicit' || M[k].tier === 'excluded'));
+
+// ---- a first visit: nothing adult in sight
+await fresh(); await ev(`localStorage.clear()`); await fresh();
+const st = await ev(`(()=>{const P=PICTURE_SHOW, M=P.mature, ids=Object.keys(M);
+  const od=new Set(CINEMA_DATA.films.map(f=>f[0]));
+  const cat=P.CATS.find(c=>c.key==='adult');
+  const sample=ids.find(k=>M[k]==='erotic'&&/^[\\x20-\\x7e]+$/.test(P.byId[k].title)&&P.byId[k].title.length>12);
+  return {n:ids.length, all:CINEMA_DATA.films.length, browse:P.FILMS.length, inBrowse:P.FILMS.filter(f=>M[f.id]).length,
+    inCats:P.CATS.reduce((a,c)=>a+c.films.filter(f=>M[f.id]).length,0), cat:!!cat, catN:cat?cat.films.length:-1,
+    byId:ids.every(k=>P.byId[k]), sample, sampleTitle:sample&&P.byId[sample].title,
+    count:document.getElementById('count').textContent,
+    chip:!!document.querySelector('#genreBoard .sec[data-sec="adult"] .chip .x18'),
+    secHidden:document.querySelector('#genreBoard .sec[data-sec="adult"]').hidden,
+    hideBtn:!!document.querySelector('#genreBoard .sec[data-sec="adult"] .btn'),
+    on:P.adultTitles(), chips:document.querySelectorAll('#genreBoard .chip').length, cats:CINEMA_DATA.cats.length};})()`);
+ok('adult titles are classified', st.n > 500, st.n + ' titles');
+ok('hidden from browsing by default', st.inBrowse === 0 && st.inCats === 0 && st.browse === st.all - st.n, `${st.browse} of ${st.all} browsable`);
+ok('the lobby counts only what it shows', st.count.startsWith(st.browse.toLocaleString('en-US') + ' titles'), st.count);
+ok('the TV guide can still find every adult film', st.byId);
+ok('the Adult section offers its chip, marked 18+', st.chip && !st.secHidden && !st.hideBtn);
+ok('every category still has a chip', st.chips === st.cats, st.chips + ' chips, ' + st.cats + ' categories');
+const word = st.sampleTitle.replace(/\(.*/, '').trim();
+ok('search finds no adult title', (await ev(`PICTURE_SHOW.search(${JSON.stringify(word)}).filter(f=>PICTURE_SHOW.mature[f.id]).length`)) === 0, word);
+ok('recently watched leaves them out', await ev(`(()=>{localStorage.setItem('pictureshow.v1',JSON.stringify({seen:{${JSON.stringify(st.sample)}:Date.now()},pos:{}}));return true;})()`));
+const leak = await ev(`(()=>{const s=JSON.stringify(CINEMA_DATA.films.map(f=>f[0]));return ${JSON.stringify(withheld)}.filter(k=>s.indexOf(JSON.stringify(k))>=0);})()`);
+ok('nothing reviewed as explicit or excluded is published', leak.length === 0 && withheld.length > 0, withheld.length + ' withheld' + (leak.length ? ', leaked: ' + leak.join(' ') : ''));
+await fresh();
+ok('recently watched leaves them out (after reload)', await ev(`document.getElementById('btnSeen').hidden`));
+
+// ---- the chip asks; "not now" changes nothing
+await ev(`document.querySelector('#genreBoard .sec[data-sec="adult"] .chip').click()`); await sleep(300);
+ok('the chip asks first', await ev(`document.getElementById('odAdultAsk').open`));
+await ev(`document.getElementById('odAdultNo').click()`); await sleep(300);
+ok('"not now" closes and changes nothing', !(await ev(`document.getElementById('odAdultAsk').open`)) && !(await ev(`PICTURE_SHOW.adultTitles()`)));
+
+// ---- a link to an adult film asks too; "not now" goes back to the lobby
+await fresh('#/f/' + encodeURIComponent(st.sample));
+ok('a link to an adult film asks first', await ev(`document.getElementById('odAdultAsk').open && !document.body.classList.contains('playing')`));
+await ev(`document.getElementById('odAdultNo').click()`); await sleep(500);
+ok('"not now" leaves for the lobby', (await ev(`location.hash`)) === '#/' && !(await ev(`document.body.classList.contains('playing')`)), await ev(`location.hash`));
+await fresh('#/g/adult');
+ok('so does a link to the shelf', await ev(`document.getElementById('odAdultAsk').open`));
+await ev(`document.getElementById('odAdultYes').click()`); await sleep(800);
+const on = await ev(`(()=>{const P=PICTURE_SHOW;return {on:P.adultTitles(), hash:location.hash, show:!document.getElementById('showcase').hidden,
+  title:document.getElementById('scTitle').textContent, meta:document.getElementById('scMeta').textContent,
+  pref:JSON.parse(localStorage.getItem('pictureshow.tv.v1')||'{}').adult, tv:document.getElementById('gAdult').getAttribute('aria-pressed'),
+  browse:P.FILMS.length, fam:P.CATS.filter(c=>c.key==='family').reduce((a,c)=>a+c.films.filter(f=>P.mature[f.id]).length,0),
+  shelf:P.CATS.find(c=>c.key==='adult').films.filter(f=>!/^(erotic|sexploitation|sexcomedy|rated|nudity|mature)$/.test(P.mature[f.id])).length,
+  hideBtn:!!document.querySelector('#genreBoard .sec[data-sec="adult"] .btn')};})()`);
+ok('"show adult titles" opens the shelf', on.on && on.hash === '#/g/adult' && on.show && /Adult Cinema/.test(on.title), on.meta);
+ok('remembered with the TV guide\'s preferences', on.pref === true);
+ok('the TV guide follows', on.tv === 'true');
+ok('every title is browsable', on.browse === st.all, on.browse + '');
+ok('the shelf holds only the public tiers', on.shelf === 0);
+ok('no adult title under Family', on.fam === 0);
+ok('"hide adult titles" is offered', on.hideBtn);
+ok('search finds adult titles now', (await ev(`PICTURE_SHOW.search(${JSON.stringify(word)}).filter(f=>PICTURE_SHOW.mature[f.id]).length`)) > 0);
+await fresh('#/f/' + encodeURIComponent(st.sample));
+ok('a link to an adult film plays when they are on', await ev(`document.body.classList.contains('playing') && !document.getElementById('odAdultAsk').open`));
+
+// ---- hiding them while one plays closes it; the TV guide follows
+await ev(`document.querySelector('#genreBoard .sec[data-sec="adult"] .btn').click()`); await sleep(800);
+const off = await ev(`({on:PICTURE_SHOW.adultTitles(), playing:document.body.classList.contains('playing'), tv:document.getElementById('gAdult').getAttribute('aria-pressed'),
+  pref:JSON.parse(localStorage.getItem('pictureshow.tv.v1')||'{}').adult, browse:PICTURE_SHOW.FILMS.length})`);
+ok('"hide adult titles" hides them again', !off.on && off.browse === st.browse && off.pref === false);
+ok('the film playing is closed', !off.playing);
+ok('the TV guide follows', off.tv === 'false');
+
+// ---- and the other way: the TV guide's switch turns On Demand's on
+await fresh('#/tv');
+await ev(`document.getElementById('gAdult').click()`); await sleep(300);
+ok('the guide asks', await ev(`document.getElementById('tvAdultAsk').open`));
+await ev(`document.getElementById('tvAdultYes').click()`); await sleep(500);
+ok('the guide\'s switch turns On Demand\'s adult titles on', await ev(`PICTURE_SHOW.adultTitles() && PICTURE_SHOW.FILMS.length===CINEMA_DATA.films.length`));
+await ev(`document.getElementById('gAdult').click()`); await sleep(500);
+ok('and off', await ev(`!PICTURE_SHOW.adultTitles() && PICTURE_SHOW.FILMS.filter(f=>PICTURE_SHOW.mature[f.id]).length===0`));
+await ev(`localStorage.clear()`);
+ok('no exceptions', errors.length === 0, errors.slice(0, 3).join(' | '));
+c.close();

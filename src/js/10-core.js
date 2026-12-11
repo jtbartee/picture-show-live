@@ -5,12 +5,47 @@ var DATA = window.CINEMA_DATA;
 var CATS = DATA.cats.map(function(c,i){ return {i:i,key:c[0],label:c[1],color:c[2],sec:c[3],films:[]}; });
 var CAT_BY_KEY = {}; CATS.forEach(function(c){ CAT_BY_KEY[c.key]=c; });
 
-var FILMS = DATA.films.map(function(f,i){
+/* every title, adult or not: the TV guide finds its programmes' files here */
+var ALL_FILMS = DATA.films.map(function(f,i){
   return {i:i,id:f[0],title:f[1],video:f[2],year:f[3]||null,dl:f[4]||0,
           secs:f[5]||0,cats:f[6]||[],creator:f[7]||'',alts:f[8]||[],eps:f[9]||0};
 });
-FILMS.forEach(function(f){ f.cats.forEach(function(ci){ if(CATS[ci]) CATS[ci].films.push(f); }); });
-var FILM_BY_ID = {}; FILMS.forEach(function(f){ FILM_BY_ID[f.id]=f; });
+var FILM_BY_ID = {}; ALL_FILMS.forEach(function(f){ FILM_BY_ID[f.id]=f; });
+
+/* ================= adult titles (docs/MATURE-CINEMA.md) =================
+   Mature films (DATA.mature, written by build.mjs) are left out of everything a
+   viewer browses -- genres, search, counts, the dice -- until the viewer turns
+   on adult titles (18+). It is one choice with the TV guide's "Show adult
+   channels", kept in the guide's preferences, so either place turns both on. */
+var MATURE = DATA.mature || {};
+var ADULT_PK = 'pictureshow.tv.v1';
+var adultTitles = false;
+try{ var aj=JSON.parse(localStorage.getItem(ADULT_PK)||'null'); adultTitles=!!(aj&&aj.v===1&&aj.adult===true); }catch(e){}
+var adultHooks = [];
+var FILMS = [];      /* what the viewer can browse: the same array, refilled */
+function sortIntoCats(){
+  FILMS.length=0;
+  CATS.forEach(function(c){ c.films=[]; });
+  ALL_FILMS.forEach(function(f){
+    if(MATURE[f.id] && !adultTitles) return;
+    FILMS.push(f);
+    f.cats.forEach(function(ci){ if(CATS[ci]) CATS[ci].films.push(f); });
+  });
+}
+sortIntoCats();
+function isHidden(f){ return !!(f && MATURE[f.id] && !adultTitles); }
+function setAdultTitles(on){
+  on=!!on;
+  if(on===adultTitles) return;
+  adultTitles=on;
+  try{
+    var j=JSON.parse(localStorage.getItem(ADULT_PK)||'null');
+    if(!j||typeof j!=='object'||j.v!==1) j={v:1};
+    j.adult=on; localStorage.setItem(ADULT_PK,JSON.stringify(j));
+  }catch(e){}
+  sortIntoCats();
+  adultHooks.forEach(function(h){ h(on); });
+}
 
 /* ================= helpers ================= */
 var $  = function(s){ return document.querySelector(s); };

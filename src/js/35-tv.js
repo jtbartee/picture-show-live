@@ -1080,7 +1080,9 @@ var TV=(function(){
       if(cur&&cur.adult){ var back=chan(S.prev)||chan(101)||chans()[0]; if(back) tune(back.num,{immediate:true}); note('Adult channels are hidden again.'); }
     }
     applyFilter();
+    setAdultTitles(on);      /* one choice: On Demand's adult titles follow */
   }
+  adultHooks.push(function(on){ if(prefs.adult!==on) setAdult(on); });
   $('#gAdult').addEventListener('click',function(){
     if(prefs.adult){ setAdult(false); return; }
     if(adultAsk&&adultAsk.showModal){ adultAsk.showModal(); $('#tvAdultYes').focus(); }

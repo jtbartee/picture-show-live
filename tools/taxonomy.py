@@ -179,6 +179,10 @@ COLLECTION_KEYS = {
  # The real sub-collections it came from are kept alongside, and these say
  # what they reliably mean.
  "movies":                  set(),
+ # The curated mature-cinema shelf (tools/mature-cinema.json): no heading of its
+ # own here. Its films file under their own genres and national cinemas, and the
+ # page adds them to Adult Cinema from their mature classification (build.mjs).
+ "mature_cinema":           set(),
  "anime":                   {"anime", "animation"},
  "anime_miscellaneous":     {"anime", "animation"},
  "anime-series":            {"anime", "animation"},

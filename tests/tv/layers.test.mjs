@@ -111,5 +111,7 @@ test('source integrations feed only the network, never the On Demand catalogue',
   assert.ok(fromSources.length > 0);
   for (const t of fromSources.filter(t => /^yt:/.test(t.id))) assert.ok(!od.has(t.id), t.id);
   assert.equal(cinema.films.length, AUDIT.catalogue_titles, 'the On Demand catalogue is unchanged in size');
-  assert.equal(cinema.films.length, 107118);
+  // 107,118 until the mature cinema expansion (docs/MATURE-CINEMA.md): 316 reviewed films added, one fragment
+  // dropped for a complete copy already there. Television work alone never changes it.
+  assert.equal(cinema.films.length, 107433);
 });

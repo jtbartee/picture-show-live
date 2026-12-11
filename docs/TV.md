@@ -238,9 +238,9 @@ with a strength in points, mature at 2:
 
 | Signal | Points |
 |---|---|
-| a genre classification as a subject tag: *erotic thriller/drama/film*, *softcore*, *sexploitation*, *nudie cutie*, *Italian sex comedy*, *commedia sexy*, *X-rated*; a bare *sex comedy* for a film before 1995 | 2 |
+| a genre classification as a subject tag: *erotic thriller/drama/film*, *softcore*, *sexploitation*, *nudie cutie*, *Italian sex comedy*, *commedia sexy*, *X-rated*, *pinku eiga*, *roman porno*, ピンク映画, ロマンポルノ; a bare *sex comedy* for a film before 1995 | 2 |
 | the same phrase in the description's lead sentence ("a 1974 French erotic film") | 2 (1 elsewhere in the description) |
-| a bare *erotic* tag; a bare *sex comedy* for a later film (mostly mainstream R-rated comedies) | 1.5 |
+| a bare *erotic* tag; a bare *sex comedy* for a later film (mostly mainstream R-rated comedies); a bare *pink film* (also put on queer cinema) | 1.5 |
 | a rating: NC-17, *adults only*, Hong Kong's Category III, an X certificate in the description (each also given for violence) | 1, at most one |
 | suggestive words: *nudity*, *sexy*, *adult*, *18+* | 0.5 each, at most 1 together |
 | On Demand genre *Exploitation* | 0.5 |
@@ -253,7 +253,9 @@ that never air on the Adult channel: *explicit* (pornography: unmistakable subje
 *Excluded* is deliberately broad: anything whose title, tags or description mention minors (teen, schoolgirl,
 high school, child), non-consent, coercion or trafficking, Nazi exploitation, family relations, or that is drawn
 or animated (hentai, manga, cartoons: ages cannot be judged), is left off — even when the word turns out to be
-innocent. The build applies the same exclusions to each programme's own title, since an episode of a set is often
+innocent. The same words count in Spanish, Italian, German and French (*violación*, *stupro*, *Schulmädchen*,
+*colegiala*, *inceste* …) and in Japanese and Chinese (痴漢, 女子高生, 少女, 学園, レイプ, 調教 …), which are
+matched anywhere in the text since those scripts have no spaces between words. The build applies the same exclusions to each programme's own title, since an episode of a set is often
 named only in its file.
 
 *Emmanuelle* (1974) is the reference case: On Demand files it under *Vault* with no genre and its upload has no
@@ -261,9 +263,11 @@ mature tags, so it is found by the documented work (2) and its star (1): tier *e
 
 **The Adult channel (818).** A specialty channel on the ordinary engine — a deterministic shuffle with dayparts,
 like any other, so every viewer who has it on sees the same programme at the same moment. Its pool is every
-feature and mid-length programme in the public tiers (*erotic*, *sexploitation*, *sexcomedy*, *rated*); in edition
-`e1hcjaky` that is 237 programmes, 279 hours: 194 different programmes air in a fortnight, 25.8% of them again
-within seven days, never twice within 3.4 days (`docs/CHANNEL-AUDIT.md`). Its logo is a dark burgundy *18+* card.
+feature and mid-length programme in the public tiers (*erotic*, *sexploitation*, *sexcomedy*, *rated*, *mature*).
+In edition `e1hcjaky` that was 237 programmes, 279 hours, 25.8% of a fortnight's programmes again within seven days.
+With the reviewed mature cinema ([MATURE-CINEMA.md](MATURE-CINEMA.md)), edition `el4760x` has 585 programmes
+(498 films), 738 hours: 241 different programmes air in a fortnight, 2.1% of them again within seven days, never
+twice within 1.7 days (`docs/CHANNEL-AUDIT.md`). Its logo is a dark burgundy *18+* card.
 It schedules no explicit pornography.
 
 **Mature films air only on the Adult channel.** Version 4 scheduled them wherever their genre and decade put
@@ -274,8 +278,11 @@ channel shown by default; programmes in the *explicit* (17 items) and *excluded*
 at all. A *documentary* about adult film stays on the general channels, never on Kids & Family. Six series made of
 adult films (*Hot Springs Hotel*, *The Erotic Traveler*, *Playboy Erotic Fantasies*, *Thrills*, the Herschell Gordon
 Lewis filmography and one erotic-horror upload) are no longer channels of their own: the channel directory lists
-them as *adult films* (only to viewers who show adult channels), and their films air on 818. The On Demand catalogue
-is unchanged.
+them as *adult films* (only to viewers who show adult channels), and their films air on 818. Version 5 left the On
+Demand catalogue unchanged; since the mature cinema expansion, On Demand hides its adult titles until the viewer
+turns them on ([MATURE-CINEMA.md](MATURE-CINEMA.md)), and every On Demand film is classified, not only those on
+television. A film reviewed by hand (`tools/mature-cinema.json`) keeps its reviewed tier, and its title is not
+re-tested against the exclusions.
 
 **The viewer's choice.** "Show adult channels (18+)" beside the decade menu is off by default. Turning it on asks
 first, in a dialog that says it is a viewing preference stored in this browser and not age verification. Off:
@@ -289,7 +296,8 @@ first, in a dialog that says it is a viewing preference stored in this browser a
   series whose films air on it.
 
 On, the Adult chip appears with its one channel. Turning it off while watching 818 leaves it at once. The choice
-is stored as `adult` in `localStorage["pictureshow.tv.v1"]`.
+is stored as `adult` in `localStorage["pictureshow.tv.v1"]`, and it is the same choice as On Demand's adult titles
+([MATURE-CINEMA.md](MATURE-CINEMA.md#the-viewers-choice)): turning either on or off does both.
 
 **At home** ([HOME.md](HOME.md)) the same preference governs the home Adult channel (818), built from the
 viewer's own library: files in a folder named *Adult*, *18+*, *XXX* or *Erotica*, beside a `.adult` marker, or whose

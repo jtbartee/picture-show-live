@@ -9,23 +9,36 @@ var vid=$('#vid'), player=$('#player'), spin=$('#spin'), oops=$('#oops');
 (function(){
   var b=$('#bulbs');
   for(var i=0;i<13;i++){ var n=el('i'); n.style.animationDelay=(i*0.15)+'s'; b.appendChild(n); }
-  var hrs=FILMS.reduce(function(a,f){ return a+(f.secs||0); },0)/3600;
-  $('#count').textContent=nfmt(FILMS.length)+' titles  ·  '+nfmt(Math.round(hrs))+' hours  ·  always free';
+  fillCount();
   $('#genStamp').textContent='Programme compiled '+DATA.generated+' from the Archive’s own metadata.';
 })();
+
+function fillCount(){
+  var hrs=FILMS.reduce(function(a,f){ return a+(f.secs||0); },0)/3600;
+  $('#count').textContent=nfmt(FILMS.length)+' titles  ·  '+nfmt(Math.round(hrs))+' hours  ·  always free';
+}
 
 /* ================= genre board ================= */
 function buildGenreBoard(){
   $$('#genreBoard .sec').forEach(function(sec){
     var which=sec.getAttribute('data-sec');
     var box=sec.querySelector('.chips');
-    var list=CATS.filter(function(c){ return c.sec===which && c.films.length; });
+    while(box.firstChild) box.removeChild(box.firstChild);
+    sec.hidden=false;
+    /* the adult shelf is offered even while its films are hidden: it is where they are turned on */
+    var list=CATS.filter(function(c){ return c.sec===which && (c.films.length || c.key==='adult'&&MATURE_ANY); });
     if(which!=='decade') list.sort(function(a,b){ return b.films.length-a.films.length; });
     if(!list.length){ sec.hidden=true; return; }
     list.forEach(function(c){
       var b=el('button','chip');
       b.style.setProperty('--c',c.color);
       b.appendChild(el('span','n',c.label));
+      if(c.key==='adult'&&!adultTitles){
+        b.appendChild(el('span','x18','18+'));
+        b.setAttribute('aria-label',c.label+', for viewers 18 and over: asks before showing adult titles');
+        b.addEventListener('click',function(){ askAdult(function(){ go('#/g/adult'); }); });
+        box.appendChild(b); return;
+      }
       b.appendChild(el('span','q',nfmt(c.films.length)));
       var d=el('span','dice','🎲'); d.setAttribute('aria-hidden','true'); b.appendChild(d);
       b.setAttribute('aria-label',c.label+', '+c.films.length+' titles');
@@ -35,8 +48,37 @@ function buildGenreBoard(){
       });
       box.appendChild(b);
     });
+    if(which==='adult'&&adultTitles){
+      var off=el('button','btn','Hide adult titles'); off.type='button';
+      off.addEventListener('click',function(){ setAdultTitles(false); });
+      box.appendChild(off);
+    }
   });
 }
+var MATURE_ANY=Object.keys(MATURE).length>0;
+
+/* Show adult titles (18+): asked once, remembered in this browser (with the TV guide's preferences) */
+var odAdultAsk=$('#odAdultAsk'), adultThen=null, adultElse=null;
+function askAdult(then,otherwise){
+  if(adultTitles){ if(then) then(); return; }
+  adultThen=then||null; adultElse=otherwise||null;
+  if(odAdultAsk&&odAdultAsk.showModal){ odAdultAsk.showModal(); $('#odAdultYes').focus(); }
+  else if(window.confirm('Adult titles are mature films with sexual content and nudity, for viewers 18 and over. Show them?')){ setAdultTitles(true); if(then) then(); }
+  else if(otherwise) otherwise();
+}
+if(odAdultAsk){
+  $('#odAdultYes').addEventListener('click',function(){ var t=adultThen; adultThen=adultElse=null; odAdultAsk.close(); setAdultTitles(true); if(t) t(); });
+  /* Escape closes the dialog too: anything but "yes" is "not now" */
+  odAdultAsk.addEventListener('close',function(){ var e=adultElse; adultThen=adultElse=null; if(e&&!adultTitles) e(); });
+  $('#odAdultNo').addEventListener('click',function(){ odAdultAsk.close(); });
+}
+adultHooks.push(function(on){
+  buildGenreBoard(); fillCount();
+  if(on) return;
+  if(current&&isHidden(current)) closeCurtains();
+  if(view.cat&&view.cat.key==='adult') go('#/');
+  else if(view.cat||view.query) showShowcase(view.cat,view.query);
+});
 
 /* ================= showcase (film list) ================= */
 var view={cat:null,query:'',films:[],shown:0};

@@ -138,7 +138,7 @@ const dropped = [];
 for (const t of eligible.titles) {
   if (NO_BROADCAST[t.id]) { dropped.push({ id: t.id, title: t.title, why: NO_BROADCAST[t.id] }); continue; }
   const base = { id: t.id, creator: t.creator || '', cats: t.cats, item: t.title, year: t.year, dl: t.dl || 0, path: t.path || '',
-                 mature: (CLASSES.mature[t.id] || {}).tier || t.mature || '' };
+                 mature: (CLASSES.mature[t.id] || {}).tier || t.mature || '', reviewed: !!(CLASSES.mature[t.id] || {}).reviewed };
   if (t.src) base.src = t.src;
   // an upload titled as a trailer or a clip is not a programme -- unless discovery found a series of
   // episodes in it ("Kaikan Phrase … clips", a film's behind-the-scenes series), which gets its channel
@@ -211,8 +211,9 @@ for (const p of progs) {
   if (STORYBOOK.test(text) && !p.tags.has('horror')) p.tags.add('storybook');
   if (p.serial) p.tags.add('serial');
   // the Adult channel's exclusions, applied to the programme's own title as well as its
-  // item's (an episode of a set is often named only in its file), and to anything animated
-  if (p.mature && ADULT_TIERS.includes(p.mature) && (EXCLUDE_RX && EXCLUDE_RX.test(`${p.title} ${p.series || ''}`) || p.tags.has('cartoon'))) p.mature = 'excluded';
+  // item's (an episode of a set is often named only in its file), and to anything animated.
+  // A film reviewed by hand (tools/mature-cinema.json) had its title read: not re-tested.
+  if (p.mature && ADULT_TIERS.includes(p.mature) && (EXCLUDE_RX && !p.reviewed && EXCLUDE_RX.test(`${p.title} ${p.series || ''}`) || p.tags.has('cartoon'))) p.mature = 'excluded';
   // television: an episode of a series made in the television era
   if (p.sid && p.episode && !p.serial && p.year >= 1946 && (SMETA.get(p.sid) || {}).kind !== 'film-anthology') p.tags.add('tv');
   if (p.path === 'us-government-work' || (p.path === 'public-domain-verified' && /government|army|war department/i.test(p.item + ' ' + p.creator))) p.tags.add('govt');

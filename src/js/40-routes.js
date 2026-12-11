@@ -20,6 +20,8 @@ function route(){
      Archive identifier never contains a slash, so the two cannot be confused. */
   if((m=h.match(/^f\/([^\/]+)(?:\/e\/(.+))?$/))){
     var f=FILM_BY_ID[decodeURIComponent(m[1])];
+    /* a link to an adult title asks first; "not now" leaves for the lobby */
+    if(isHidden(f)){ if(current) closeCurtains(); showLobby(); askAdult(route,function(){ go('#/'); }); return; }
     if(f){
       /* make sure there's something behind the film to come back to */
       if(!view.cat&&!view.query){
@@ -33,6 +35,7 @@ function route(){
   }
   if((m=h.match(/^g\/(.+)$/))){
     var cat=CAT_BY_KEY[decodeURIComponent(m[1])];
+    if(cat&&cat.key==='adult'&&!adultTitles){ if(current) closeCurtains(); showLobby(); askAdult(route,function(){ go('#/'); }); return; }
     if(cat){ if(current) closeCurtains(); qInput.value=''; showShowcase(cat,''); return; }
   }
   if((m=h.match(/^s\/(.+)$/))){
@@ -82,7 +85,7 @@ function seenFilms(){
   return Object.keys(store.seen)
     .sort(function(a,b){ return store.seen[b]-store.seen[a]; })
     .map(function(id){ return FILM_BY_ID[id]; })
-    .filter(Boolean);
+    .filter(function(f){ return f&&!isHidden(f); });
 }
 (function(){
   var btn=$('#btnSeen'), list=seenFilms();
@@ -152,6 +155,7 @@ route();
 /* A deliberate handle for the browser test harness in tools/. Harmless to ship:
    everything here is already reachable by clicking. */
 window.PICTURE_SHOW={FILMS:FILMS,CATS:CATS,byId:FILM_BY_ID,playFilm:playFilm,
+  allFilms:ALL_FILMS,mature:MATURE,setAdultTitles:setAdultTitles,adultTitles:function(){ return adultTitles; },
   closeCurtains:closeCurtains,showShowcase:showShowcase,search:searchFilms,view:view,
   submitSearch:submitSearch,
   renderAbout:renderAbout,plainText:plainText,

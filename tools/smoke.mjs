@@ -86,7 +86,8 @@ await c.shot(`${SHOTS}/04-search.png`);
 
 // ---- deep link
 await c.eval(`location.hash='#/'`); await sleep(400);
-const someId=await c.eval('CINEMA_DATA.films[3][0]');
+// an adult title would ask first (tools/adulttest.mjs): the first ordinary one from the fourth on
+const someId=await c.eval('CINEMA_DATA.films.slice(3).find(f=>!(CINEMA_DATA.mature||{})[f[0]])[0]');
 await c.send('Page.navigate',{url:URL_BASE+'#/f/'+someId});
 await sleep(2200);
 ok('deep link plays', await c.eval('document.body.classList.contains("playing")'));

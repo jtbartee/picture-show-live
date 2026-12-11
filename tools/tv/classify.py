@@ -150,6 +150,10 @@ MATURE_SUBJECT = [
                            r'(?:film|cinema|cine|cinéma) (?:erotico|erótico|érotique|erotique))$'),
     ('erotic', 1.5, 'erotic', r'^(?:erotic|erotica|eroticism|erotico|erótico|érotique|erotique)$'),
     ('sexploitation', 2, 'genre', r'^(?:sexploitation|sexploitation films?|nudie cuties?|nudie|roughie|sexploitation cinema)$'),
+    # Japan's theatrical adult cinema by its own names (pink film, Nikkatsu's Roman Porno: softcore by law)
+    ('erotic', 2, 'genre', r'^(?:pinku eiga|pinku|pink eiga|roman porno|roman poruno|nikkatsu roman porno|ピンク映画|ロマンポルノ|日活ロマンポルノ|成人映画)$'),
+    # in English "pink film" is also put on queer cinema and on things that are not films: with something beside it
+    ('erotic', 1.5, 'erotic', r'^pink films?$'),
     # the European genre by name is a classification; so is a bare "sex comedy" for a
     # film of the genre's years (to 1994). After them the tag mostly means a mainstream
     # R-rated comedy, so there it needs a second signal (see mature(), `year`).
@@ -186,7 +190,15 @@ EXCLUDE = re.compile(
     r'slave|slavery|trafficking|snuff|torture|nazis?|nazisploitation|ss|gestapo|women in prison|wip|revenge|captive|'
     r'sisters?|daughters?|step-?(?:sisters?|brothers?|daughters?|sons?|mother|mom|father|dad)|hentai|ecchi|loli|lolicon|shota|anime|'
     # drawn and animated work is left off too: its characters' ages cannot be judged from the catalogue
-    r'manga|cartoons?|animated|animation)\b', re.I)
+    r'manga|cartoons?|animated|animation|'
+    # the same in the catalogue's other languages (Latin script: these all end in a-z, so
+    # the boundary holds in the browser's regex too, which build-tv.mjs uses)
+    r'violaci[oó]n|violadas?|violador\w*|stupro|stuprata|vergewaltig\w*|schulm(?:ä|ae)dchen\w*|colegialas?|incesto|inceste|inzest|'
+    r'menor de edad|minderj(?:ä|ae)hrig\w*|adolescentes?|esclavas?|schiave|sklavin\w*)\b|'
+    # Japanese and Chinese have no spaces to mark a word: matched anywhere in the text
+    r'痴漢|女子高生|女子校生|女学生|女生徒|学園|少女|処女|ロリ|セーラー服|制服|未成年|中学|小学|'
+    r'レイプ|強姦|暴行|凌辱|陵辱|輪姦|調教|監禁|拷問|奴隷|近親|義母|義妹|妹|'
+    r'強暴|強奸|强奸|乱伦|亂倫|性奴|虐待|學生|学生|幼女', re.I)
 # a documentary about adult film is not adult programming (it stays off Kids & Family)
 DOCUMENTARY = re.compile(r'\bdocumentar(?:y|ies)\b|\bdocumental\b|\bdokumentar\w*\b', re.I)
 # words that look mature and are not
@@ -244,27 +256,51 @@ def load_works():
         out.append({**w, 'rx': re.compile(w['match'], re.I), 'not': re.compile(w['not'], re.I) if w.get('not') else None})
     return out
 
+# Films reviewed one by one (tools/mature-cinema.json, see docs/MATURE-CINEMA.md): their
+# tier is the review's, whatever the words in their metadata suggest, and the network
+# does not re-test their titles against EXCLUDE (a reviewed "Virgin Witch" stays on).
+def load_reviewed():
+    L = json.load(open(os.path.join(HERE, '..', 'mature-cinema.json')))
+    R = {}
+    for f in L['films']: R[f['id']] = {'tier': f['tier'], 'why': 'reviewed: ' + f.get('evidence', '')}
+    for f in L['replace']:
+        if f.get('tier'): R[f['id']] = {'tier': f['tier'], 'why': 'reviewed: ' + f['why']}
+    for i, c in L['corrections'].items(): R[i] = {'tier': c['tier'], 'why': 'reviewed: ' + c['why']}
+    return R
+
 def main():
     elig = json.load(gzip.open(D + 'tv-eligible.json.gz', 'rt', encoding='utf-8'))
-    ids = {t['id'] for t in elig['titles']}
+    # On Demand hides adult films until a viewer opts in, so every film in it is classified
+    # for maturity too; categories stay a television matter (eligible titles only)
+    cd = json.load(open(D + 'cinema-data.json'))
+    ckeys = [c[0] for c in cd['cats']]
+    seen = {t['id'] for t in elig['titles']}
+    extra = [{'id': f[0], 'title': f[1], 'year': f[3] or 0, 'cats': [ckeys[i] for i in f[6]], 'creator': f[7], 'od': True}
+             for f in cd['films'] if f[0] not in seen]
+    reviewed = load_reviewed()
+    ids = seen | {t['id'] for t in extra}
     meta = {x['identifier']: x for x in json.load(open(D + 'all_films.json')) if x['identifier'] in ids}
     desc = {x['identifier']: x.get('description') or '' for x in json.load(open(D + 'all_desc.json')) if x['identifier'] in ids}
     works = load_works()
     items, mat = {}, {}
     tiers = collections.Counter()
-    for t in elig['titles']:
+    for t in elig['titles'] + extra:
         m = meta.get(t['id'], {})
         cols = m.get('collection') if isinstance(m.get('collection'), list) else [m.get('collection')] if m.get('collection') else []
         subs = subjects_of(m)
         d = desc.get(t['id'], '')
         dt = html.unescape(re.sub(r'<[^>]+>', ' ', str(d))).replace('\xa0', ' ')
         title = f"{t['title']} {m.get('title') or ''}".strip()
-        sc = categories(t['cats'], cols, subs, lead(d), title)
-        if sc: items[t['id']] = sc
+        if not t.get('od'):
+            sc = categories(t['cats'], cols, subs, lead(d), title)
+            if sc: items[t['id']] = sc
         hay = f"{title} {t.get('creator') or ''}"
         ws = [w for w in works if w['rx'].search(hay) and not (w['not'] and w['not'].search(hay))
               and (not w.get('years') or not t['year'] or w['years'][0] <= t['year'] <= w['years'][1])]
         r = mature(subs, dt, lead(d), t['cats'], title, ws, t['year'] or 0)
+        if t['id'] in reviewed:
+            v = reviewed[t['id']]
+            r = {'tier': v['tier'], 'points': max(2, r['points'] if r else 0), 'why': [v['why']] + (r['why'] if r else []), 'reviewed': True}
         if r:
             mat[t['id']] = r
             tiers[r['tier']] += 1
@@ -276,7 +312,8 @@ def main():
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     by = collections.Counter(k for v in items.values() for k, s in v.items() if s >= .5)
     print('classified', len(items), 'of', len(ids), 'items;', ', '.join(f'{k} {n}' for k, n in by.most_common()))
-    print('mature:', dict(tiers))
+    print('mature:', dict(tiers), '| reviewed', sum(1 for v in mat.values() if v.get('reviewed')), 'of', len(reviewed),
+          '| On Demand only', sum(1 for t in extra if t['id'] in mat))
 
 if __name__ == '__main__':
     main()

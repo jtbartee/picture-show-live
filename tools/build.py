@@ -6,6 +6,15 @@ from sweep import COMPLETE, INSTALMENT, EN_MARK
 D=os.environ.get('DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data'))+os.sep
 
 films=json.load(open(D+'all_films.json'))
+# The curated mature-cinema shelf (tools/mature-cinema.json, added by tools/mature.mjs).
+# Every film on it was found by the Archive's search and reviewed by hand, so the
+# sweep's English-language, size and feature-length rules -- which are what kept it
+# out -- do not apply to it. Its titles, years and directors are the reviewed ones.
+# `replace` names a complete upload that takes the place of a broken catalogue copy.
+_MC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mature-cinema.json')))
+MATURE={f['id']:f for f in _MC['films']}
+REPLACE={r['id']:r for r in _MC['replace']}
+MATURE.update({k:v for k,v in REPLACE.items() if k not in MATURE})
 desc={x['identifier']:x.get('description') for x in json.load(open(D+'all_desc.json'))}
 resolved={}
 if os.path.exists(D+'cands.jsonl'):
@@ -161,6 +170,7 @@ TV_SHELVES={'saturdaymorningcartoons','classic_tv','classic_tv_1980s','classic_t
 # Items asked for by name. When one collapses with another upload of the same
 # picture it is the survivor, whatever the other copy's numbers.
 PICK_SHELVES={'handpicked','handpicked_films'}
+CURATED_SHELF='mature_cinema'
 
 def collections_of(f):
     c=f.get('collection') or []
@@ -368,10 +378,15 @@ for f in films:
     if vids[0].get('o'): stats['only_original']+=1
     title=clean_text(f.get('title')) or fid
     if SPAM_TITLE.match(title): stats['spam']+=1; continue
-    if DROP_TAGS & set(tags_of(f)): stats['adult']+=1; continue
+    curated=fid in MATURE
+    # taken off the list since tools/mature.mjs added it: the list is what counts
+    if not curated and collections_of(f)=={CURATED_SHELF}: stats['mature_cinema_delisted']+=1; continue
+    if curated: title=MATURE[fid].get('title') or title
+    if DROP_TAGS & set(tags_of(f)) and not curated: stats['adult']+=1; continue
     dtext=clean_text(desc.get(fid))
     form=None
-    if SWEEP in collections_of(f):
+    if curated: stats['mature_cinema']+=1
+    elif SWEEP in collections_of(f):
         form=sweep_form(title, progs)
         if not form: stats['sweep_not_feature_or_run']+=1; continue
         fname=vids[0]['n']
@@ -388,6 +403,7 @@ for f in films:
     if form=='series': keys.add('completeseries')
     elif form=='film' and collections_of(f) & SERIES_SHELVES: keys.add('television')
     hand=ITEM_KEYS.get(fid,{})
+    if curated: hand={**{k:MATURE[fid][k] for k in ('year','creator') if MATURE[fid].get(k)},**hand}
     year=hand.get('year') or get_year(f, title)
     keys=audit(f, keys, title, year, get_secs(f,r,vids[0]))
     # hand-picked items are filed by hand, replacing all of the above
@@ -401,10 +417,19 @@ for f in films:
         'creator':hand.get('creator') or clean_text(f.get('creator'))[:80],
         'keys':keys,
         'tv':form=='series' or (form is None and bool(collections_of(f) & TV_SHELVES)),
-        'pick':bool(collections_of(f) & PICK_SHELVES),
+        'pick':bool(collections_of(f) & PICK_SHELVES) or fid in REPLACE,
         'hand':'keys' in hand,
+        'mc':curated,
     })
 print('stage1:',dict(stats),'-> kept',len(recs))
+
+# ---------- stage 1b: a complete upload replaces a broken catalogue copy
+# ("Midnight Cowboy" in the catalogue ran two minutes). Only when the replacement
+# itself survived stage 1 -- otherwise the broken copy is still better than none.
+have={x['id'] for x in recs}
+gone={r['replaces'] for k,r in REPLACE.items() if k in have}
+recs=[x for x in recs if x['id'] not in gone]
+print('replaced: %d broken copies by complete uploads' % len(gone))
 
 # ---------- stage 2: collapse the Jesus Film dub dump
 jesus=[x for x in recs if re.match(r'^jesus film\b',x['title'],re.I) or 'jesus film' in x['title'].lower()]
@@ -473,8 +498,15 @@ def base_title(x):
     t=strip_asides(t)                              # drop bracketed asides
     t=re.sub(r'\b(18|19|20)\d{2}\b',' ',t)          # drop stray years
     t=NOISE.sub(' ',t)
-    t=re.sub(r'[^a-z0-9]','',t.lower())
-    return t or re.sub(r'[^a-z0-9]','',x['title'].lower())
+    a=re.sub(r'[^a-z0-9]','',t.lower())
+    # A title in Japanese, Chinese, Cyrillic... has next to nothing in a-z0-9:
+    # "好色夫婦 罪つくりな蜜壺" keyed as "", and every undated title in a
+    # non-Latin script collapsed into one. Such a title keys on its own letters.
+    # Applied to the curated shelf only for now: on the rest of the catalogue it would
+    # bring back 33 such titles the collapse has been hiding, unreviewed.
+    u=re.sub(r'[\W_]','',t.lower())
+    if x.get('mc') and len(a)<len(u)/2: return u
+    return a or re.sub(r'[^a-z0-9]','',x['title'].lower())
 
 def dedupe_key(x):
     k=base_title(x)+('|'+str(x['year']) if x['year'] else '')
@@ -672,7 +704,8 @@ out={
             ['@oasisarcade','Oasis Arcade'],
             ['handpicked','Hand-picked'],
             ['handpicked_films','Hand-picked films'],
-            ['movies','Moving Image Archive (swept)']],
+            ['movies','Moving Image Archive (swept)'],
+            ['mature_cinema','Mature cinema (curated)']],
  'cats':[[c[0],c[1],c[2],c[3]] for c in cats],
  'fields':['id','title','video','year','downloads','seconds','cats','creator','alts','episodes'],
  'films':films_out,
