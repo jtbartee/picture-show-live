@@ -1,0 +1,10 @@
+import {connect,sleep} from '../cdp.mjs';
+const [,,src,out]=process.argv;
+const p=await connect(9333);
+await p.send('Page.enable');
+await p.send('Emulation.setDeviceMetricsOverride',{width:1200,height:630,deviceScaleFactor:1,mobile:false});
+await p.send('Page.navigate',{url:'file://'+src});
+await sleep(2500);
+console.log(await p.eval('document.fonts.check("76px Limelight")'));
+await p.shot(out,{clip:{x:0,y:0,width:1200,height:630,scale:1}});
+p.close();

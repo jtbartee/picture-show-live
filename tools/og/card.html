@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;color:#f4f8ff;
+  background:radial-gradient(130% 100% at 10% -10%,#2464b4 0%,#0e2e60 40%,#061331 78%);position:relative}
+.top{position:absolute;left:64px;top:52px;right:64px;display:flex;align-items:flex-start;justify-content:space-between}
+.logo{font-family:Limelight,serif;font-size:76px;letter-spacing:.05em;line-height:.95;color:#fff;text-shadow:0 0 30px rgba(120,190,255,.5)}
+.logo span{display:block;font-family:-apple-system,'Segoe UI',sans-serif;font-weight:600;font-size:26px;letter-spacing:.55em;color:#a6dbff;margin-top:12px}
+.right{text-align:right}
+.clock{font-weight:300;font-size:40px;color:#fff}
+.word{font-weight:300;font-size:30px;color:#a9bdda;margin-top:2px}
+.tag{position:absolute;left:64px;top:222px;font-size:27px;color:#cfe0f6;font-weight:400}
+.tag b{color:#fff;font-weight:600}
+.grid{position:absolute;left:64px;right:64px;top:284px;border:1px solid rgba(92,160,240,.4);border-radius:12px;overflow:hidden;
+  background:rgba(4,14,38,.6);box-shadow:0 24px 60px rgba(0,0,10,.5)}
+.times{display:grid;grid-template-columns:280px repeat(4,1fr);height:44px;background:#0f2c5a;border-bottom:1px solid rgba(92,160,240,.4)}
+.times div{display:flex;align-items:center;padding-left:14px;font-size:19px;color:#a9bdda;border-left:1px solid rgba(92,160,240,.25)}
+.times div:first-child{border-left:0;letter-spacing:.2em;font-size:15px;font-weight:600;color:#a6dbff}
+.row{display:grid;grid-template-columns:280px 1fr;height:64px;border-bottom:2px solid rgba(3,12,32,.85)}
+.ch{display:flex;align-items:center;gap:14px;padding-left:16px;background:#0b2350;border-left:5px solid var(--c)}
+.ch .n{font-weight:700;font-size:23px;color:#a6dbff;width:46px}
+.ch .l{display:grid;place-items:center;min-width:44px;height:30px;padding:0 6px;border-radius:999px;background:var(--c);color:#06122a;font-weight:800;font-size:14px}
+.ch .t{font-weight:600;font-size:21px}
+.cells{position:relative}
+.c span{text-shadow:0 0 6px rgba(0,20,40,.9)}
+.c{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 16px;font-size:21px;font-weight:500;white-space:nowrap;overflow:hidden;
+  background:rgba(96,150,225,.18);border-right:2px solid rgba(3,12,32,.85)}
+.c.now{background:rgba(24,140,152,.9)}
+.c.now::before{content:'ON NOW';text-shadow:0 0 6px rgba(0,40,50,.9);font-size:13px;font-weight:700;letter-spacing:.14em;color:#d6fbff;margin-right:10px}
+.c.sel{box-shadow:inset 0 0 0 3px #fff}
+.c>span,.c.now::before{position:relative;z-index:2}
+.line{position:absolute;z-index:1;top:44px;bottom:0;left:calc(280px + (100% - 280px) * .3);width:3px;background:#ff5a5f;box-shadow:0 0 8px rgba(255,90,95,.8)}
+</style></head><body>
+<div class="top">
+  <div class="logo">PICTURE SHOW<span>LIVE</span></div>
+  <div class="right"><div class="clock">8:06 PM</div><div class="word">guide</div></div>
+</div>
+<p class="tag"><b>Classic films on demand</b> and round-the-clock TV channels, free from the Internet Archive</p>
+<div class="grid">
+  <div class="times"><div>CHANNEL</div><div>7:30 PM</div><div>8:00 PM</div><div>8:30 PM</div><div>9:00 PM</div></div>
+  <div class="row" style="--c:#c9a227"><div class="ch"><span class="n">101</span><span class="l">SS</span><span class="t">The Silver Screen</span></div>
+    <div class="cells"><div class="c now sel" style="left:0;width:56%"><span>His Girl Friday</span></div><div class="c" style="left:56%;width:44%"><span>Charade</span></div></div></div>
+  <div class="row" style="--c:#6b1f3a"><div class="ch"><span class="n">104</span><span class="l">☾</span><span class="t">The Midnight Picture Show</span></div>
+    <div class="cells"><div class="c now" style="left:0;width:72%"><span>Night of the Living Dead</span></div><div class="c" style="left:72%;width:28%"><span>Carnival of Souls</span></div></div></div>
+  <div class="row" style="--c:#e67e22"><div class="ch"><span class="n">105</span><span class="l">C</span><span class="t">Comedy Theater</span></div>
+    <div class="cells"><div class="c" style="left:0;width:22%;color:rgba(230,240,255,.55);background:rgba(96,150,225,.08)"><span>Sherlock Jr.</span></div><div class="c now" style="left:22%;width:44%"><span>The General</span></div><div class="c" style="left:66%;width:34%"><span>Topper</span></div></div></div>
+  <div class="row" style="--c:#2c3e50;border-bottom:0"><div class="ch"><span class="n">106</span><span class="l" style="color:#fff">N</span><span class="t">Noir Nights</span></div>
+    <div class="cells"><div class="c now" style="left:0;width:50%"><span>Detour</span></div><div class="c" style="left:50%;width:50%"><span>D.O.A.</span></div></div></div>
+  <div class="line"></div>
+</div>
+</body></html>

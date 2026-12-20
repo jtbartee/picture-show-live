@@ -178,6 +178,27 @@ console.log('\nPicture Show TV — browser tests\n');
   ok('S3 same channel and programme', s.num === 101 && s.item.start === before.item.start && s.item.p === before.item.p);
   ok('S3 at the live offset', near(s.currentTime, s.expected, 3), `${s.currentTime.toFixed(1)} vs ${s.expected.toFixed(1)}`);
 
+  // ---------- the controls and the pointer fade while the picture plays
+  const idle = 'document.getElementById("tvScreen").classList.contains("idle")';
+  await p.click('#tvMute'); await p.click('#tvMute');           // a control clicked with the mouse keeps focus
+  ok('idle: the controls fade although a clicked control has focus', await p.waitFor(idle, 6000),
+     await p.eval('document.activeElement&&document.activeElement.id'));
+  ok('idle: the pointer is hidden over the faded controls', await p.eval('getComputedStyle(document.getElementById("tvMute")).cursor==="none"'));
+  await p.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 300, y: 300 });
+  await p.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 320, y: 310 });
+  ok('idle: moving the pointer brings them back', await p.waitFor('!' + idle, 2000));
+  await p.click('#tvFull');
+  ok('idle: fullscreen', await p.waitFor('document.fullscreenElement===document.getElementById("tvScreen")', 3000));
+  ok('idle: in fullscreen the controls fade', await p.waitFor(idle, 5000));
+  await p.eval('document.exitFullscreen()');
+  ok('idle: fullscreen ends', await p.waitFor('!document.fullscreenElement', 3000));
+  await p.eval('document.getElementById("tvMute").blur()');
+  await p.key('Tab', 'Tab');                                     // someone tabbing through the controls
+  await p.eval('document.getElementById("tvMute").focus()');
+  await sleep(4500);
+  ok('idle: the controls stay up for someone using the keyboard', !(await p.eval(idle)));
+  await p.eval('document.activeElement.blur()');
+
   // ---------- Scenario 2: channel surfing; channel A keeps going without us
   await p.eval('PICTURE_SHOW_TV.tune(102)');
   ok('S2 channel B playing', await p.waitFor(playing + '&&PICTURE_SHOW_TV.state().num===102'));

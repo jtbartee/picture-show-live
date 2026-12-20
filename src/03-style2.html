@@ -70,7 +70,7 @@
 }
 body.playing #player{opacity:1;pointer-events:auto}
 body.playing.idle #player{opacity:0}
-body.playing.idle{cursor:none}
+body.playing.idle,body.playing.idle *{cursor:none!important}
 
 #pTop{
   display:flex;align-items:flex-start;gap:1rem;padding:clamp(.7rem,2vw,1.3rem);

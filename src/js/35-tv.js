@@ -80,7 +80,7 @@ var TV=(function(){
      always move to the new numbers. */
   function canon(n){ n=+n; for(var i=0;i<5&&ALIAS[n]&&!(clock&&net.channel(n,clock.now()));i++) n=+ALIAS[n]; return n; }
   var PK='pictureshow.tv.v1';
-  var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all',decade:'',adult:false};
+  var prefs={v:1,last:0,prev:0,favs:[],mode:'od',view:'',big:false,vol:1,muted:false,filter:'all',decade:'',adult:false,chw:0};
   (function(){
     try{
       var j=JSON.parse(localStorage.getItem(PK)||'null');
@@ -97,6 +97,7 @@ var TV=(function(){
       if(typeof j.filter==='string'&&j.filter.length<40) prefs.filter=j.filter;
       if(typeof j.decade==='string'&&/^d\d{4}$/.test(j.decade)) prefs.decade=j.decade;
       prefs.adult=j.adult===true;
+      if(typeof j.chw==='number'&&j.chw>=110&&j.chw<=640) prefs.chw=Math.round(j.chw);
     }catch(e){}
   })();
   var saveT=null;
@@ -740,21 +741,41 @@ var TV=(function(){
     if(req){ var r=req.call(scr); if(r&&r.catch) r.catch(function(){}); }
   }
   $('#tvFull').addEventListener('click',toggleFull);
-  document.addEventListener('fullscreenchange',function(){
+  function onFullChange(){
     if(!isFull()) closeMini();
     $('#tvFull').setAttribute('aria-label',isFull()?'Exit fullscreen':'Fullscreen');
-  });
-  var idleT=null;
+    wake();
+  }
+  document.addEventListener('fullscreenchange',onFullChange);
+  document.addEventListener('webkitfullscreenchange',onFullChange);
+  /* The controls and the pointer fade after a few seconds without movement,
+     and come back with the next movement, click or key. */
+  var idleT=null, byKeys=false;
+  function idleOk(){
+    if(!miniEl.hidden||S.paused||S.state==='blocked'||S.state==='idle') return false;
+    if(S.state==='playing'&&vid.paused) return false;
+    /* never hide the controls from someone tabbing through them; a control
+       that was clicked with the mouse keeps focus too, but must not keep them up */
+    var a=document.activeElement, inCtl=a&&a!==scr&&scr.contains(a);
+    return !(inCtl&&byKeys);
+  }
   function wake(){
     scr.classList.remove('idle');
     clearTimeout(idleT);
-    idleT=setTimeout(function(){
-      /* never hide the controls from someone tabbing through them */
-      var a=document.activeElement, inCtl=a&&a!==scr&&scr.contains(a);
-      if(S.state==='playing'&&!vid.paused&&miniEl.hidden&&!inCtl) scr.classList.add('idle');
-    },3500);
+    idleT=setTimeout(function(){ if(idleOk()) scr.classList.add('idle'); else if(isFull()) wake(); },isFull()?2500:3500);
   }
-  ['pointermove','pointerdown'].forEach(function(e){ scr.addEventListener(e,wake,{passive:true}); });
+  ['pointermove','pointerdown','wheel'].forEach(function(e){ scr.addEventListener(e,function(ev){
+    if(e==='pointerdown') byKeys=false;
+    /* some browsers send a pointermove that did not move when the chrome fades */
+    if(e==='pointermove'&&ev.movementX===0&&ev.movementY===0&&scr.classList.contains('idle')) return;
+    wake();
+  },{passive:true}); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Tab') byKeys=true;
+    if(visible&&(isFull()||scr.contains(document.activeElement))) wake();
+  },true);
+  document.addEventListener('pointerdown',function(){ byKeys=false; },true);
+  vid.addEventListener('playing',wake);
   scr.addEventListener('focusin',wake);
   scr.addEventListener('dblclick',function(ev){ if(ev.target===vid) toggleFull(); });
   vid.addEventListener('click',function(){ if(S.needsGesture) watchLive(); });
@@ -1138,7 +1159,7 @@ var TV=(function(){
     b.setAttribute('aria-label','Channel '+c.num+', '+c.name+(c.num===S.num?', now watching':'')+'. Tune in.');
     b.appendChild(el('span','n',String(c.num)));
     b.appendChild(logo(c));
-    b.appendChild(el('span','t',c.short||c.name));
+    b.appendChild(el('span','t',c.name));
     b.title=c.name+' — '+c.desc;
     b.addEventListener('click',function(){ tune(c.num); scrollToSet(); });
     var f=el('button','fav gfav',isFav(c.num)?'★':'☆'); f.type='button'; f.tabIndex=-1;
@@ -1447,7 +1468,7 @@ var TV=(function(){
     var mix=D.tab==='mixes';
     var d=el('div','dRow'+(r[3]==='on'?' on':'')); d.setAttribute('role','listitem');
     var t=el('div','dT');
-    t.appendChild(el('span','dN',r[0]));
+    var dn=el('span','dN',r[0]); dn.title=r[0]; t.appendChild(dn);
     t.appendChild(el('span','dM',r[1].toLocaleString()+(mix?' programme':' episode')+(r[1]===1?'':'s')+(r[2]?' · from '+r[2]:'')+' in the catalogue'));
     t.appendChild(el('span','dS',dirStatus(r)));
     var cn=dirCounts(r); if(cn) t.appendChild(el('span','dC',cn));
@@ -1588,6 +1609,36 @@ var TV=(function(){
   $('#gGrid').addEventListener('click',function(){ setView('grid'); });
   $('#gListBtn').addEventListener('click',function(){ setView('list'); });
 
+  /* The channel column: drag its edge (or use the arrow keys on it) to make it
+     wider and read long channel names in full; a double-click puts it back. */
+  var grip=$('#epgGrip');
+  function setChw(px,save){
+    if(px){ px=Math.round(Math.max(110,Math.min(640,window.innerWidth*0.8,px))); tvRoot.style.setProperty('--chw',px+'px'); }
+    else tvRoot.style.removeProperty('--chw');
+    prefs.chw=px||0; if(save!==false) savePrefs();
+    if(visible&&view==='grid'){ layout(); scheduleRender(); }
+    grip.setAttribute('aria-valuenow',String(Math.round(cssNum('--chw',212))));
+  }
+  (function(){
+    var x0=0, w0=0, drag=false;
+    grip.addEventListener('pointerdown',function(ev){
+      if(ev.button!==0) return;
+      drag=true; x0=ev.clientX; w0=cssNum('--chw',212); grip.setPointerCapture(ev.pointerId);
+      grip.classList.add('drag'); ev.preventDefault();
+    });
+    grip.addEventListener('pointermove',function(ev){ if(drag) setChw(w0+ev.clientX-x0,false); });
+    function end(){ if(!drag) return; drag=false; grip.classList.remove('drag'); savePrefs(); }
+    grip.addEventListener('pointerup',end); grip.addEventListener('pointercancel',end);
+    grip.addEventListener('dblclick',function(){ setChw(0); });
+    grip.addEventListener('keydown',function(ev){
+      var w=cssNum('--chw',212), k=ev.key;
+      if(k==='ArrowRight'||k==='ArrowLeft'){ setChw(w+(k==='ArrowRight'?30:-30)); }
+      else if(k==='Home'||k==='Escape'){ setChw(0); }
+      else return;
+      ev.preventDefault(); ev.stopPropagation();
+    });
+  })();
+
   /* larger text */
   function setBig(on){
     prefs.big=on; savePrefs();
@@ -1631,6 +1682,7 @@ var TV=(function(){
   var built=false;
   function build(){
     if(built) return; built=true;
+    if(prefs.chw) setChw(prefs.chw,false);
     setRange(); applyFilter(); setBig(prefs.big);
     $('#tvStamp').textContent='Programme edition '+net.editions[net.editions.length-1].id+' · catalogue of '+
       (net.editions[net.editions.length-1].catalogue||'')+' · '+chans().length+' channels.';
