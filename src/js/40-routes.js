@@ -93,7 +93,7 @@ function seenFilms(){
   btn.hidden=false;
   btn.textContent='Recently watched ('+list.length+')';
   btn.addEventListener('click',function(){
-    var fake={key:'__seen',label:'Recently watched',color:'#c9a227',sec:'genre',films:seenFilms()};
+    var fake={key:'__seen',label:'Recently watched',color:'#3a9cf0',sec:'genre',films:seenFilms()};
     if(current) closeCurtains();
     sortSel.value='dl';
     showShowcase(fake,'');

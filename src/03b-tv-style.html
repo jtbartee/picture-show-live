@@ -17,30 +17,17 @@ body.playing #odModes{visibility:hidden}
 /* ---------- the TV room ----------------------------------- */
 body.tvmode{overflow:hidden}
 body.tvmode #house{display:none}
-/* A modern TV-guide palette: deep blue glass, cool white type, teal for what is on now.
-   The cinema's gold and velvet variables are redefined here, so everything inside the
-   TV room -- dialogs included -- takes the guide's colours. Adult marks stay burgundy. */
-#tv{--ink:#061331;--ink2:#0c2149;--panel:rgba(10,32,72,.82);
-  --gold:#3a9cf0;--gold-l:#a6dbff;--gold-d:#2d5a96;--acc:92,160,240;
-  --cream:#f4f8ff;--cream-dim:#a9bdda;--focus:#bff0ff;
-  --velvet-l:#3d9df0;--velvet-d:#1b62b8;--now:24,140,152;
-  --tvfont:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Roboto,Arial,sans-serif;
+/* The guide's palette (deep blue glass, cool white type, teal for what is on now) and its
+   font are set on :root in 02-style.html, so On Demand shares them. The TV room only uses
+   a more translucent panel and larger type. Adult marks stay burgundy. */
+#tv{--panel:rgba(10,32,72,.82);
   font-family:var(--tvfont);font-size:18px;line-height:1.4;color:var(--cream)}
 #tv{position:fixed;inset:0;z-index:30;overflow:auto;overscroll-behavior:contain;
   background:radial-gradient(140% 90% at 15% -10%,#1f5aa6 0%,#0d2c5c 38%,var(--ink) 75%) fixed,var(--ink);
   padding:0 clamp(.6rem,2vw,1.6rem) 2rem;--row:74px;--chw:270px;--ppm:5;--gfs:1.12rem}
 body.tvBig #tv{--row:96px;--chw:330px;--ppm:6.4;--gfs:1.38rem}
 
-/* controls in the guide's style */
-:where(#tv) .btn{border-radius:6px;border-color:rgba(var(--acc),.45);background:rgba(var(--acc),.14);color:#e8f2ff;
-  letter-spacing:.03em;text-transform:none;font-size:.92rem;font-weight:600}
-:where(#tv) .btn:hover{background:rgba(var(--acc),.3);border-color:rgba(var(--acc),.85)}
-:where(#tv) .btn.primary{background:linear-gradient(180deg,#3d9df0,#1b62b8);border-color:#5fb2ff;color:#fff}
-:where(#tv) .btn.primary:hover{background:linear-gradient(180deg,#56acf5,#2270c9)}
-:where(#tv) .ibtn{border-radius:6px;color:#e8f2ff}
-:where(#tv) .chip{border-radius:6px;background:rgba(110,160,230,.12);border-top-color:rgba(140,180,240,.25);border-right-color:rgba(140,180,240,.25);border-bottom-color:rgba(140,180,240,.25)}
-:where(#tv) .chip:hover{background:rgba(110,160,230,.25)}
-:where(#tv) kbd{border-color:rgba(160,200,255,.35);background:rgba(160,200,255,.08)}
+/* the buttons and chips in 02-style.html already have the guide's style */
 
 #tvHead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.8rem 0 .7rem;
   border-bottom:1px solid rgba(var(--acc),.25);margin-bottom:1rem}
@@ -87,7 +74,7 @@ body.tvBig #tv{--row:96px;--chw:330px;--ppm:6.4;--gfs:1.38rem}
 
 #tvWatch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:1.1rem;padding:.9rem 1.6rem;z-index:6}
 #tvSpin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
-  border:3px solid rgba(237,208,122,.25);border-top-color:var(--gold-l);animation:tvSpin 1s linear infinite;z-index:4}
+  border:3px solid rgba(166,219,255,.25);border-top-color:var(--gold-l);animation:tvSpin 1s linear infinite;z-index:4}
 @keyframes tvSpin{to{transform:rotate(360deg)}}
 
 /* channel bug, on-screen display, number entry */
@@ -162,8 +149,8 @@ body.tvBig #tv{--row:96px;--chw:330px;--ppm:6.4;--gfs:1.38rem}
 #tvNow .nNext b{color:var(--gold-l);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;margin-right:.4rem}
 #tvNow .nBtns{display:flex;flex-wrap:wrap;gap:.5rem}
 #tvNow .nDesc{color:var(--cream-dim);margin:1rem 0 0;font-size:.98rem}
-#tvNow .nKeys{color:rgba(191,178,163,.75);font-size:.82rem;margin:.9rem 0 0;line-height:1.7}
-kbd{font-family:inherit;font-size:.85em;padding:.05rem .35rem;border:1px solid rgba(255,255,255,.25);border-radius:3px;background:rgba(255,255,255,.06)}
+#tvNow .nKeys{color:rgba(169,189,218,.75);font-size:.82rem;margin:.9rem 0 0;line-height:1.7}
+kbd{font-family:inherit;font-size:.85em;padding:.05rem .35rem;border:1px solid rgba(160,200,255,.35);border-radius:3px;background:rgba(160,200,255,.08)}
 
 /* ---------- the guide ------------------------------------- */
 #guide{margin-top:1.8rem}
